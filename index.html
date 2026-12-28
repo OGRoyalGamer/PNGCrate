@@ -11,6 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -30,7 +33,7 @@
     </div>
   </div>
 
-  <!-- ===== NAVBAR (Logo Left, Tabs Right) ===== -->
+  <!-- ===== NAVBAR ===== -->
   <header class="navbar">
     <div class="navbar-inner">
       <a href="#home" id="brandLogo" class="brand-logo">
@@ -75,7 +78,7 @@
   <!-- ===== MAIN CONTENT ===== -->
   <main class="app-main">
 
-    <!-- ===== VIEW 1: HOME (Curved PNGTree-Style Top Gradient) ===== -->
+    <!-- ===== VIEW 1: HOME ===== -->
     <section id="view-home" class="page-view active">
       <div class="hero-section">
         <div class="container hero-inner">
@@ -117,13 +120,11 @@
       </div>
     </section>
 
-    <!-- ===== VIEW 2: AFFILIATE PROGRAM (Coming Soon) ===== -->
+    <!-- ===== VIEW 2: AFFILIATE PROGRAM ===== -->
     <section id="view-affiliate" class="page-view">
       <div class="container coming-soon-wrap">
         <div class="coming-soon-box">
-          <div class="coming-soon-icon">
-            <i class="fa-solid fa-rocket"></i>
-          </div>
+          <div class="coming-soon-icon"><i class="fa-solid fa-rocket"></i></div>
           <span class="coming-soon-badge">Coming Soon</span>
           <h1>PNGCrate Affiliate Program</h1>
           <p>We are building an exciting affiliate program where creators can share PNGCrate and earn rewards. Stay tuned — launching soon!</p>
@@ -134,7 +135,7 @@
       </div>
     </section>
 
-    <!-- ===== VIEW 3: DETAIL PAGE (Flat Open PNGTree-Style) ===== -->
+    <!-- ===== VIEW 3: DETAIL PAGE ===== -->
     <section id="view-detail" class="page-view">
       <div class="container">
         <button type="button" class="back-btn" id="detailBackBtn">
@@ -227,14 +228,12 @@
       </div>
     </section>
 
-    <!-- ===== VIEW 5: UPLOAD PNG PAGE (Modern Showcase + File OR Direct URL) ===== -->
+    <!-- ===== VIEW 5: UPLOAD PNG PAGE (File OR Direct URL) ===== -->
     <section id="view-upload" class="page-view">
       <div class="container">
         <div class="upload-showcase-card">
           <div class="upload-showcase-left">
-            <div class="upload-brand-icon">
-              <i class="fa-solid fa-cloud-arrow-up"></i>
-            </div>
+            <div class="upload-brand-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
             <h2>Share Your PNG Assets!</h2>
             <p>Upload from your device or paste a direct PNG link from the web to share with creators.</p>
 
@@ -363,49 +362,153 @@
       </div>
     </section>
 
-    <!-- ===== VIEW 8: SETTINGS ===== -->
+    <!-- ===== VIEW 8: SETTINGS (PC: Left Tabs | Mobile: Scrollable Tabs) ===== -->
     <section id="view-settings" class="page-view">
-      <div class="container settings-wrap">
+      <div class="container settings-container">
         <button type="button" class="back-btn" id="settingsBackBtn">
           <i class="fa-solid fa-arrow-left"></i> Back to Home
         </button>
-        <div class="panel-card">
-          <h1>Settings</h1>
-          <p class="panel-desc">Update your display name, unique username, profile photo URL, or theme.</p>
-          <form id="settingsAccountForm" class="stack-form">
-            <div class="form-row-2">
-              <div class="form-group">
-                <label for="setName">Display Name</label>
-                <input type="text" id="setName" required placeholder="Your Name" />
-              </div>
-              <div class="form-group">
-                <label for="setUsername">Username (must be unique)</label>
-                <input type="text" id="setUsername" required placeholder="username" />
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="setAvatarUrl">Profile Photo URL</label>
-              <input type="url" id="setAvatarUrl" placeholder="https://..." />
-            </div>
-            <button type="submit" class="btn btn-primary">Save Changes</button>
-          </form>
 
-          <div class="settings-divider"></div>
+        <h1 class="settings-page-title">Settings</h1>
 
-          <div class="settings-appearance-row">
-            <div>
-              <strong>Appearance</strong>
-              <p class="settings-sub">Switch between Light Mode and Dark Mode.</p>
-            </div>
-            <button type="button" id="settingsThemeToggle" class="theme-switch-btn">
-              <i class="fa-regular fa-moon"></i> <span>Dark Mode</span>
+        <div class="settings-layout">
+          <div class="settings-tabs" role="tablist">
+            <button type="button" class="settings-tab active" data-stab="account">
+              <i class="fa-regular fa-user"></i> Manage Account
             </button>
+            <button type="button" class="settings-tab" data-stab="appearance">
+              <i class="fa-solid fa-palette"></i> Appearance
+            </button>
+            <button type="button" class="settings-tab" data-stab="data">
+              <i class="fa-solid fa-database"></i> Your Data
+            </button>
+          </div>
+
+          <div class="settings-panels">
+            <!-- Tab 1: Manage Account -->
+            <div id="stab-account" class="panel-card settings-panel">
+              <h2>Manage Account</h2>
+              <p class="panel-desc">Update your profile photo, name, username, email, and password.</p>
+
+              <div class="profile-photo-editor">
+                <img id="setAvatarPreview" src="https://api.dicebear.com/9.x/initials/svg?seed=U" alt="Profile photo" class="set-avatar-img" />
+                <div class="profile-photo-actions">
+                  <label for="setAvatarFile" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-camera"></i> Change Photo
+                    <input type="file" id="setAvatarFile" accept="image/png,image/jpeg,image/webp" hidden />
+                  </label>
+                  <button type="button" id="setRemoveAvatarBtn" class="btn btn-ghost btn-sm">
+                    <i class="fa-solid fa-trash-can"></i> Remove
+                  </button>
+                </div>
+              </div>
+
+              <form id="settingsAccountForm" class="stack-form" style="margin-top:18px;">
+                <div class="form-group">
+                  <label for="setName">Name</label>
+                  <input type="text" id="setName" required placeholder="Your Name" />
+                </div>
+                <div class="form-group">
+                  <label for="setUsername">Username (must be unique)</label>
+                  <input type="text" id="setUsername" required placeholder="username" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save Name & Username</button>
+              </form>
+
+              <div class="settings-divider"></div>
+
+              <div class="stack-form">
+                <div class="form-group">
+                  <label for="setEmail">Email</label>
+                  <div class="input-action-row">
+                    <input type="email" id="setEmail" placeholder="your@email.com" />
+                    <button type="button" id="updateEmailBtn" class="btn btn-ghost btn-sm">Update Email</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="setNewPassword">New Password</label>
+                  <div class="input-action-row">
+                    <input type="password" id="setNewPassword" placeholder="Min 6 characters" />
+                    <button type="button" id="updatePasswordBtn" class="btn btn-ghost btn-sm">Update Password</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Appearance (3 Stacked Vertical Options) -->
+            <div id="stab-appearance" class="panel-card settings-panel hidden">
+              <h2>Appearance</h2>
+              <p class="panel-desc">Choose how PNGCrate looks on your device.</p>
+              <div class="theme-stack">
+                <button type="button" class="theme-stack-card" data-theme-choice="light">
+                  <i class="fa-regular fa-sun"></i>
+                  <div>
+                    <strong>Light Mode</strong>
+                    <span>Clean bright theme (default)</span>
+                  </div>
+                </button>
+                <button type="button" class="theme-stack-card" data-theme-choice="dark">
+                  <i class="fa-regular fa-moon"></i>
+                  <div>
+                    <strong>Dark Mode</strong>
+                    <span>Easy on the eyes at night</span>
+                  </div>
+                </button>
+                <button type="button" class="theme-stack-card" data-theme-choice="system">
+                  <i class="fa-solid fa-desktop"></i>
+                  <div>
+                    <strong>System</strong>
+                    <span>Match your device settings</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tab 3: Your Data -->
+            <div id="stab-data" class="panel-card settings-panel hidden">
+              <h2>Your Data</h2>
+              <p class="panel-desc">Manage your upload storage, downloads, and account.</p>
+
+              <div class="storage-card-box">
+                <div class="storage-meta">
+                  <strong>Upload Storage</strong>
+                  <span><span id="userStorageUsed">0 KB</span> / 100 MB</span>
+                </div>
+                <div class="progress-track">
+                  <div id="userStorageFill" class="progress-fill"></div>
+                </div>
+              </div>
+
+              <div class="settings-divider"></div>
+
+              <div class="data-action-row">
+                <div>
+                  <strong>Delete Account</strong>
+                  <p class="settings-sub">Permanently delete your account and profile data.</p>
+                </div>
+                <button type="button" id="startDeleteAccountBtn" class="btn btn-danger">
+                  <i class="fa-solid fa-trash-can"></i> Delete Account
+                </button>
+              </div>
+
+              <div class="settings-divider"></div>
+
+              <div class="data-action-row">
+                <div>
+                  <strong>Download All My PNGs</strong>
+                  <p class="settings-sub">Download all your uploaded PNGs in a single ZIP file.</p>
+                </div>
+                <button type="button" id="downloadAllMyPngsBtn" class="btn btn-primary">
+                  <i class="fa-solid fa-file-zipper"></i> Download All
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===== VIEW 9: AUTH PAGE (Polished + Password Eye Toggle) ===== -->
+    <!-- ===== VIEW 9: AUTH PAGE ===== -->
     <section id="view-auth" class="page-view auth-page-view">
       <div class="auth-card">
         <div class="auth-welcome-panel">
@@ -473,7 +576,7 @@
       </div>
     </section>
 
-    <!-- ===== VIEW 10: LEGAL PAGES (Terms, Privacy, License) ===== -->
+    <!-- ===== VIEW 10: LEGAL PAGES ===== -->
     <section id="view-legal" class="page-view">
       <div class="container settings-wrap">
         <button type="button" class="back-btn" id="legalBackBtn">
@@ -536,6 +639,42 @@
         <button type="button" id="confirmCancelBtn" class="btn btn-ghost">Cancel</button>
         <button type="button" id="confirmOkBtn" class="btn btn-danger">Logout</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ===== CROP PROFILE PHOTO MODAL ===== -->
+  <div id="cropModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <h3>Crop Profile Photo</h3>
+      <div class="crop-stage">
+        <img id="cropImageTarget" src="" alt="Crop preview" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cropCancelBtn" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="cropSaveBtn" class="btn btn-primary">Crop & Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VERIFY EMAIL & PASSWORD TO DELETE ACCOUNT MODAL ===== -->
+  <div id="deleteAuthModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Confirm Account Deletion</h3>
+      <p style="margin:8px 0 14px; color:var(--text-muted); font-size:0.9rem;">Enter your email and password to permanently delete your account.</p>
+      <form id="deleteAuthForm" class="stack-form">
+        <div class="form-group">
+          <label for="delEmail">Email</label>
+          <input type="email" id="delEmail" required placeholder="your@email.com" />
+        </div>
+        <div class="form-group">
+          <label for="delPassword">Password</label>
+          <input type="password" id="delPassword" required placeholder="Enter your password" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="delAuthCancelBtn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-danger">Permanently Delete</button>
+        </div>
+      </form>
     </div>
   </div>
 
