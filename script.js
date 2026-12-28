@@ -49,6 +49,44 @@ const db = getFirestore(app);
 const googleProvider = new GoogleAuthProvider();
 const microsoftProvider = new OAuthProvider("microsoft.com");
 
+// ===== SECTION: LEGAL CONTENT =====
+const LEGAL_CONTENT = {
+  terms: {
+    title: "Terms of Service",
+    body: `
+      <p>Welcome to PNGCrate. By accessing or using our website, you agree to these Terms of Service.</p>
+      <h3>1. Free Usage</h3>
+      <p>All PNG resources on PNGCrate are provided for personal and creator projects unless otherwise specified.</p>
+      <h3>2. User Uploads</h3>
+      <p>You must own the rights to any PNG or URL you upload. Copyright-infringing or harmful content will be removed immediately.</p>
+      <h3>3. Account Security</h3>
+      <p>Keep your login credentials safe. We reserve the right to suspend accounts that abuse the platform.</p>
+    `
+  },
+  privacy: {
+    title: "Privacy Policy",
+    body: `
+      <p>Your privacy matters to us. Here is how PNGCrate handles your data.</p>
+      <h3>1. Information We Collect</h3>
+      <p>When you sign in, we store your display name, unique username, email, and profile photo via Firebase Authentication and Firestore.</p>
+      <h3>2. Saved Items & Preferences</h3>
+      <p>Your saved PNGs, likes, following list, and theme preference (Light/Dark Mode) are stored to improve your experience.</p>
+      <h3>3. Contact</h3>
+      <p>For data removal requests, email us at info@pngcrate.com.</p>
+    `
+  },
+  license: {
+    title: "License Terms",
+    body: `
+      <p>PNGCrate assets are free for creators, gamers, and designers.</p>
+      <h3>Allowed</h3>
+      <p>You may use downloaded PNGs in YouTube thumbnails, videos, reels, streams, websites, and personal designs.</p>
+      <h3>Not Allowed</h3>
+      <p>You may not resell, redistribute, or claim ownership of unmodified PNG packs as your own marketplace.</p>
+    `
+  }
+};
+
 // ===== SECTION: CLOUDINARY UPLOAD =====
 async function uploadToCloudinary(file, onProgress) {
   return new Promise((resolve, reject) => {
@@ -111,7 +149,7 @@ const $ = (id) => document.getElementById(id);
 
 function escapeHtml(str = "") {
   return String(str).replace(/[&<>"']/g, (m) => ({
-    "&": "&", "<": "<", ">": ">", '': "", "": ""
+    "&": "&", "<": "<", ">": ">", '"': "", "": ""
   }[m]));
 }
 
@@ -119,7 +157,7 @@ function normalizeUsername(raw = "") {
   return raw.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
 }
 
-// Single bottom-center toast (replaces previous toast, never stacks)
+// Single bottom-center toast
 let toastTimer = null;
 function showToast(msg, type = "success") {
   const wrap = $("toastContainer");
@@ -213,9 +251,19 @@ function showView(viewName, hashOverride = null, push = true) {
   $("profileDropdown")?.classList.add("hidden");
 }
 
+function openLegalPage(type) {
+  const data = LEGAL_CONTENT[type] || LEGAL_CONTENT.terms;
+  $("legalTitle").textContent = data.title;
+  $("legalBody").innerHTML = data.body;
+  showView("legal", `#${type}`, true);
+}
+
 function handleHashRoute() {
   const hash = (window.location.hash || "#home").replace(/^#/, "");
 
+  if (["terms", "privacy", "license"].includes(hash)) {
+    return openLegalPage(hash);
+  }
   if (hash.startsWith("png/")) {
     const key = decodeURIComponent(hash.slice(4));
     const found = state.pngs.find((p) => p.id === key || p.slug === key);
@@ -306,7 +354,6 @@ async function loadCategories() {
     .join("");
 }
 
-// Reliable loader (no composite index needed so PNGs stay visible across code updates)
 async function loadPngs() {
   try {
     const snap = await getDocs(collection(db, "pngs"));
@@ -636,7 +683,6 @@ onAuthStateChanged(auth, async (user) => {
       await setDoc(uRef, state.userDoc);
     }
 
-    // Apply saved theme for logged-in user
     const savedTheme = localStorage.getItem(`pngcrate-theme-${user.uid}`) || "light";
     applyTheme(savedTheme);
 
@@ -663,6 +709,7 @@ onAuthStateChanged(auth, async (user) => {
 function handleUploadFileSelect(file) {
   if (!file) return;
   state.uploadFile = file;
+  if ($("uExternalUrl")) $("uExternalUrl").value = "";
   const reader = new FileReader();
   reader.onload = (e) => {
     const img = new Image();
@@ -707,7 +754,6 @@ function initEvents() {
     showView("home", "#home", true);
   });
 
-  // Navbar Links & Footer Nav Links
   document.querySelectorAll("[data-nav]").forEach((el) => {
     if (el.closest(".profile-dropdown")) return;
     el.addEventListener("click", (e) => {
@@ -722,14 +768,20 @@ function initEvents() {
     });
   });
 
-  // Back buttons
+  document.querySelectorAll("[data-legal]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      openLegalPage(el.dataset.legal);
+    });
+  });
+
   $("detailBackBtn").addEventListener("click", () => window.history.back());
   $("uploaderBackBtn").addEventListener("click", () => window.history.back());
   $("profileBackBtn").addEventListener("click", () => showView("home", "#home", true));
   $("settingsBackBtn").addEventListener("click", () => showView("home", "#home", true));
+  $("legalBackBtn")?.addEventListener("click", () => showView("home", "#home", true));
   $("affiliateBackHomeBtn")?.addEventListener("click", () => showView("home", "#home", true));
 
-  // Log In button
   $("navSignInBtn").addEventListener("click", () => {
     $("loginForm").classList.remove("hidden");
     $("registerForm").classList.add("hidden");
@@ -738,7 +790,6 @@ function initEvents() {
     showView("auth", "#auth", true);
   });
 
-  // Password Eye Toggle (Log In & Register)
   document.querySelectorAll(".toggle-password-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const targetInput = $(btn.dataset.target);
@@ -752,7 +803,6 @@ function initEvents() {
     });
   });
 
-  // Settings Appearance Toggle (Logged-In Users)
   $("settingsThemeToggle")?.addEventListener("click", () => {
     const current = document.documentElement.getAttribute("data-theme") || "light";
     const next = current === "dark" ? "light" : "dark";
@@ -761,7 +811,6 @@ function initEvents() {
     showToast(next === "dark" ? "Dark Mode enabled!" : "Light Mode enabled!");
   });
 
-  // Profile Dropdown
   $("profileMenuBtn").addEventListener("click", (e) => {
     e.stopPropagation();
     $("profileDropdown").classList.toggle("hidden");
@@ -779,7 +828,6 @@ function initEvents() {
     });
   });
 
-  // Red Logout with confirmation modal
   $("navLogoutBtn").addEventListener("click", async () => {
     $("profileDropdown").classList.add("hidden");
     const ok = await customConfirm("Logout", "Are you sure you want to logout from PNGCrate?", "Logout");
@@ -790,7 +838,6 @@ function initEvents() {
     }
   });
 
-  // Clean Search Bar (Input + X + Magnifying Glass)
   const input = $("globalSearchInput");
   const clear = $("globalSearchClear");
   const sugg = $("globalSearchSuggestions");
@@ -838,7 +885,6 @@ function initEvents() {
     renderHomeGrid();
   });
 
-  // Detail Actions
   document.querySelectorAll(".bg-toggle").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".bg-toggle").forEach((b) => b.classList.remove("active"));
@@ -850,7 +896,6 @@ function initEvents() {
   $("detailSaveBtn").addEventListener("click", () => state.activePng && toggleSavePng(state.activePng.id));
   $("detailDownloadBtn").addEventListener("click", downloadCurrentPng);
 
-  // Copy Specific PNG Page URL (WhatsApp-Friendly)
   $("detailCopyBtn").addEventListener("click", async () => {
     if (!state.activePng) return;
     const shareUrl = `${window.location.origin}${window.location.pathname}#png/${state.activePng.slug || state.activePng.id}`;
@@ -858,7 +903,6 @@ function initEvents() {
     showToast("PNG page link copied!");
   });
 
-  // Auth Switch & Submit
   $("switchToRegisterBtn").addEventListener("click", () => {
     $("loginForm").classList.add("hidden");
     $("registerForm").classList.remove("hidden");
@@ -939,7 +983,6 @@ function initEvents() {
     }
   });
 
-  // Settings Save (Unique Username Check)
   $("settingsAccountForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!state.user) return;
@@ -966,8 +1009,31 @@ function initEvents() {
     }
   });
 
-  // Upload Studio (Cloudinary)
+  // Upload Studio (File + External URL)
   $("userUploadFile").addEventListener("change", (e) => handleUploadFileSelect(e.target.files[0]));
+  $("uExternalUrl")?.addEventListener("input", (e) => {
+    const url = e.target.value.trim();
+    if (url.startsWith("http")) {
+      state.uploadFile = null;
+      const img = new Image();
+      img.onload = () => {
+        state.uploadSpecs = {
+          width: img.width,
+          height: img.height,
+          sizeText: "External URL",
+          format: url.toLowerCase().includes(".webp") ? "WEBP" : "PNG"
+        };
+        $("uSpecRes").textContent = `${img.width} × ${img.height} px`;
+        $("uSpecSize").textContent = "External";
+        $("uSpecFmt").textContent = state.uploadSpecs.format;
+      };
+      img.src = url;
+      $("userUploadPreview").src = url;
+      $("userUploadPreview").classList.remove("hidden");
+      $("userDropPlaceholder").classList.add("hidden");
+    }
+  });
+
   $("uTagInput").addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -979,19 +1045,26 @@ function initEvents() {
       e.target.value = "";
     }
   });
+
   $("userUploadForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!state.uploadFile) return showToast("Please select a PNG image.", "error");
+    const externalUrl = $("uExternalUrl")?.value.trim();
+    if (!state.uploadFile && !externalUrl) {
+      return showToast("Please select a PNG image or paste an image URL.", "error");
+    }
     const btn = $("uSubmitBtn");
     btn.disabled = true;
-    $("uUploadProgressWrap").classList.remove("hidden");
     try {
       const title = $("uTitle").value.trim();
       const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4);
-      const imageUrl = await uploadToCloudinary(state.uploadFile, (pct) => {
-        $("uUploadProgressBar").style.width = `${pct}%`;
-        $("uUploadProgressText").textContent = `${pct}%`;
-      });
+      let imageUrl = externalUrl;
+      if (state.uploadFile) {
+        $("uUploadProgressWrap").classList.remove("hidden");
+        imageUrl = await uploadToCloudinary(state.uploadFile, (pct) => {
+          $("uUploadProgressBar").style.width = `${pct}%`;
+          $("uUploadProgressText").textContent = `${pct}%`;
+        });
+      }
       const isAdmin = (state.user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
       await addDoc(collection(db, "pngs"), {
         title,
@@ -1004,8 +1077,8 @@ function initEvents() {
         width: state.uploadSpecs.width,
         height: state.uploadSpecs.height,
         resolution: `${state.uploadSpecs.width} × ${state.uploadSpecs.height} px`,
-        fileSize: state.uploadFile.size,
-        sizeText: state.uploadSpecs.sizeText,
+        fileSize: state.uploadFile ? state.uploadFile.size : 0,
+        sizeText: state.uploadSpecs.sizeText || "External",
         format: state.uploadSpecs.format,
         status: isAdmin ? "approved" : "pending",
         downloads: 0,
