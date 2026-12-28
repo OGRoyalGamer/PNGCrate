@@ -75,14 +75,13 @@
   <!-- ===== MAIN CONTENT ===== -->
   <main class="app-main">
 
-    <!-- ===== VIEW 1: HOME (Seamless Background) ===== -->
+    <!-- ===== VIEW 1: HOME (Curved PNGTree-Style Top Gradient) ===== -->
     <section id="view-home" class="page-view active">
       <div class="hero-section">
         <div class="container hero-inner">
-          <h1 class="hero-title">Download High Quality Pngs For Your Projects</h1>
-          <p class="hero-subtitle">Royalty Free Pngs Just Download And Use</p>
+          <h1 class="hero-title">30,814,828 Graphic Resources For Free Download</h1>
+          <p class="hero-subtitle">Royalty Free PNG Images, Vectors, Backgrounds, Templates + AI PNG Maker</p>
 
-          <!-- Clean Search Bar (Slightly rounded 8px + X + Magnifying Glass) -->
           <div class="hero-search-wrap" id="globalSearchWrapper">
             <div class="hero-search-box">
               <input
@@ -104,7 +103,6 @@
         </div>
       </div>
 
-      <!-- Compact PNG Gallery Grid -->
       <div class="container gallery-section">
         <div id="pngGrid" class="png-grid"></div>
 
@@ -136,7 +134,7 @@
       </div>
     </section>
 
-    <!-- ===== VIEW 3: DETAIL PAGE (Flat Open PNGTree-Style, NO Cards) ===== -->
+    <!-- ===== VIEW 3: DETAIL PAGE (Flat Open PNGTree-Style) ===== -->
     <section id="view-detail" class="page-view">
       <div class="container">
         <button type="button" class="back-btn" id="detailBackBtn">
@@ -229,25 +227,27 @@
       </div>
     </section>
 
-    <!-- ===== VIEW 5: UPLOAD PNG PAGE ===== -->
+    <!-- ===== VIEW 5: UPLOAD PNG PAGE (Modern Showcase + File OR Direct URL) ===== -->
     <section id="view-upload" class="page-view">
       <div class="container">
-        <div class="studio-header">
-          <h1>Upload PNG</h1>
-          <p>Share your transparent PNG with the community. Approved PNGs go live on PNGCrate.</p>
-        </div>
+        <div class="upload-showcase-card">
+          <div class="upload-showcase-left">
+            <div class="upload-brand-icon">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+            </div>
+            <h2>Share Your PNG Assets!</h2>
+            <p>Upload from your device or paste a direct PNG link from the web to share with creators.</p>
 
-        <form id="userUploadForm" class="studio-layout">
-          <div class="studio-left">
             <label for="userUploadFile" class="drop-zone">
               <input type="file" id="userUploadFile" accept="image/png,image/webp" hidden />
               <div id="userDropPlaceholder" class="drop-placeholder">
-                <i class="fa-solid fa-cloud-arrow-up"></i>
-                <h3>Click or drop your PNG here</h3>
-                <p>Transparent PNG or WebP</p>
+                <i class="fa-regular fa-image"></i>
+                <h3>Click or drop PNG here</h3>
+                <span>Supports PNG & WebP</span>
               </div>
               <img id="userUploadPreview" class="drop-preview hidden" alt="Upload preview" />
             </label>
+
             <div class="auto-specs-card">
               <div><span>Resolution</span><strong id="uSpecRes">—</strong></div>
               <div><span>File Size</span><strong id="uSpecSize">—</strong></div>
@@ -255,11 +255,20 @@
             </div>
           </div>
 
-          <div class="studio-right panel-card">
+          <form id="userUploadForm" class="upload-showcase-right">
+            <h1>Upload PNG</h1>
+            <p class="panel-desc">Fill in the details below or paste an image link.</p>
+
+            <div class="form-group">
+              <label for="uExternalUrl">Image URL (Optional — paste direct PNG link)</label>
+              <input type="url" id="uExternalUrl" placeholder="https://example.com/image.png" />
+            </div>
+
             <div class="form-group">
               <label for="uTitle">PNG Title *</label>
               <input type="text" id="uTitle" required placeholder="e.g., Minecraft Golden Apple PNG" />
             </div>
+
             <div class="form-row-2">
               <div class="form-group">
                 <label for="uCategory">Category *</label>
@@ -273,6 +282,7 @@
                 </select>
               </div>
             </div>
+
             <div class="form-group">
               <label for="uTagInput">Tags (Press Enter)</label>
               <div class="tag-input-wrap">
@@ -280,19 +290,22 @@
                 <input type="text" id="uTagInput" placeholder="Add tag..." />
               </div>
             </div>
+
             <div class="form-group">
               <label for="uDescription">Description</label>
               <textarea id="uDescription" rows="3" placeholder="Short description for search..."></textarea>
             </div>
+
             <div id="uUploadProgressWrap" class="upload-progress hidden">
               <div class="progress-track"><div id="uUploadProgressBar" class="progress-fill"></div></div>
               <span id="uUploadProgressText">0%</span>
             </div>
-            <button type="submit" id="uSubmitBtn" class="btn btn-primary btn-lg">
-              <i class="fa-solid fa-paper-plane"></i> Submit PNG
+
+            <button type="submit" id="uSubmitBtn" class="btn btn-primary btn-lg" style="width:100%;">
+              <i class="fa-solid fa-paper-plane"></i> Upload Now
             </button>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
     </section>
 
@@ -350,7 +363,7 @@
       </div>
     </section>
 
-    <!-- ===== VIEW 8: SETTINGS (With Appearance Toggle for Logged-In Users) ===== -->
+    <!-- ===== VIEW 8: SETTINGS ===== -->
     <section id="view-settings" class="page-view">
       <div class="container settings-wrap">
         <button type="button" class="back-btn" id="settingsBackBtn">
@@ -392,7 +405,7 @@
       </div>
     </section>
 
-    <!-- ===== VIEW 9: AUTH PAGE (With Password Eye Toggle) ===== -->
+    <!-- ===== VIEW 9: AUTH PAGE (Polished + Password Eye Toggle) ===== -->
     <section id="view-auth" class="page-view auth-page-view">
       <div class="auth-card">
         <div class="auth-welcome-panel">
@@ -460,9 +473,23 @@
       </div>
     </section>
 
+    <!-- ===== VIEW 10: LEGAL PAGES (Terms, Privacy, License) ===== -->
+    <section id="view-legal" class="page-view">
+      <div class="container settings-wrap">
+        <button type="button" class="back-btn" id="legalBackBtn">
+          <i class="fa-solid fa-arrow-left"></i> Back to Home
+        </button>
+        <div class="panel-card legal-content">
+          <h1 id="legalTitle">Terms of Service</h1>
+          <p class="panel-desc" id="legalUpdated">Last updated: December 2026</p>
+          <div id="legalBody" class="legal-body"></div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- ===== FOOTER (Light Green Solid + Divider Line + Social Icons) ===== -->
+  <!-- ===== FOOTER ===== -->
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-col footer-about">
@@ -489,9 +516,9 @@
 
       <div class="footer-col">
         <h4>LEGAL</h4>
-        <a href="#home">Terms of Service</a>
-        <a href="#home">Privacy Policy</a>
-        <a href="#home">License Terms</a>
+        <a href="#terms" data-legal="terms">Terms of Service</a>
+        <a href="#privacy" data-legal="privacy">Privacy Policy</a>
+        <a href="#license" data-legal="license">License Terms</a>
       </div>
     </div>
 
