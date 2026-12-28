@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- ===== SECTION: SEO & META TAGS (DYNAMIC) ===== -->
+  <title id="metaTitle">PNGCrate – Free Transparent PNGs for Creators & Gamers</title>
+  <meta id="metaDesc" name="description" content="Download free high-quality transparent PNG images for Minecraft, gaming thumbnails, video editing, and design. Fast, clean, and copyright-free PNG library." />
+  <meta id="ogTitle" property="og:title" content="PNGCrate – Free Transparent PNGs" />
+  <meta id="ogDesc" property="og:description" content="Free transparent PNGs for creators and gamers." />
+  <meta id="ogImage" property="og:image" content="" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" type="image/jpeg" href="PNGCrate.jpg" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Dynamic JSON-LD Schema for Google Images SEO -->
+  <script id="jsonLdSchema" type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "PNGCrate",
+      "url": "https://ogroyalgamer.github.io/PNGCrate/"
+    }
+  </script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== SECTION: TOP ANNOUNCEMENT BAR (ADMIN CONTROLLED) ===== -->
+  <div id="announcementBar" class="announcement-bar hidden">
+    <span id="announcementText"></span>
+    <button id="closeAnnouncementBtn" class="icon-btn" aria-label="Close announcement">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <!-- ===== SECTION: MAINTENANCE MODE OVERLAY (ADMIN CONTROLLED) ===== -->
+  <div id="maintenanceOverlay" class="maintenance-overlay hidden">
+    <div class="maintenance-card">
+      <i class="fa-solid fa-screwdriver-wrench maintenance-icon"></i>
+      <h1>We'll be right back!</h1>
+      <p id="maintenanceMessage">PNGCrate is currently undergoing scheduled maintenance. Please check back soon.</p>
+    </div>
+  </div>
+
+  <!-- ===== SECTION: STICKY NAVBAR ===== -->
+  <header id="mainNavbar" class="navbar">
+    <div class="navbar-inner">
+      <!-- Left: Brand Logo -->
+      <a href="#home" id="brandLogo" class="brand-logo" aria-label="PNGCrate Home">
+        <img src="PNGCrate.jpg" alt="PNGCrate Logo" class="logo-img" />
+        <span class="logo-text">PNG<span>Crate</span></span>
+      </a>
+
+      <!-- Center: Smart Search Bar -->
+      <div class="search-wrapper" id="globalSearchWrapper">
+        <div class="search-box">
+          <input
+            type="text"
+            id="globalSearchInput"
+            class="search-input"
+            placeholder="Search Minecraft PNGs, arrows, effects..."
+            autocomplete="off"
+          />
+          <button type="button" id="globalSearchClear" class="search-clear-btn hidden" aria-label="Clear search">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <button type="button" id="globalSearchBtn" class="search-submit-btn" aria-label="Search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        </div>
+        <ul id="globalSearchSuggestions" class="search-suggestions hidden"></ul>
+      </div>
+
+      <!-- Right: Theme Toggle (Without Login) + Auth / Logged-In Controls -->
+      <div class="navbar-actions">
+        <button type="button" id="headerThemeToggle" class="theme-toggle-btn" title="Toggle Light / Dark Mode (D)" aria-label="Toggle Theme">
+          <i class="fa-regular fa-moon"></i>
+        </button>
+
+        <!-- Logged Out: Single Sign In Button -->
+        <div id="loggedOutActions" class="auth-actions">
+          <button type="button" id="navSignInBtn" class="btn btn-primary">Sign In</button>
+        </div>
+
+        <!-- Logged In -->
+        <div id="loggedInActions" class="user-actions hidden">
+          <button type="button" id="navUploadBtn" class="btn-upload" title="Upload PNG (Shortcut: U)">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span class="upload-label">Upload</span>
+          </button>
+
+          <div class="profile-dropdown-wrap">
+            <button type="button" id="profileMenuBtn" class="profile-avatar-btn" aria-label="Account menu">
+              <img id="navUserAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=U" alt="Profile" />
+            </button>
+
+            <div id="profileDropdown" class="profile-dropdown hidden">
+              <div class="dropdown-user-header">
+                <strong id="dropUserName">User</strong>
+                <span id="dropUserHandle">@username</span>
+              </div>
+              <div class="dropdown-divider"></div>
+              <button type="button" class="dropdown-item" data-nav="my-profile">
+                <i class="fa-regular fa-user"></i> My Profile & Saved
+              </button>
+              <button type="button" class="dropdown-item" data-nav="settings">
+                <i class="fa-solid fa-gear"></i> Settings
+              </button>
+              <button type="button" class="dropdown-item" id="dropShortcutsBtn">
+                <i class="fa-regular fa-keyboard"></i> Shortcuts <span class="kbd-mini">?</span>
+              </button>
+              <button type="button" class="dropdown-item" id="dropThemeToggleBtn">
+                <i class="fa-regular fa-moon"></i> Toggle Theme <span class="kbd-mini">D</span>
+              </button>
+              <div class="dropdown-divider"></div>
+              <button type="button" class="dropdown-item danger" id="navLogoutBtn">
+                <i class="fa-solid fa-right-from-bracket"></i> Log Out
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== SECTION: MAIN CONTENT VIEWS ===== -->
+  <main id="appMain" class="app-main">
+
+    <!-- ===== VIEW 1: HOME PAGE & PNG GRID ===== -->
+    <section id="view-home" class="page-view active">
+      <div class="container">
+        <!-- Category Filter Chips (Trending row removed) -->
+        <div id="categoryChips" class="category-bar">
+          <button type="button" class="cat-chip active" data-category="all">All PNGs</button>
+        </div>
+
+        <!-- Results Header -->
+        <div class="grid-header">
+          <h2 id="gridHeading" class="grid-title">Latest Transparent PNGs</h2>
+          <div class="grid-meta">
+            <span id="gridCountText">0 PNGs</span>
+            <select id="gridSortSelect" class="sort-select" aria-label="Sort PNGs">
+              <option value="newest">Newest</option>
+              <option value="popular">Most Downloaded</option>
+              <option value="liked">Most Liked</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Responsive E-Commerce PNG Grid -->
+        <div id="pngGrid" class="png-grid"></div>
+
+        <!-- Empty State -->
+        <div id="homeEmptyState" class="empty-state hidden">
+          <i class="fa-regular fa-image"></i>
+          <h3>No PNGs found</h3>
+          <p>Try a different keyword or clear your search filter.</p>
+          <button type="button" id="resetFiltersBtn" class="btn btn-primary">Show All PNGs</button>
+        </div>
+
+        <!-- Pagination Bar -->
+        <nav id="paginationBar" class="pagination-bar" aria-label="Pagination"></nav>
+
+        <!-- Ad Slot -->
+        <div class="ad-slot" id="adSlotHomeBottom"></div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW 2: DEDICATED PNG DETAIL PAGE ===== -->
+    <section id="view-detail" class="page-view">
+      <div class="container detail-container">
+        <button type="button" class="back-btn" id="detailBackBtn">
+          <i class="fa-solid fa-arrow-left"></i> Back to Browse
+        </button>
+
+        <div class="detail-layout">
+          <div class="detail-preview-card">
+            <div id="detailPreviewBg" class="detail-preview-stage bg-checker">
+              <img id="detailImage" src="" alt="PNG preview" />
+            </div>
+            <div class="preview-toolbar">
+              <div class="bg-toggle-group">
+                <button type="button" class="bg-toggle active" data-bg="bg-checker" title="Transparent">
+                  <span class="swatch swatch-checker"></span>
+                </button>
+                <button type="button" class="bg-toggle" data-bg="bg-dark" title="Dark">
+                  <span class="swatch swatch-dark"></span>
+                </button>
+                <button type="button" class="bg-toggle" data-bg="bg-light" title="Light">
+                  <span class="swatch swatch-light"></span>
+                </button>
+              </div>
+              <div class="detail-mini-actions">
+                <button type="button" id="detailLikeBtn" class="chip-action-btn" title="Like">
+                  <i class="fa-regular fa-heart"></i> <span id="detailLikeCount">0</span>
+                </button>
+                <button type="button" id="detailSaveBtn" class="chip-action-btn" title="Save">
+                  <i class="fa-regular fa-bookmark"></i> <span id="detailSaveText">Save</span>
+                </button>
+                <button type="button" id="detailCopyBtn" class="chip-action-btn" title="Copy PNG Image">
+                  <i class="fa-regular fa-copy"></i> Copy
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-content">
+            <h1 id="detailTitle" class="detail-title">PNG Title</h1>
+            <p id="detailDescription" class="detail-description"></p>
+            <div id="detailTags" class="detail-tags"></div>
+
+            <button type="button" id="detailDownloadBtn" class="btn-download-blue">
+              <i class="fa-solid fa-download"></i> Free Download PNG
+            </button>
+
+            <div class="ad-slot" id="adSlotDetailPage"></div>
+
+            <div class="info-box">
+              <h3 class="info-box-title">PNG Information</h3>
+              <div class="info-grid">
+                <div class="info-item"><span>Resolution</span><strong id="detailResolution">—</strong></div>
+                <div class="info-item"><span>File Size</span><strong id="detailSize">—</strong></div>
+                <div class="info-item"><span>Format</span><strong id="detailFormat">PNG</strong></div>
+                <div class="info-item"><span>Category</span><strong id="detailCategory">—</strong></div>
+                <div class="info-item"><span>Downloads</span><strong id="detailDownloads">0</strong></div>
+                <div class="info-item"><span>License</span><strong id="detailLicense">Free for Creators</strong></div>
+              </div>
+            </div>
+
+            <div id="detailUploaderCard" class="uploader-card" role="button" tabindex="0">
+              <img id="detailUploaderAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=A" alt="Uploader" class="uploader-avatar" />
+              <div class="uploader-meta">
+                <div class="uploader-name-row">
+                  <strong id="detailUploaderName">PNGCrate Official</strong>
+                  <span id="detailUploaderBadge" class="verified-tick hidden" title="Verified Official Admin">
+                    <i class="fa-solid fa-circle-check"></i>
+                  </span>
+                </div>
+                <span id="detailUploaderHandle" class="uploader-handle">@admin</span>
+              </div>
+              <span class="uploader-view-btn">View Profile <i class="fa-solid fa-chevron-right"></i></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="related-section">
+          <h2 class="section-heading">Related PNGs</h2>
+          <div id="relatedPngGrid" class="png-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW 3: PUBLIC UPLOADER PROFILE PAGE ===== -->
+    <section id="view-uploader" class="page-view">
+      <div class="container">
+        <div class="uploader-profile-header">
+          <img id="pubUploaderAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=U" alt="Uploader" class="pub-avatar" />
+          <div class="pub-info">
+            <div class="pub-name-row">
+              <h1 id="pubUploaderName">Creator Name</h1>
+              <span id="pubUploaderBadge" class="verified-tick hidden" title="Verified Official Admin">
+                <i class="fa-solid fa-circle-check"></i>
+              </span>
+            </div>
+            <p id="pubUploaderHandle" class="pub-handle">@username</p>
+            <div class="pub-stats">
+              <span><i class="fa-solid fa-layer-group"></i> <strong id="pubStatUploads">0</strong></span>
+              <span><i class="fa-solid fa-download"></i> <strong id="pubStatDownloads">0</strong></span>
+              <span><i class="fa-solid fa-star"></i> <strong id="pubStatFollowers">0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pub-actions-row">
+          <button type="button" id="pubFollowBtn" class="btn-pill btn-follow">
+            <i class="fa-solid fa-user-plus"></i> <span>Follow</span>
+          </button>
+          <button type="button" id="pubShareBtn" class="btn-pill btn-share">
+            <i class="fa-solid fa-share-nodes"></i> <span>Share</span>
+          </button>
+        </div>
+
+        <div class="pub-tabs-bar">
+          <div class="pub-single-tab active">
+            PNG IMAGES (<span id="pubTabCount">0</span>)
+          </div>
+
+          <div class="search-wrapper search-compact" id="uploaderSearchWrapper">
+            <div class="search-box">
+              <input type="text" id="uploaderSearchInput" class="search-input" placeholder="Search this uploader's PNGs..." autocomplete="off" />
+              <button type="button" id="uploaderSearchClear" class="search-clear-btn hidden" aria-label="Clear search">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+              <button type="button" id="uploaderSearchBtn" class="search-submit-btn" aria-label="Search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </button>
+            </div>
+            <ul id="uploaderSearchSuggestions" class="search-suggestions hidden"></ul>
+          </div>
+        </div>
+
+        <div id="pubUploaderGrid" class="png-grid"></div>
+        <div id="pubEmptyState" class="empty-state hidden">
+          <i class="fa-regular fa-folder-open"></i>
+          <h3>No matching PNGs</h3>
+          <p>This creator has no uploads matching your search.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW 4: MY PROFILE & SAVED PNGs ===== -->
+    <section id="view-my-profile" class="page-view">
+      <div class="container">
+        <div class="my-profile-header">
+          <div class="my-profile-left">
+            <img id="myProfileAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=U" alt="My Profile" class="pub-avatar" />
+            <div>
+              <h1 id="myProfileName">My Name</h1>
+              <p id="myProfileHandle" class="pub-handle">@username</p>
+            </div>
+          </div>
+
+          <div class="search-wrapper search-compact" id="savedSearchWrapper">
+            <div class="search-box">
+              <input type="text" id="savedSearchInput" class="search-input" placeholder="Search saved PNGs..." autocomplete="off" />
+              <button type="button" id="savedSearchClear" class="search-clear-btn hidden" aria-label="Clear search">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+              <button type="button" id="savedSearchBtn" class="search-submit-btn" aria-label="Search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </button>
+            </div>
+            <ul id="savedSearchSuggestions" class="search-suggestions hidden"></ul>
+          </div>
+        </div>
+
+        <div class="pub-tabs-bar">
+          <div class="pub-single-tab active">
+            Saved PNGs (<span id="savedTabCount">0</span>)
+          </div>
+        </div>
+
+        <div id="savedPngGrid" class="png-grid"></div>
+        <div id="savedEmptyState" class="empty-state hidden">
+          <i class="fa-regular fa-bookmark"></i>
+          <h3>No saved PNGs yet</h3>
+          <p>Click the bookmark icon on any PNG card to save it here.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW 5: FULL-PAGE UPLOAD STUDIO ===== -->
+    <section id="view-upload" class="page-view">
+      <div class="container">
+        <div class="studio-header">
+          <h1>Upload PNG Studio</h1>
+          <p>Submit your transparent PNG. It will appear live after quick admin approval.</p>
+        </div>
+
+        <form id="userUploadForm" class="studio-layout">
+          <div class="studio-left">
+            <label for="userUploadFile" id="userDropZone" class="drop-zone">
+              <input type="file" id="userUploadFile" accept="image/png,image/webp" hidden />
+              <div id="userDropPlaceholder" class="drop-placeholder">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <h3>Drag & drop your PNG here</h3>
+                <p>or click to browse from your device (PNG / WebP)</p>
+              </div>
+              <img id="userUploadPreview" class="drop-preview hidden" alt="Upload preview" />
+            </label>
+
+            <div class="auto-specs-card">
+              <div><span>Resolution</span><strong id="uSpecRes">—</strong></div>
+              <div><span>File Size</span><strong id="uSpecSize">—</strong></div>
+              <div><span>Format</span><strong id="uSpecFmt">—</strong></div>
+            </div>
+          </div>
+
+          <div class="studio-right">
+            <div class="form-group">
+              <label for="uTitle">PNG Title *</label>
+              <input type="text" id="uTitle" required placeholder="e.g., Minecraft Diamond Pickaxe PNG" />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="uCategory">Category *</label>
+                <select id="uCategory" required></select>
+              </div>
+              <div class="form-group">
+                <label for="uLicense">License</label>
+                <select id="uLicense">
+                  <option value="Free for Personal & Creator Use">Free for Personal & Creator Use</option>
+                  <option value="CC0 / Public Domain">CC0 / Public Domain</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="uTagInput">Tags (Press Enter to add)</label>
+              <div class="tag-input-wrap">
+                <div id="uTagsList" class="tags-chip-list"></div>
+                <input type="text" id="uTagInput" placeholder="Type tag and press Enter..." />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="uDescription">Description</label>
+              <textarea id="uDescription" rows="4" placeholder="Short description about how creators can use this PNG..."></textarea>
+            </div>
+
+            <div id="uUploadProgressWrap" class="upload-progress hidden">
+              <div class="progress-track"><div id="uUploadProgressBar" class="progress-fill"></div></div>
+              <span id="uUploadProgressText">0%</span>
+            </div>
+
+            <button type="submit" id="uSubmitBtn" class="btn btn-primary btn-lg">
+              <i class="fa-solid fa-paper-plane"></i> Submit PNG for Review
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== VIEW 6: AUTH PAGE (CURVED SLIDING LOGIN / REGISTER) ===== -->
+    <section id="view-auth" class="page-view auth-page-view">
+      <div class="auth-card" id="authCard">
+        <!-- Curved Blue Welcome Panel -->
+        <div class="auth-welcome-panel">
+          <div id="welcomeToLogin" class="welcome-content">
+            <h2>Hello, Welcome!</h2>
+            <p>Don't have an account?</p>
+            <button type="button" id="switchToRegisterBtn" class="btn-outline-white">Register</button>
+          </div>
+          <div id="welcomeToRegister" class="welcome-content hidden">
+            <h2>Welcome Back!</h2>
+            <p>Already have an account?</p>
+            <button type="button" id="switchToLoginBtn" class="btn-outline-white">Login</button>
+          </div>
+        </div>
+
+        <!-- Form Panel -->
+        <div class="auth-form-panel">
+          <!-- Login Form -->
+          <form id="loginForm" class="auth-form">
+            <h1>Login</h1>
+            <div class="auth-input-group">
+              <input type="email" id="loginEmail" required placeholder="Email Address" />
+              <i class="fa-solid fa-user"></i>
+            </div>
+            <div class="auth-input-group">
+              <input type="password" id="loginPassword" required placeholder="Password" />
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <button type="button" id="forgotPasswordBtn" class="auth-forgot-link">Forgot Password?</button>
+            <button type="submit" class="btn-auth-submit">Login</button>
+            <p class="auth-divider-text">or login with</p>
+            <div class="auth-social-row">
+              <button type="button" id="googleSignInBtn" class="social-auth-btn" title="Continue with Google">
+                <i class="fa-brands fa-google"></i>
+              </button>
+              <button type="button" id="microsoftSignInBtn" class="social-auth-btn" title="Continue with Microsoft">
+                <i class="fa-brands fa-microsoft"></i>
+              </button>
+            </div>
+          </form>
+
+          <!-- Register Form -->
+          <form id="registerForm" class="auth-form hidden">
+            <h1>Register</h1>
+            <div class="auth-input-group">
+              <input type="text" id="regName" required placeholder="Full Name" />
+              <i class="fa-solid fa-id-card"></i>
+            </div>
+            <div class="auth-input-group">
+              <input type="text" id="regUsername" required placeholder="Username (no spaces)" />
+              <i class="fa-solid fa-at"></i>
+            </div>
+            <div class="auth-input-group">
+              <input type="email" id="regEmail" required placeholder="Email Address" />
+              <i class="fa-solid fa-envelope"></i>
+            </div>
+            <div class="auth-input-group">
+              <input type="password" id="regPassword" required minlength="6" placeholder="Password (min 6 chars)" />
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <button type="submit" class="btn-auth-submit">Register</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW 7: SETTINGS PAGE ===== -->
+    <section id="view-settings" class="page-view">
+      <div class="container">
+        <div class="settings-header">
+          <h1>Settings</h1>
+          <p>Manage your account, appearance, and saved data.</p>
+        </div>
+
+        <div class="settings-layout">
+          <aside class="settings-sidebar">
+            <button type="button" class="settings-nav-btn active" data-settings-tab="account">
+              <i class="fa-regular fa-user"></i> Manage Account
+            </button>
+            <button type="button" class="settings-nav-btn" data-settings-tab="appearance">
+              <i class="fa-solid fa-palette"></i> Appearance
+            </button>
+            <button type="button" class="settings-nav-btn" data-settings-tab="data">
+              <i class="fa-solid fa-database"></i> Your Data
+            </button>
+          </aside>
+
+          <div class="settings-content">
+            <div class="settings-panel active" id="settings-account">
+              <h2>Manage Account</h2>
+              <p class="panel-desc">Update your profile info and login credentials.</p>
+              <div class="setting-row">
+                <div>
+                  <strong>Current Email</strong>
+                  <span id="settingsCurrentEmail">Not signed in</span>
+                </div>
+              </div>
+              <form id="settingsAccountForm" class="settings-form">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="setName">Display Name</label>
+                    <input type="text" id="setName" placeholder="Your name" />
+                  </div>
+                  <div class="form-group">
+                    <label for="setUsername">Username</label>
+                    <input type="text" id="setUsername" placeholder="username" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="setAvatarUrl">Profile Photo URL</label>
+                  <input type="url" id="setAvatarUrl" placeholder="https://..." />
+                </div>
+                <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+              </form>
+            </div>
+
+            <div class="settings-panel" id="settings-appearance">
+              <h2>Appearance</h2>
+              <p class="panel-desc">Choose how PNGCrate looks on your device.</p>
+              <div class="theme-options-grid">
+                <button type="button" class="theme-option-card" data-theme-choice="light">
+                  <i class="fa-regular fa-sun"></i>
+                  <span>Light</span>
+                </button>
+                <button type="button" class="theme-option-card" data-theme-choice="dark">
+                  <i class="fa-regular fa-moon"></i>
+                  <span>Dark</span>
+                </button>
+                <button type="button" class="theme-option-card" data-theme-choice="system">
+                  <i class="fa-solid fa-desktop"></i>
+                  <span>System</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="settings-panel" id="settings-data">
+              <h2>Your Data</h2>
+              <p class="panel-desc">Manage your saved PNGs and account permanently.</p>
+              <div class="danger-card">
+                <div>
+                  <strong>Clear All Saved PNGs</strong>
+                  <p>Remove every PNG from your saved list. This cannot be undone.</p>
+                </div>
+                <button type="button" id="clearSavedBtn" class="btn-danger-outline">Clear Saved</button>
+              </div>
+              <div class="danger-card delete-zone">
+                <div>
+                  <strong>Delete Account</strong>
+                  <p>Permanently remove your account and profile data.</p>
+                </div>
+                <button type="button" id="deleteAccountBtn" class="btn-danger">Delete Account</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== SECTION: FOOTER ===== -->
+  <footer id="mainFooter" class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="PNGCrate.jpg" alt="PNGCrate Logo" class="logo-img" />
+        <span class="logo-text">PNG<span>Crate</span></span>
+      </div>
+
+      <div id="footerSocialLinks" class="footer-socials"></div>
+
+      <div class="footer-lang">
+        <i class="fa-solid fa-globe"></i>
+        <select id="footerLangSelect" aria-label="Language">
+          <option value="en">English</option>
+        </select>
+      </div>
+
+      <div class="footer-accordions">
+        <details class="footer-acc">
+          <summary>PNGCRATE <i class="fa-solid fa-chevron-down"></i></summary>
+          <div class="footer-acc-links">
+            <a href="#home">Browse PNGs</a>
+            <a href="#upload">Upload PNG</a>
+            <a href="#my-profile">Saved Collections</a>
+          </div>
+        </details>
+
+        <details class="footer-acc">
+          <summary>LEGAL <i class="fa-solid fa-chevron-down"></i></summary>
+          <div class="footer-acc-links">
+            <a href="#home" data-info-modal="privacy">Privacy Policy</a>
+            <a href="#home" data-info-modal="terms">Terms of Service</a>
+            <a href="#home" data-info-modal="license">License Info</a>
+          </div>
+        </details>
+
+        <details class="footer-acc">
+          <summary>HELP <i class="fa-solid fa-chevron-down"></i></summary>
+          <div class="footer-acc-links">
+            <a href="#home" data-info-modal="about">About Us</a>
+            <a href="#home" data-info-modal="contact">Contact Us</a>
+            <a href="#home" id="footerShortcutsLink">Keyboard Shortcuts</a>
+          </div>
+        </details>
+      </div>
+
+      <div class="footer-bottom">
+        <p id="footerCopyright">© 2026 PNGCrate – All Rights Reserved.</p>
+        <p>Contact Email: <a id="footerContactEmail" href="mailto:info@pngcrate.com">info@pngcrate.com</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== SECTION: COOKIE CONSENT BANNER ===== -->
+  <div id="cookieBanner" class="cookie-banner hidden" role="dialog" aria-label="Cookie consent">
+    <div class="cookie-content">
+      <p><i class="fa-solid fa-cookie-bite"></i> We use cookies to improve your experience, remember preferences, and support future ads.</p>
+      <div class="cookie-actions">
+        <button type="button" id="cookieRejectBtn" class="btn btn-ghost">Reject</button>
+        <button type="button" id="cookieAcceptBtn" class="btn btn-primary">Accept</button>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" id="scrollTopBtn" class="scroll-top-btn hidden" aria-label="Scroll to top" title="Scroll to top (T)">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="confirmModalTitle">Confirm Action</h3>
+      <p id="confirmModalMessage">Are you sure you want to continue?</p>
+      <div class="modal-actions">
+        <button type="button" id="confirmCancelBtn" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="confirmOkBtn" class="btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="shortcutsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3><i class="fa-regular fa-keyboard"></i> Keyboard Shortcuts</h3>
+        <button type="button" id="closeShortcutsBtn" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="shortcuts-list">
+        <div><span>Focus Search Bar</span><kbd>/</kbd></div>
+        <div><span>Close Modal / Suggestions</span><kbd>Esc</kbd></div>
+        <div><span>Open Upload Studio</span><kbd>U</kbd></div>
+        <div><span>Toggle Light / Dark Mode</span><kbd>D</kbd></div>
+        <div><span>Go to Home</span><kbd>H</kbd></div>
+        <div><span>Scroll to Top</span><kbd>T</kbd></div>
+        <div><span>Show Shortcuts</span><kbd>?</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
