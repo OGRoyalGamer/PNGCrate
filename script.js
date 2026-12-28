@@ -10,8 +10,7 @@ import {
   OAuthProvider,
   sendPasswordResetEmail,
   signOut,
-  updateProfile,
-  deleteUser
+  updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore,
@@ -22,10 +21,8 @@ import {
   setDoc,
   addDoc,
   updateDoc,
-  deleteDoc,
   query,
   where,
-  orderBy,
   increment,
   arrayUnion,
   arrayRemove,
@@ -44,9 +41,7 @@ const firebaseConfig = {
 
 const CLOUDINARY_CLOUD_NAME = "vqdrm0pq";
 const CLOUDINARY_UPLOAD_PRESET = "PNGCrate";
-
-// Official Admin Email (Exact match with Firebase Auth User)
-const ADMIN_EMAIL = "your-admin-email@gmail.com";
+const ADMIN_EMAIL = "mirzarehanbaig18122006@gmail.com";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -54,7 +49,7 @@ const db = getFirestore(app);
 const googleProvider = new GoogleAuthProvider();
 const microsoftProvider = new OAuthProvider("microsoft.com");
 
-// ===== SECTION: CLOUDINARY UPLOAD HELPER =====
+// ===== SECTION: CLOUDINARY UPLOAD =====
 async function uploadToCloudinary(file, onProgress) {
   return new Promise((resolve, reject) => {
     const formData = new FormData();
@@ -84,29 +79,29 @@ async function uploadToCloudinary(file, onProgress) {
 const state = {
   user: null,
   userDoc: null,
+  authReady: false,
   pngs: [],
   categories: ["Minecraft", "Gaming", "Arrows", "Effects", "UI & Icons", "Templates"],
   siteConfig: {
-    perPage: 12,
+    perPage: 20,
     allowUserUploads: true,
     maintenanceMode: false,
-    maintenanceMessage: "PNGCrate is currently undergoing scheduled maintenance. Please check back soon.",
-    cookieBannerEnabled: true,
-    shortcutsEnabled: true,
     announcementEnabled: false,
     announcementText: "",
-    copyright: "© 2026 PNGCrate – All Rights Reserved.",
+    copyright: "© 2026 PNGCrate – All Rights Reserved. Contact Email: info@pngcrate.com",
     contactEmail: "info@pngcrate.com",
-    socials: { youtube: "", instagram: "", facebook: "", x: "", pinterest: "" }
+    socials: {
+      youtube: "https://youtube.com/@RoyalGamerRG06",
+      instagram: "https://instagram.com",
+      facebook: "https://facebook.com",
+      x: "https://x.com",
+      pinterest: "https://pinterest.com"
+    }
   },
-  activeCategory: "all",
-  activeSort: "newest",
   searchQuery: "",
   currentPage: 1,
   activePng: null,
   activeUploader: null,
-  uploaderSearchQuery: "",
-  savedSearchQuery: "",
   uploadTags: [],
   uploadFile: null,
   uploadSpecs: { width: 0, height: 0, sizeText: "", format: "PNG" }
@@ -116,106 +111,104 @@ const $ = (id) => document.getElementById(id);
 
 function escapeHtml(str = "") {
   return String(str).replace(/[&<>"']/g, (m) => ({
-    "&": "&", "<": "<", ">": ">", '"': "", "": ""
+    "&": "&", "<": "<", ">": ">", '': "", "": ""
   }[m]));
 }
 
+function normalizeUsername(raw = "") {
+  return raw.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+}
+
+// Single bottom-center toast (replaces previous toast, never stacks)
+let toastTimer = null;
 function showToast(msg, type = "success") {
   const wrap = $("toastContainer");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  if (toastTimer) clearTimeout(toastTimer);
+
   const el = document.createElement("div");
   el.className = `toast ${type === "error" ? "error" : ""}`;
   el.textContent = msg;
   wrap.appendChild(el);
-  setTimeout(() => el.remove(), 3200);
+
+  toastTimer = setTimeout(() => {
+    el.remove();
+  }, 3000);
 }
 
-function customConfirm(title, message, okText = "Confirm") {
+function customConfirm(title, message, okText = "Logout") {
   return new Promise((resolve) => {
     $("confirmModalTitle").textContent = title;
     $("confirmModalMessage").textContent = message;
     $("confirmOkBtn").textContent = okText;
     $("confirmModal").classList.remove("hidden");
-
-    const cleanup = (val) => {
+    const done = (val) => {
       $("confirmModal").classList.add("hidden");
       $("confirmOkBtn").onclick = null;
       $("confirmCancelBtn").onclick = null;
       resolve(val);
     };
-    $("confirmOkBtn").onclick = () => cleanup(true);
-    $("confirmCancelBtn").onclick = () => cleanup(false);
+    $("confirmOkBtn").onclick = () => done(true);
+    $("confirmCancelBtn").onclick = () => done(false);
   });
 }
 
 function formatBytes(bytes) {
   if (!bytes) return "0 KB";
   const k = 1024;
-  if (bytes < k * k) return `${(bytes / k).toFixed(1)} KB`;
-  return `${(bytes / (k * k)).toFixed(2)} MB`;
+  return bytes < k * k ? `${(bytes / k).toFixed(1)} KB` : `${(bytes / (k * k)).toFixed(2)} MB`;
 }
 
-// ===== SECTION: THEME MANAGEMENT (DEFAULT LIGHT, WORKS WITHOUT LOGIN) =====
-function applyTheme(choice = "light") {
-  let theme = choice;
-  if (choice === "system") {
-    theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+// ===== SECTION: THEME (SETTINGS ONLY FOR LOGGED-IN USERS) =====
+function applyTheme(theme) {
+  const t = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", t);
+  const btn = $("settingsThemeToggle");
+  if (btn) {
+    btn.innerHTML = t === "dark"
+      ? `<i class="fa-regular fa-sun"></i> <span>Light Mode</span>`
+      : `<i class="fa-regular fa-moon"></i> <span>Dark Mode</span>`;
   }
-  document.documentElement.setAttribute("data-theme", theme);
-  localStorage.setItem("pngcrate_theme", choice);
+}
 
-  const icon = $("headerThemeToggle")?.querySelector("i");
-  if (icon) {
-    icon.className = theme === "dark" ? "fa-regular fa-sun" : "fa-regular fa-moon";
+// ===== SECTION: UNIQUE USERNAME CHECK =====
+async function isUsernameTaken(username, excludeUid = null) {
+  const clean = normalizeUsername(username);
+  if (!clean) return true;
+  const q = query(collection(db, "users"), where("username", "==", clean));
+  const snap = await getDocs(q);
+  if (snap.empty) return false;
+  return snap.docs.some((d) => d.id !== excludeUid);
+}
+
+async function generateUniqueUsername(baseName, excludeUid = null) {
+  let base = normalizeUsername(baseName) || "creator";
+  if (!(await isUsernameTaken(base, excludeUid))) return base;
+  let counter = 1;
+  while (await isUsernameTaken(`${base}${counter}`, excludeUid)) {
+    counter++;
   }
+  return `${base}${counter}`;
+}
 
-  document.querySelectorAll(".theme-option-card").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.themeChoice === choice);
+// ===== SECTION: ROUTING =====
+function updateNavActive(viewName) {
+  document.querySelectorAll(".nav-link").forEach((a) => {
+    a.classList.toggle("active", a.dataset.nav === viewName);
   });
 }
 
-function initTheme() {
-  const saved = localStorage.getItem("pngcrate_theme") || "light";
-  applyTheme(saved);
-}
-
-// ===== SECTION: DYNAMIC SEO & JSON-LD SCHEMA =====
-function updateSEO({ title, description, image, url, width, height, author }) {
-  $("metaTitle").textContent = title;
-  $("metaDesc").setAttribute("content", description);
-  $("ogTitle").setAttribute("content", title);
-  $("ogDesc").setAttribute("content", description);
-  if (image) $("ogImage").setAttribute("content", image);
-
-  const schema = image
-    ? {
-        "@context": "https://schema.org",
-        "@type": "ImageObject",
-        name: title,
-        description,
-        contentUrl: image,
-        url: url || window.location.href,
-        width: width || undefined,
-        height: height || undefined,
-        author: { "@type": "Person", name: author || "PNGCrate" },
-        license: "https://creativecommons.org/licenses/by/4.0/"
-      }
-    : {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        name: "PNGCrate",
-        url: window.location.origin + window.location.pathname
-      };
-
-  $("jsonLdSchema").textContent = JSON.stringify(schema);
-}
-
-// ===== SECTION: ROUTING & VIEWS =====
-function showView(viewName, hashOverride) {
+function showView(viewName, hashOverride = null, push = true) {
   document.querySelectorAll(".page-view").forEach((v) => v.classList.remove("active"));
   const target = $(`view-${viewName}`);
   if (target) target.classList.add("active");
+  updateNavActive(viewName);
 
-  if (hashOverride) window.history.replaceState(null, "", hashOverride);
+  if (hashOverride && window.location.hash !== hashOverride) {
+    if (push) window.history.pushState(null, "", hashOverride);
+    else window.history.replaceState(null, "", hashOverride);
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
   $("profileDropdown")?.classList.add("hidden");
 }
@@ -224,262 +217,198 @@ function handleHashRoute() {
   const hash = (window.location.hash || "#home").replace(/^#/, "");
 
   if (hash.startsWith("png/")) {
-    const idOrSlug = hash.slice(4);
-    const found = state.pngs.find((p) => p.id === idOrSlug || p.slug === idOrSlug);
-    if (found) return openDetailPage(found);
+    const key = decodeURIComponent(hash.slice(4));
+    const found = state.pngs.find((p) => p.id === key || p.slug === key);
+    if (found) return openDetailPage(found, false);
   }
   if (hash.startsWith("uploader/")) {
-    return openUploaderPage(hash.slice(9));
+    return openUploaderPage(hash.slice(9), null, false);
   }
+  if (hash === "affiliate") return showView("affiliate", "#affiliate", false);
+  if (hash === "contact") return showView("contact", "#contact", false);
   if (hash === "upload") {
-    if (!state.user) {
-      showToast("Please sign in to upload PNGs.", "error");
-      return showView("auth", "#auth");
+    if (state.authReady && !state.user) {
+      showToast("Please log in to upload PNGs.", "error");
+      return showView("auth", "#auth", false);
     }
-    if (!state.siteConfig.allowUserUploads && state.user.email !== ADMIN_EMAIL) {
-      showToast("User uploads are temporarily disabled by admin.", "error");
-      return showView("home", "#home");
-    }
-    return showView("upload", "#upload");
+    return showView("upload", "#upload", false);
   }
   if (hash === "my-profile") {
-    if (!state.user) return showView("auth", "#auth");
+    if (state.authReady && !state.user) return showView("auth", "#auth", false);
     renderSavedGrid();
-    return showView("my-profile", "#my-profile");
+    return showView("my-profile", "#my-profile", false);
   }
   if (hash === "settings") {
-    if (!state.user) return showView("auth", "#auth");
+    if (state.authReady && !state.user) return showView("auth", "#auth", false);
     populateSettings();
-    return showView("settings", "#settings");
+    return showView("settings", "#settings", false);
   }
-  if (hash === "auth") return showView("auth", "#auth");
-
-  updateSEO({
-    title: "PNGCrate – Free Transparent PNGs for Creators & Gamers",
-    description: "Download free high-quality transparent PNG images for Minecraft, gaming thumbnails, and edits."
-  });
-  showView("home", "#home");
+  if (hash === "auth") {
+    if (state.user) return showView("home", "#home", false);
+    return showView("auth", "#auth", false);
+  }
+  showView("home", "#home", false);
 }
 
-// ===== SECTION: LOAD SITE CONFIG & DATA FROM FIRESTORE =====
+// ===== SECTION: FIRESTORE LOADERS =====
 async function loadSiteConfig() {
   try {
     const snap = await getDoc(doc(db, "settings", "siteConfig"));
     if (snap.exists()) {
-      state.siteConfig = { ...state.siteConfig, ...snap.data() };
+      const data = snap.data();
+      state.siteConfig = {
+        ...state.siteConfig,
+        ...data,
+        socials: { ...state.siteConfig.socials, ...(data.socials || {}) }
+      };
     }
-  } catch (err) {
-    console.warn("Site config fallback:", err.message);
-  }
+  } catch (e) {}
 
-  const isAdmin = state.user && state.user.email === ADMIN_EMAIL;
-  if (state.siteConfig.maintenanceMode && !isAdmin) {
-    $("maintenanceMessage").textContent = state.siteConfig.maintenanceMessage;
-    $("maintenanceOverlay").classList.remove("hidden");
-  } else {
-    $("maintenanceOverlay").classList.add("hidden");
-  }
-
+  const isAdmin = state.user && (state.user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+  $("maintenanceOverlay").classList.toggle("hidden", !(state.siteConfig.maintenanceMode && !isAdmin));
   if (state.siteConfig.announcementEnabled && state.siteConfig.announcementText) {
     $("announcementText").textContent = state.siteConfig.announcementText;
     $("announcementBar").classList.remove("hidden");
   }
-
   $("footerCopyright").textContent = state.siteConfig.copyright;
-  $("footerContactEmail").textContent = state.siteConfig.contactEmail;
-  $("footerContactEmail").href = `mailto:${state.siteConfig.contactEmail}`;
-  renderFooterSocials();
-  initCookieBanner();
+  $("contactPageEmail").textContent = state.siteConfig.contactEmail;
+  renderSocialLinks("footerSocialLinks");
+  renderSocialLinks("contactSocialLinks");
 }
 
-function renderFooterSocials() {
+function renderSocialLinks(containerId) {
+  const el = $(containerId);
+  if (!el) return;
   const icons = {
+    youtube: "fa-brands fa-youtube",
+    instagram: "fa-brands fa-instagram",
     facebook: "fa-brands fa-facebook",
     x: "fa-brands fa-x-twitter",
-    pinterest: "fa-brands fa-pinterest",
-    instagram: "fa-brands fa-instagram",
-    youtube: "fa-brands fa-youtube"
+    pinterest: "fa-brands fa-pinterest"
   };
   const socials = state.siteConfig.socials || {};
-  $("footerSocialLinks").innerHTML = Object.entries(icons)
-    .filter(([key]) => socials[key])
-    .map(([key, cls]) => `<a href="${escapeHtml(socials[key])}" target="_blank" rel="noopener noreferrer" aria-label="${key}"><i class="${cls}"></i></a>`)
+  el.innerHTML = Object.entries(icons)
+    .map(([k, cls]) => {
+      const url = socials[k] || "#";
+      return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" aria-label="${k}"><i class="${cls}"></i></a>`;
+    })
     .join("");
 }
 
 async function loadCategories() {
   try {
     const snap = await getDocs(collection(db, "categories"));
-    if (!snap.empty) {
-      state.categories = snap.docs.map((d) => d.data().name).filter(Boolean);
-    }
-  } catch (err) {
-    console.warn("Categories fallback:", err.message);
-  }
-
-  const bar = $("categoryChips");
-  bar.innerHTML =
-    `<button type="button" class="cat-chip ${state.activeCategory === "all" ? "active" : ""}" data-category="all">All PNGs</button>` +
-    state.categories
-      .map((cat) => `<button type="button" class="cat-chip ${state.activeCategory === cat ? "active" : ""}" data-category="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`)
-      .join("");
-
-  bar.querySelectorAll(".cat-chip").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.activeCategory = btn.dataset.category;
-      state.currentPage = 1;
-      bar.querySelectorAll(".cat-chip").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderHomeGrid();
-    });
-  });
+    if (!snap.empty) state.categories = snap.docs.map((d) => d.data().name).filter(Boolean);
+  } catch (e) {}
 
   $("uCategory").innerHTML = state.categories
     .map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
     .join("");
 }
 
+// Reliable loader (no composite index needed so PNGs stay visible across code updates)
 async function loadPngs() {
   try {
-    const q = query(
-      collection(db, "pngs"),
-      where("status", "==", "approved"),
-      orderBy("createdAt", "desc")
-    );
-    const snap = await getDocs(q);
-    state.pngs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-  } catch (err) {
-    try {
-      const snap = await getDocs(collection(db, "pngs"));
-      state.pngs = snap.docs
-        .map((d) => ({ id: d.id, ...d.data() }))
-        .filter((p) => p.status !== "pending" && p.status !== "rejected");
-    } catch (e) {
-      console.error("Failed to load PNGs:", e);
-    }
+    const snap = await getDocs(collection(db, "pngs"));
+    const items = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .filter((p) => p.status !== "pending" && p.status !== "rejected");
+
+    items.sort((a, b) => {
+      const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.createdAt?.seconds ? a.createdAt.seconds * 1000 : 0);
+      const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt?.seconds ? b.createdAt.seconds * 1000 : 0);
+      return tB - tA;
+    });
+
+    state.pngs = items;
+  } catch (e) {
+    showToast("Could not load PNGs. Please refresh.", "error");
   }
+
   renderHomeGrid();
   handleHashRoute();
 }
 
-// ===== SECTION: PNG CARD RENDERER =====
+// ===== SECTION: CLEAN CARDS & GALLERY =====
 function createPngCard(png) {
-  const savedList = state.userDoc?.saved || [];
-  const likedList = state.userDoc?.likes || [];
-  const isSaved = savedList.includes(png.id);
-  const isLiked = likedList.includes(png.id);
-
+  const isSaved = (state.userDoc?.saved || []).includes(png.id);
   const card = document.createElement("article");
   card.className = "png-card";
   card.innerHTML = `
     <div class="png-card-stage">
       <img src="${escapeHtml(png.imageUrl)}" alt="${escapeHtml(png.title)} transparent PNG" loading="lazy" />
-      <button type="button" class="card-save-btn ${isSaved ? "saved" : ""}" title="${isSaved ? "Saved" : "Save PNG"}">
+      <button type="button" class="card-save-btn ${isSaved ? "saved" : ""}" aria-label="Save PNG">
         <i class="fa-${isSaved ? "solid" : "regular"} fa-bookmark"></i>
       </button>
     </div>
     <div class="png-card-body">
       <h3 class="png-card-title">${escapeHtml(png.title)}</h3>
-      <div class="png-card-footer">
-        <span class="card-like-count ${isLiked ? "liked" : ""}">
-          <i class="fa-${isLiked ? "solid" : "regular"} fa-heart"></i> ${png.likes || 0}
-        </span>
-        <span class="card-format-badge">PNG</span>
-      </div>
     </div>
   `;
-
   card.querySelector(".card-save-btn").addEventListener("click", (e) => {
     e.stopPropagation();
     toggleSavePng(png.id);
   });
-
-  card.addEventListener("click", () => {
-    openDetailPage(png);
-  });
+  card.addEventListener("click", () => openDetailPage(png, true));
   return card;
 }
 
 function getFilteredPngs() {
   let list = [...state.pngs];
-  if (state.activeCategory !== "all") {
-    list = list.filter((p) => (p.category || "").toLowerCase() === state.activeCategory.toLowerCase());
-  }
   if (state.searchQuery.trim()) {
     const q = state.searchQuery.trim().toLowerCase();
     list = list.filter((p) =>
       (p.title || "").toLowerCase().includes(q) ||
       (p.description || "").toLowerCase().includes(q) ||
+      (p.category || "").toLowerCase().includes(q) ||
       (p.tags || []).some((t) => t.toLowerCase().includes(q))
     );
   }
-  if (state.activeSort === "popular") list.sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
-  if (state.activeSort === "liked") list.sort((a, b) => (b.likes || 0) - (a.likes || 0));
   return list;
 }
 
 function renderHomeGrid() {
   const list = getFilteredPngs();
-  const perPage = Number(state.siteConfig.perPage) || 12;
+  const perPage = Number(state.siteConfig.perPage) || 20;
   const totalPages = Math.max(1, Math.ceil(list.length / perPage));
   if (state.currentPage > totalPages) state.currentPage = totalPages;
-
-  const start = (state.currentPage - 1) * perPage;
-  const pageItems = list.slice(start, start + perPage);
-
-  $("gridHeading").textContent = state.searchQuery
-    ? `Results for "${state.searchQuery}"`
-    : state.activeCategory === "all"
-      ? "Latest Transparent PNGs"
-      : `${state.activeCategory} PNGs`;
-  $("gridCountText").textContent = `${list.length} PNGs`;
+  const pageItems = list.slice((state.currentPage - 1) * perPage, state.currentPage * perPage);
 
   const grid = $("pngGrid");
   grid.innerHTML = "";
-  if (!pageItems.length) {
-    $("homeEmptyState").classList.remove("hidden");
-  } else {
-    $("homeEmptyState").classList.add("hidden");
-    pageItems.forEach((p) => grid.appendChild(createPngCard(p)));
-  }
-
+  $("homeEmptyState").classList.toggle("hidden", pageItems.length > 0);
+  pageItems.forEach((p) => grid.appendChild(createPngCard(p)));
   renderPagination(totalPages);
 }
 
 function renderPagination(totalPages) {
   const bar = $("paginationBar");
-  if (totalPages <= 1) {
-    bar.innerHTML = "";
-    return;
-  }
+  if (totalPages <= 1) return (bar.innerHTML = "");
   let html = "";
   for (let i = 1; i <= totalPages; i++) {
     html += `<button type="button" class="page-btn ${i === state.currentPage ? "active" : ""}" data-page="${i}">${i}</button>`;
   }
   if (state.currentPage < totalPages) {
-    html += `<button type="button" class="page-btn page-next-btn" data-page="${state.currentPage + 1}" aria-label="Next page"><i class="fa-solid fa-arrow-right"></i></button>`;
+    html += `<button type="button" class="page-btn page-next-btn" data-page="${state.currentPage + 1}"><i class="fa-solid fa-arrow-right"></i></button>`;
   }
   bar.innerHTML = html;
-  bar.querySelectorAll("button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.currentPage = Number(btn.dataset.page);
+  bar.querySelectorAll("button").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.currentPage = Number(b.dataset.page);
       renderHomeGrid();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
 }
 
-// ===== SECTION: DEDICATED PNG DETAIL PAGE =====
-function openDetailPage(png) {
+// ===== SECTION: DETAIL PAGE =====
+function openDetailPage(png, push = true) {
   state.activePng = png;
   $("detailImage").src = png.imageUrl;
   $("detailImage").alt = `${png.title} transparent PNG`;
   $("detailTitle").textContent = png.title;
-  $("detailDescription").textContent = png.description || `Download ${png.title} with a transparent background for Minecraft thumbnails, edits, and design projects.`;
-
-  $("detailTags").innerHTML = (png.tags || [])
-    .map((t) => `<button type="button" class="tag-pill" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`)
-    .join("");
+  $("detailDescription").textContent = png.description || `Download ${png.title} transparent PNG for free.`;
+  $("detailTags").innerHTML = (png.tags || []).map((t) => `<button type="button" class="tag-pill" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join("");
   $("detailTags").querySelectorAll(".tag-pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.searchQuery = btn.dataset.tag;
@@ -487,47 +416,33 @@ function openDetailPage(png) {
       $("globalSearchClear").classList.remove("hidden");
       state.currentPage = 1;
       renderHomeGrid();
-      showView("home", "#home");
+      showView("home", "#home", true);
     });
   });
-
   $("detailResolution").textContent = png.resolution || `${png.width || 0} × ${png.height || 0} px`;
   $("detailSize").textContent = png.sizeText || formatBytes(png.fileSize || 0);
   $("detailFormat").textContent = png.format || "PNG";
   $("detailCategory").textContent = png.category || "General";
   $("detailDownloads").textContent = png.downloads || 0;
   $("detailLicense").textContent = png.license || "Free for Creators";
-
   updateDetailButtons();
 
-  const isVerified = png.uploaderVerified || png.uploaderEmail === ADMIN_EMAIL;
+  const uploaderId = png.uploaderId || "admin";
+  const isVerified = png.uploaderVerified || (png.uploaderEmail || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
   $("detailUploaderAvatar").src = png.uploaderAvatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(png.uploaderName || "A")}`;
   $("detailUploaderName").textContent = png.uploaderName || "PNGCrate Official";
   $("detailUploaderHandle").textContent = `@${png.uploaderUsername || "admin"}`;
   $("detailUploaderBadge").classList.toggle("hidden", !isVerified);
+  $("detailUploaderLink").onclick = () => openUploaderPage(uploaderId, png, true);
 
-  $("detailUploaderCard").onclick = () => {
-    openUploaderPage(png.uploaderId || "admin", png);
-  };
+  updateFollowButton(uploaderId);
 
-  const rel = state.pngs
-    .filter((p) => p.id !== png.id && p.category === png.category)
-    .slice(0, 4);
+  const rel = state.pngs.filter((p) => p.id !== png.id && p.category === png.category).slice(0, 6);
   const relGrid = $("relatedPngGrid");
   relGrid.innerHTML = "";
   rel.forEach((p) => relGrid.appendChild(createPngCard(p)));
 
-  updateSEO({
-    title: `${png.title} (Transparent Background) – Free Download | PNGCrate`,
-    description: $("detailDescription").textContent,
-    image: png.imageUrl,
-    url: `${window.location.origin}${window.location.pathname}#png/${png.slug || png.id}`,
-    width: png.width,
-    height: png.height,
-    author: png.uploaderName
-  });
-
-  showView("detail", `#png/${png.slug || png.id}`);
+  showView("detail", `#png/${png.slug || png.id}`, push);
 }
 
 function updateDetailButtons() {
@@ -535,60 +450,81 @@ function updateDetailButtons() {
   if (!png) return;
   const isSaved = (state.userDoc?.saved || []).includes(png.id);
   const isLiked = (state.userDoc?.likes || []).includes(png.id);
-
   $("detailLikeCount").textContent = png.likes || 0;
   $("detailLikeBtn").classList.toggle("liked", isLiked);
   $("detailLikeBtn").querySelector("i").className = `fa-${isLiked ? "solid" : "regular"} fa-heart`;
-
   $("detailSaveBtn").classList.toggle("saved", isSaved);
   $("detailSaveText").textContent = isSaved ? "Saved" : "Save";
   $("detailSaveBtn").querySelector("i").className = `fa-${isSaved ? "solid" : "regular"} fa-bookmark`;
 }
 
+function updateFollowButton(uploaderId) {
+  const btn = $("detailFollowBtn");
+  if (!btn) return;
+  if (state.user && state.user.uid === uploaderId) {
+    btn.classList.add("hidden");
+    return;
+  }
+  btn.classList.remove("hidden");
+  const following = (state.userDoc?.following || []).includes(uploaderId);
+  btn.textContent = following ? "Following" : "Follow";
+  btn.classList.toggle("following", following);
+  btn.onclick = () => toggleFollowCreator(uploaderId);
+}
+
+async function toggleFollowCreator(uploaderId) {
+  if (!state.user) return showView("auth", "#auth", true);
+  if (state.user.uid === uploaderId) return;
+  const following = state.userDoc?.following || [];
+  const exists = following.includes(uploaderId);
+  try {
+    await updateDoc(doc(db, "users", state.user.uid), {
+      following: exists ? arrayRemove(uploaderId) : arrayUnion(uploaderId)
+    });
+    await updateDoc(doc(db, "users", uploaderId), {
+      followersCount: increment(exists ? -1 : 1)
+    }).catch(() => {});
+    state.userDoc.following = exists ? following.filter((id) => id !== uploaderId) : [...following, uploaderId];
+    updateFollowButton(uploaderId);
+    showToast(exists ? "Unfollowed creator." : "Following creator!");
+  } catch (err) {
+    showToast("Could not update follow status.", "error");
+  }
+}
+
 async function toggleSavePng(pngId) {
   if (!state.user) {
-    showToast("Sign in to save PNGs!", "error");
-    return showView("auth", "#auth");
+    showToast("Please log in first.", "error");
+    return showView("auth", "#auth", true);
   }
-  const refDoc = doc(db, "users", state.user.uid);
   const saved = state.userDoc?.saved || [];
   const exists = saved.includes(pngId);
-  try {
-    await updateDoc(refDoc, {
-      saved: exists ? arrayRemove(pngId) : arrayUnion(pngId)
-    });
-    state.userDoc.saved = exists ? saved.filter((id) => id !== pngId) : [...saved, pngId];
-    showToast(exists ? "Removed from saved." : "Saved to your profile!");
-    renderHomeGrid();
-    updateDetailButtons();
-  } catch (err) {
-    showToast("Could not update saved list.", "error");
-  }
+  await updateDoc(doc(db, "users", state.user.uid), {
+    saved: exists ? arrayRemove(pngId) : arrayUnion(pngId)
+  });
+  state.userDoc.saved = exists ? saved.filter((id) => id !== pngId) : [...saved, pngId];
+  showToast(exists ? "Removed from saved." : "Saved to your profile!");
+  renderHomeGrid();
+  updateDetailButtons();
 }
 
 async function toggleLikePng() {
   if (!state.user) {
-    showToast("Sign in to like PNGs!", "error");
-    return showView("auth", "#auth");
+    showToast("Please log in first.", "error");
+    return showView("auth", "#auth", true);
   }
   const png = state.activePng;
   if (!png) return;
   const likes = state.userDoc?.likes || [];
   const exists = likes.includes(png.id);
-  try {
-    await updateDoc(doc(db, "users", state.user.uid), {
-      likes: exists ? arrayRemove(png.id) : arrayUnion(png.id)
-    });
-    await updateDoc(doc(db, "pngs", png.id), {
-      likes: increment(exists ? -1 : 1)
-    });
-    state.userDoc.likes = exists ? likes.filter((id) => id !== png.id) : [...likes, png.id];
-    png.likes = Math.max(0, (png.likes || 0) + (exists ? -1 : 1));
-    updateDetailButtons();
-    renderHomeGrid();
-  } catch (err) {
-    showToast("Could not update like.", "error");
-  }
+  await updateDoc(doc(db, "users", state.user.uid), {
+    likes: exists ? arrayRemove(png.id) : arrayUnion(png.id)
+  });
+  await updateDoc(doc(db, "pngs", png.id), { likes: increment(exists ? -1 : 1) });
+  state.userDoc.likes = exists ? likes.filter((id) => id !== png.id) : [...likes, png.id];
+  png.likes = Math.max(0, (png.likes || 0) + (exists ? -1 : 1));
+  updateDetailButtons();
+  showToast(exists ? "Like removed." : "Liked PNG!");
 }
 
 async function downloadCurrentPng() {
@@ -599,32 +535,30 @@ async function downloadCurrentPng() {
     const blob = await res.blob();
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `${png.slug || png.title.toLowerCase().replace(/\s+/g, "-")}.png`;
+    a.download = `${png.slug || "pngcrate-image"}.png`;
     document.body.appendChild(a);
     a.click();
     a.remove();
     URL.revokeObjectURL(a.href);
-
     await updateDoc(doc(db, "pngs", png.id), { downloads: increment(1) }).catch(() => {});
     png.downloads = (png.downloads || 0) + 1;
     $("detailDownloads").textContent = png.downloads;
     showToast("Download started!");
-  } catch (err) {
+  } catch (e) {
     window.open(png.imageUrl, "_blank");
   }
 }
 
-// ===== SECTION: PUBLIC UPLOADER PROFILE PAGE =====
-async function openUploaderPage(uid, fallbackPng = null) {
+// ===== SECTION: PROFILES =====
+async function openUploaderPage(uid, fallbackPng = null, push = true) {
   let profile = {
     uid,
     name: fallbackPng?.uploaderName || "Creator",
     username: fallbackPng?.uploaderUsername || "creator",
     avatar: fallbackPng?.uploaderAvatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(uid)}`,
-    verified: fallbackPng?.uploaderVerified || fallbackPng?.uploaderEmail === ADMIN_EMAIL,
+    verified: fallbackPng?.uploaderVerified || false,
     followers: 0
   };
-
   try {
     const snap = await getDoc(doc(db, "users", uid));
     if (snap.exists()) {
@@ -634,158 +568,51 @@ async function openUploaderPage(uid, fallbackPng = null) {
         name: d.name || profile.name,
         username: d.username || profile.username,
         avatar: d.avatar || profile.avatar,
-        verified: d.verified || d.email === ADMIN_EMAIL,
+        verified: d.verified || false,
         followers: d.followersCount || 0
       };
     }
-  } catch (err) {}
+  } catch (e) {}
 
   state.activeUploader = profile;
-  state.uploaderSearchQuery = "";
-  $("uploaderSearchInput").value = "";
-  $("uploaderSearchClear").classList.add("hidden");
-
   $("pubUploaderAvatar").src = profile.avatar;
   $("pubUploaderName").textContent = profile.name;
   $("pubUploaderHandle").textContent = `@${profile.username}`;
   $("pubUploaderBadge").classList.toggle("hidden", !profile.verified);
 
-  const uploads = state.pngs.filter((p) => (p.uploaderId || "admin") === uid);
-  const totalDownloads = uploads.reduce((sum, p) => sum + (p.downloads || 0), 0);
-
-  $("pubStatUploads").textContent = uploads.length;
-  $("pubStatDownloads").textContent = totalDownloads;
+  const items = state.pngs.filter((p) => (p.uploaderId || "admin") === uid);
+  $("pubStatUploads").textContent = items.length;
+  $("pubStatDownloads").textContent = items.reduce((s, p) => s + (p.downloads || 0), 0);
   $("pubStatFollowers").textContent = profile.followers;
-
-  const isFollowing = (state.userDoc?.following || []).includes(uid);
-  $("pubFollowBtn").classList.toggle("following", isFollowing);
-  $("pubFollowBtn").querySelector("span").textContent = isFollowing ? "Following" : "Follow";
-
-  renderUploaderGrid();
-  showView("uploader", `#uploader/${uid}`);
-}
-
-function renderUploaderGrid() {
-  if (!state.activeUploader) return;
-  const uid = state.activeUploader.uid;
-  let items = state.pngs.filter((p) => (p.uploaderId || "admin") === uid);
-  if (state.uploaderSearchQuery.trim()) {
-    const q = state.uploaderSearchQuery.trim().toLowerCase();
-    items = items.filter((p) => (p.title || "").toLowerCase().includes(q) || (p.tags || []).some((t) => t.toLowerCase().includes(q)));
-  }
-
   $("pubTabCount").textContent = items.length;
+
   const grid = $("pubUploaderGrid");
   grid.innerHTML = "";
-  if (!items.length) {
-    $("pubEmptyState").classList.remove("hidden");
-  } else {
-    $("pubEmptyState").classList.add("hidden");
-    items.forEach((p) => grid.appendChild(createPngCard(p)));
-  }
+  $("pubEmptyState").classList.toggle("hidden", items.length > 0);
+  items.forEach((p) => grid.appendChild(createPngCard(p)));
+  showView("uploader", `#uploader/${uid}`, push);
 }
 
-// ===== SECTION: SAVED PNGs GRID =====
 function renderSavedGrid() {
   const savedIds = state.userDoc?.saved || [];
-  let items = state.pngs.filter((p) => savedIds.includes(p.id));
-  if (state.savedSearchQuery.trim()) {
-    const q = state.savedSearchQuery.trim().toLowerCase();
-    items = items.filter((p) => (p.title || "").toLowerCase().includes(q));
-  }
+  const items = state.pngs.filter((p) => savedIds.includes(p.id));
   $("savedTabCount").textContent = items.length;
   const grid = $("savedPngGrid");
   grid.innerHTML = "";
-  if (!items.length) {
-    $("savedEmptyState").classList.remove("hidden");
-  } else {
-    $("savedEmptyState").classList.add("hidden");
-    items.forEach((p) => grid.appendChild(createPngCard(p)));
-  }
+  $("savedEmptyState").classList.toggle("hidden", items.length > 0);
+  items.forEach((p) => grid.appendChild(createPngCard(p)));
 }
 
-// ===== SECTION: SMART SEARCH BAR SUGGESTIONS =====
-function wireSearchBar(inputId, clearId, submitId, suggId, onSearch, getPool) {
-  const input = $(inputId);
-  const clear = $(clearId);
-  const submit = $(submitId);
-  const sugg = $(suggId);
-
-  const showSuggestions = () => {
-    const q = input.value.trim().toLowerCase();
-    if (!q) {
-      sugg.classList.add("hidden");
-      return;
-    }
-    const pool = getPool();
-    const matches = [];
-    const seen = new Set();
-    for (const p of pool) {
-      if ((p.title || "").toLowerCase().includes(q) && !seen.has(p.title)) {
-        seen.add(p.title);
-        matches.push(p.title);
-      }
-      if (matches.length >= 6) break;
-    }
-    if (!matches.length) {
-      sugg.classList.add("hidden");
-      return;
-    }
-    sugg.innerHTML = matches
-      .map((m) => `
-        <li class="suggestion-item">
-          <span class="suggestion-text"><i class="fa-solid fa-magnifying-glass"></i> ${escapeHtml(m)}</span>
-          <button type="button" class="suggestion-fill-btn" title="Fill search bar" data-fill="${escapeHtml(m)}">
-            <i class="fa-solid fa-arrow-up-left"></i>
-          </button>
-        </li>
-      `).join("");
-    sugg.classList.remove("hidden");
-
-    sugg.querySelectorAll(".suggestion-text").forEach((el, idx) => {
-      el.addEventListener("click", () => {
-        input.value = matches[idx];
-        clear.classList.remove("hidden");
-        sugg.classList.add("hidden");
-        onSearch(matches[idx]);
-      });
-    });
-    sugg.querySelectorAll(".suggestion-fill-btn").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        input.value = btn.dataset.fill;
-        clear.classList.remove("hidden");
-        input.focus();
-        showSuggestions();
-      });
-    });
-  };
-
-  input.addEventListener("input", () => {
-    clear.classList.toggle("hidden", !input.value);
-    showSuggestions();
-  });
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      sugg.classList.add("hidden");
-      onSearch(input.value);
-    }
-  });
-  clear.addEventListener("click", () => {
-    input.value = "";
-    clear.classList.add("hidden");
-    sugg.classList.add("hidden");
-    onSearch("");
-    input.focus();
-  });
-  submit.addEventListener("click", () => {
-    sugg.classList.add("hidden");
-    onSearch(input.value);
-  });
+function populateSettings() {
+  if (!state.userDoc) return;
+  $("setName").value = state.userDoc.name || "";
+  $("setUsername").value = state.userDoc.username || "";
+  $("setAvatarUrl").value = state.userDoc.avatar || "";
 }
 
-// ===== SECTION: AUTHENTICATION =====
+// ===== SECTION: AUTH STATE =====
 onAuthStateChanged(auth, async (user) => {
+  state.authReady = true;
   state.user = user;
   if (user) {
     const uRef = doc(db, "users", user.uid);
@@ -793,46 +620,46 @@ onAuthStateChanged(auth, async (user) => {
     if (snap.exists()) {
       state.userDoc = snap.data();
     } else {
+      const uniqueUsername = await generateUniqueUsername((user.email || "creator").split("@")[0], user.uid);
       state.userDoc = {
         uid: user.uid,
         name: user.displayName || "Creator",
-        username: (user.email || "user").split("@")[0],
-        email: user.email,
+        username: uniqueUsername,
         avatar: user.photoURL || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(user.displayName || "U")}`,
         saved: [],
         likes: [],
         following: [],
         followersCount: 0,
-        verified: user.email === ADMIN_EMAIL
+        verified: (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase(),
+        createdAt: serverTimestamp()
       };
       await setDoc(uRef, state.userDoc);
     }
 
+    // Apply saved theme for logged-in user
+    const savedTheme = localStorage.getItem(`pngcrate-theme-${user.uid}`) || "light";
+    applyTheme(savedTheme);
+
     $("loggedOutActions").classList.add("hidden");
     $("loggedInActions").classList.remove("hidden");
     $("navUserAvatar").src = state.userDoc.avatar;
-    $("dropUserName").textContent = state.userDoc.name;
-    $("dropUserHandle").textContent = `@${state.userDoc.username}`;
     $("myProfileAvatar").src = state.userDoc.avatar;
     $("myProfileName").textContent = state.userDoc.name;
     $("myProfileHandle").textContent = `@${state.userDoc.username}`;
+
+    if (window.location.hash === "#auth") {
+      showView("home", "#home", false);
+    }
   } else {
     state.userDoc = null;
+    applyTheme("light");
     $("loggedOutActions").classList.remove("hidden");
     $("loggedInActions").classList.add("hidden");
   }
   renderHomeGrid();
 });
 
-function populateSettings() {
-  if (!state.userDoc) return;
-  $("settingsCurrentEmail").textContent = state.user.email;
-  $("setName").value = state.userDoc.name || "";
-  $("setUsername").value = state.userDoc.username || "";
-  $("setAvatarUrl").value = state.userDoc.avatar || "";
-}
-
-// ===== SECTION: USER UPLOAD STUDIO =====
+// ===== SECTION: UPLOAD STUDIO =====
 function handleUploadFileSelect(file) {
   if (!file) return;
   state.uploadFile = file;
@@ -870,47 +697,69 @@ function renderUploadTags() {
   });
 }
 
-// ===== SECTION: COOKIE CONSENT TRACKER =====
-function initCookieBanner() {
-  if (!state.siteConfig.cookieBannerEnabled) return;
-  const choice = localStorage.getItem("pngcrate_cookie_consent");
-  if (!choice) $("cookieBanner").classList.remove("hidden");
-}
-
-async function recordCookieConsent(accepted) {
-  localStorage.setItem("pngcrate_cookie_consent", accepted ? "accepted" : "rejected");
-  $("cookieBanner").classList.add("hidden");
-  try {
-    await setDoc(doc(db, "analytics", "cookies"), {
-      accepted: increment(accepted ? 1 : 0),
-      rejected: increment(accepted ? 0 : 1)
-    }, { merge: true });
-  } catch (err) {}
-}
-
-// ===== SECTION: EVENT LISTENERS & KEYBOARD SHORTCUTS =====
+// ===== SECTION: EVENTS =====
 function initEvents() {
+  window.addEventListener("hashchange", handleHashRoute);
+  window.addEventListener("popstate", handleHashRoute);
+
   $("brandLogo").addEventListener("click", (e) => {
     e.preventDefault();
-    window.location.reload();
+    showView("home", "#home", true);
   });
 
-  // Always-visible Header Theme Toggle (works without login)
-  $("headerThemeToggle").addEventListener("click", () => {
-    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    applyTheme(next);
+  // Navbar Links & Footer Nav Links
+  document.querySelectorAll("[data-nav]").forEach((el) => {
+    if (el.closest(".profile-dropdown")) return;
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      const target = el.dataset.nav;
+      if ((target === "upload" || target === "my-profile") && !state.user) {
+        showToast("Please log in first.", "error");
+        return showView("auth", "#auth", true);
+      }
+      if (target === "my-profile") renderSavedGrid();
+      showView(target, `#${target}`, true);
+    });
   });
 
-  // Single Sign In button -> opens curved Login / Register view
+  // Back buttons
+  $("detailBackBtn").addEventListener("click", () => window.history.back());
+  $("uploaderBackBtn").addEventListener("click", () => window.history.back());
+  $("profileBackBtn").addEventListener("click", () => showView("home", "#home", true));
+  $("settingsBackBtn").addEventListener("click", () => showView("home", "#home", true));
+  $("affiliateBackHomeBtn")?.addEventListener("click", () => showView("home", "#home", true));
+
+  // Log In button
   $("navSignInBtn").addEventListener("click", () => {
     $("loginForm").classList.remove("hidden");
     $("registerForm").classList.add("hidden");
     $("welcomeToLogin").classList.remove("hidden");
     $("welcomeToRegister").classList.add("hidden");
-    showView("auth", "#auth");
+    showView("auth", "#auth", true);
   });
 
-  $("navUploadBtn").addEventListener("click", () => showView("upload", "#upload"));
+  // Password Eye Toggle (Log In & Register)
+  document.querySelectorAll(".toggle-password-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetInput = $(btn.dataset.target);
+      if (!targetInput) return;
+      const isHidden = targetInput.type === "password";
+      targetInput.type = isHidden ? "text" : "password";
+      btn.innerHTML = isHidden
+        ? `<i class="fa-regular fa-eye-slash"></i>`
+        : `<i class="fa-regular fa-eye"></i>`;
+      btn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+    });
+  });
+
+  // Settings Appearance Toggle (Logged-In Users)
+  $("settingsThemeToggle")?.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    const next = current === "dark" ? "light" : "dark";
+    applyTheme(next);
+    if (state.user) localStorage.setItem(`pngcrate-theme-${state.user.uid}`, next);
+    showToast(next === "dark" ? "Dark Mode enabled!" : "Light Mode enabled!");
+  });
 
   // Profile Dropdown
   $("profileMenuBtn").addEventListener("click", (e) => {
@@ -919,67 +768,77 @@ function initEvents() {
   });
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".profile-dropdown-wrap")) $("profileDropdown").classList.add("hidden");
-    if (!e.target.closest(".search-wrapper")) {
-      document.querySelectorAll(".search-suggestions").forEach((el) => el.classList.add("hidden"));
-    }
+    if (!e.target.closest("#globalSearchWrapper")) $("globalSearchSuggestions").classList.add("hidden");
   });
-  document.querySelectorAll("[data-nav]").forEach((btn) => {
+  $("profileDropdown").querySelectorAll("[data-nav]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const target = btn.dataset.nav;
-      if (target === "my-profile") renderSavedGrid();
-      if (target === "settings") populateSettings();
-      showView(target, `#${target}`);
+      const t = btn.dataset.nav;
+      if (t === "my-profile") renderSavedGrid();
+      if (t === "settings") populateSettings();
+      showView(t, `#${t}`, true);
     });
   });
-  $("dropThemeToggleBtn").addEventListener("click", () => {
-    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    applyTheme(next);
-  });
-  $("dropShortcutsBtn").addEventListener("click", () => {
-    $("profileDropdown").classList.add("hidden");
-    $("shortcutsModal").classList.remove("hidden");
-  });
+
+  // Red Logout with confirmation modal
   $("navLogoutBtn").addEventListener("click", async () => {
-    const ok = await customConfirm("Log Out", "Are you sure you want to log out of PNGCrate?", "Log Out");
+    $("profileDropdown").classList.add("hidden");
+    const ok = await customConfirm("Logout", "Are you sure you want to logout from PNGCrate?", "Logout");
     if (ok) {
       await signOut(auth);
       showToast("Logged out successfully.");
-      showView("home", "#home");
+      showView("home", "#home", true);
     }
   });
 
-  // Search Bars
-  wireSearchBar("globalSearchInput", "globalSearchClear", "globalSearchBtn", "globalSearchSuggestions", (q) => {
-    state.searchQuery = q;
+  // Clean Search Bar (Input + X + Magnifying Glass)
+  const input = $("globalSearchInput");
+  const clear = $("globalSearchClear");
+  const sugg = $("globalSearchSuggestions");
+
+  const runSearch = () => {
+    state.searchQuery = input.value;
     state.currentPage = 1;
+    sugg.classList.add("hidden");
     renderHomeGrid();
-    showView("home", "#home");
-  }, () => state.pngs);
+  };
 
-  wireSearchBar("uploaderSearchInput", "uploaderSearchClear", "uploaderSearchBtn", "uploaderSearchSuggestions", (q) => {
-    state.uploaderSearchQuery = q;
-    renderUploaderGrid();
-  }, () => state.pngs.filter((p) => (p.uploaderId || "admin") === state.activeUploader?.uid));
-
-  wireSearchBar("savedSearchInput", "savedSearchClear", "savedSearchBtn", "savedSearchSuggestions", (q) => {
-    state.savedSearchQuery = q;
-    renderSavedGrid();
-  }, () => state.pngs.filter((p) => (state.userDoc?.saved || []).includes(p.id)));
-
-  $("gridSortSelect").addEventListener("change", (e) => {
-    state.activeSort = e.target.value;
-    renderHomeGrid();
+  input.addEventListener("input", () => {
+    clear.classList.toggle("hidden", !input.value);
+    const q = input.value.trim().toLowerCase();
+    if (!q) {
+      sugg.classList.add("hidden");
+      state.searchQuery = "";
+      renderHomeGrid();
+      return;
+    }
+    const matches = [...new Set(state.pngs.map((p) => p.title).filter((t) => (t || "").toLowerCase().includes(q)))].slice(0, 6);
+    if (!matches.length) return sugg.classList.add("hidden");
+    sugg.innerHTML = matches.map((m) => `<li class="suggestion-item"><i class="fa-solid fa-magnifying-glass"></i> ${escapeHtml(m)}</li>`).join("");
+    sugg.classList.remove("hidden");
+    sugg.querySelectorAll(".suggestion-item").forEach((el, i) => {
+      el.addEventListener("click", () => {
+        input.value = matches[i];
+        runSearch();
+      });
+    });
   });
-  $("resetFiltersBtn").addEventListener("click", () => {
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") runSearch(); });
+  $("globalSearchBtn").addEventListener("click", runSearch);
+  clear.addEventListener("click", () => {
+    input.value = "";
+    clear.classList.add("hidden");
+    sugg.classList.add("hidden");
     state.searchQuery = "";
-    state.activeCategory = "all";
-    $("globalSearchInput").value = "";
-    $("globalSearchClear").classList.add("hidden");
+    renderHomeGrid();
+  });
+  $("resetFiltersBtn")?.addEventListener("click", () => {
+    input.value = "";
+    clear.classList.add("hidden");
+    state.searchQuery = "";
     renderHomeGrid();
   });
 
-  // Detail Page Actions
-  $("detailBackBtn").addEventListener("click", () => showView("home", "#home"));
+  // Detail Actions
   document.querySelectorAll(".bg-toggle").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".bg-toggle").forEach((b) => b.classList.remove("active"));
@@ -990,43 +849,16 @@ function initEvents() {
   $("detailLikeBtn").addEventListener("click", toggleLikePng);
   $("detailSaveBtn").addEventListener("click", () => state.activePng && toggleSavePng(state.activePng.id));
   $("detailDownloadBtn").addEventListener("click", downloadCurrentPng);
+
+  // Copy Specific PNG Page URL (WhatsApp-Friendly)
   $("detailCopyBtn").addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(state.activePng.imageUrl);
-      showToast("PNG link copied to clipboard!");
-    } catch (e) {
-      showToast("Failed to copy link.", "error");
-    }
+    if (!state.activePng) return;
+    const shareUrl = `${window.location.origin}${window.location.pathname}#png/${state.activePng.slug || state.activePng.id}`;
+    await navigator.clipboard.writeText(shareUrl).catch(() => {});
+    showToast("PNG page link copied!");
   });
 
-  // Uploader Follow & Share
-  $("pubFollowBtn").addEventListener("click", async () => {
-    if (!state.user) {
-      showToast("Sign in to follow creators!", "error");
-      return showView("auth", "#auth");
-    }
-    const uid = state.activeUploader?.uid;
-    if (!uid) return;
-    const list = state.userDoc?.following || [];
-    const exists = list.includes(uid);
-    try {
-      await updateDoc(doc(db, "users", state.user.uid), {
-        following: exists ? arrayRemove(uid) : arrayUnion(uid)
-      });
-      state.userDoc.following = exists ? list.filter((i) => i !== uid) : [...list, uid];
-      state.activeUploader.followers = Math.max(0, (state.activeUploader.followers || 0) + (exists ? -1 : 1));
-      $("pubStatFollowers").textContent = state.activeUploader.followers;
-      $("pubFollowBtn").classList.toggle("following", !exists);
-      $("pubFollowBtn").querySelector("span").textContent = !exists ? "Following" : "Follow";
-      await updateDoc(doc(db, "users", uid), { followersCount: increment(exists ? -1 : 1) }).catch(() => {});
-    } catch (e) {}
-  });
-  $("pubShareBtn").addEventListener("click", async () => {
-    await navigator.clipboard.writeText(window.location.href).catch(() => {});
-    showToast("Profile link copied!");
-  });
-
-  // Auth Switch & Submit (Email + Google + Microsoft)
+  // Auth Switch & Submit
   $("switchToRegisterBtn").addEventListener("click", () => {
     $("loginForm").classList.add("hidden");
     $("registerForm").classList.remove("hidden");
@@ -1044,33 +876,36 @@ function initEvents() {
     try {
       await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPassword").value);
       showToast("Welcome back!");
-      showView("home", "#home");
+      showView("home", "#home", true);
     } catch (err) {
       showToast(err.message, "error");
     }
   });
   $("registerForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const username = normalizeUsername($("regUsername").value);
+    if (username.length < 3) return showToast("Username must be at least 3 characters.", "error");
     try {
+      if (await isUsernameTaken(username)) {
+        return showToast("Username already taken! Please choose another.", "error");
+      }
       const cred = await createUserWithEmailAndPassword(auth, $("regEmail").value.trim(), $("regPassword").value);
       const name = $("regName").value.trim();
-      const username = $("regUsername").value.trim().toLowerCase().replace(/\s+/g, "");
       await updateProfile(cred.user, { displayName: name });
       await setDoc(doc(db, "users", cred.user.uid), {
         uid: cred.user.uid,
         name,
         username,
-        email: cred.user.email,
         avatar: `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(name)}`,
         saved: [],
         likes: [],
         following: [],
         followersCount: 0,
-        verified: cred.user.email === ADMIN_EMAIL,
+        verified: (cred.user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase(),
         createdAt: serverTimestamp()
       });
       showToast("Account created!");
-      showView("home", "#home");
+      showView("home", "#home", true);
     } catch (err) {
       showToast(err.message, "error");
     }
@@ -1078,8 +913,8 @@ function initEvents() {
   $("googleSignInBtn").addEventListener("click", async () => {
     try {
       await signInWithPopup(auth, googleProvider);
-      showToast("Signed in with Google!");
-      showView("home", "#home");
+      showToast("Logged in with Google!");
+      showView("home", "#home", true);
     } catch (err) {
       showToast(err.message, "error");
     }
@@ -1087,8 +922,8 @@ function initEvents() {
   $("microsoftSignInBtn").addEventListener("click", async () => {
     try {
       await signInWithPopup(auth, microsoftProvider);
-      showToast("Signed in with Microsoft!");
-      showView("home", "#home");
+      showToast("Logged in with Microsoft!");
+      showView("home", "#home", true);
     } catch (err) {
       showToast(err.message, "error");
     }
@@ -1098,7 +933,34 @@ function initEvents() {
     if (!email) return showToast("Enter your email first.", "error");
     try {
       await sendPasswordResetEmail(auth, email);
-      showToast("Password reset link sent to your email!");
+      showToast("Reset link sent!");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+
+  // Settings Save (Unique Username Check)
+  $("settingsAccountForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!state.user) return;
+    const username = normalizeUsername($("setUsername").value);
+    if (username.length < 3) return showToast("Username must be at least 3 characters.", "error");
+    try {
+      if (await isUsernameTaken(username, state.user.uid)) {
+        return showToast("Username already taken! Choose another.", "error");
+      }
+      const updates = {
+        name: $("setName").value.trim(),
+        username,
+        avatar: $("setAvatarUrl").value.trim() || state.userDoc.avatar
+      };
+      await updateDoc(doc(db, "users", state.user.uid), updates);
+      state.userDoc = { ...state.userDoc, ...updates };
+      $("navUserAvatar").src = updates.avatar;
+      $("myProfileAvatar").src = updates.avatar;
+      $("myProfileName").textContent = updates.name;
+      $("myProfileHandle").textContent = `@${updates.username}`;
+      showToast("Profile updated!");
     } catch (err) {
       showToast(err.message, "error");
     }
@@ -1123,15 +985,14 @@ function initEvents() {
     const btn = $("uSubmitBtn");
     btn.disabled = true;
     $("uUploadProgressWrap").classList.remove("hidden");
-
     try {
       const title = $("uTitle").value.trim();
-      const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Date.now().toString().slice(-4);
+      const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4);
       const imageUrl = await uploadToCloudinary(state.uploadFile, (pct) => {
         $("uUploadProgressBar").style.width = `${pct}%`;
         $("uUploadProgressText").textContent = `${pct}%`;
       });
-      const isAdmin = state.user.email === ADMIN_EMAIL;
+      const isAdmin = (state.user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
       await addDoc(collection(db, "pngs"), {
         title,
         slug,
@@ -1152,21 +1013,20 @@ function initEvents() {
         uploaderId: state.user.uid,
         uploaderName: state.userDoc.name,
         uploaderUsername: state.userDoc.username,
-        uploaderEmail: state.user.email,
         uploaderAvatar: state.userDoc.avatar,
         uploaderVerified: isAdmin,
         createdAt: serverTimestamp()
       });
       showToast(isAdmin ? "PNG published live!" : "Submitted for admin approval!");
       $("userUploadForm").reset();
-      state.uploadTags = [];
       state.uploadFile = null;
+      state.uploadTags = [];
       renderUploadTags();
       $("userUploadPreview").classList.add("hidden");
       $("userDropPlaceholder").classList.remove("hidden");
       $("uUploadProgressWrap").classList.add("hidden");
       await loadPngs();
-      showView("home", "#home");
+      showView("home", "#home", true);
     } catch (err) {
       showToast(err.message, "error");
     } finally {
@@ -1174,108 +1034,9 @@ function initEvents() {
     }
   });
 
-  // Settings Sidebar (PC)
-  document.querySelectorAll(".settings-nav-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".settings-nav-btn").forEach((b) => b.classList.remove("active"));
-      document.querySelectorAll(".settings-panel").forEach((p) => p.classList.remove("active"));
-      btn.classList.add("active");
-      $(`settings-${btn.dataset.settingsTab}`).classList.add("active");
-    });
-  });
-  document.querySelectorAll(".theme-option-card").forEach((btn) => {
-    btn.addEventListener("click", () => applyTheme(btn.dataset.themeChoice));
-  });
-  $("settingsAccountForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!state.user) return;
-    try {
-      const updates = {
-        name: $("setName").value.trim(),
-        username: $("setUsername").value.trim().toLowerCase().replace(/\s+/g, ""),
-        avatar: $("setAvatarUrl").value.trim() || state.userDoc.avatar
-      };
-      await updateDoc(doc(db, "users", state.user.uid), updates);
-      state.userDoc = { ...state.userDoc, ...updates };
-      $("navUserAvatar").src = updates.avatar;
-      $("dropUserName").textContent = updates.name;
-      $("dropUserHandle").textContent = `@${updates.username}`;
-      showToast("Profile updated!");
-    } catch (err) {
-      showToast(err.message, "error");
-    }
-  });
-  $("clearSavedBtn").addEventListener("click", async () => {
-    const ok = await customConfirm("Clear Saved PNGs", "Remove all PNGs from your saved list permanently?", "Clear All");
-    if (ok && state.user) {
-      await updateDoc(doc(db, "users", state.user.uid), { saved: [] });
-      state.userDoc.saved = [];
-      renderSavedGrid();
-      showToast("Saved PNGs cleared.");
-    }
-  });
-  $("deleteAccountBtn").addEventListener("click", async () => {
-    const ok = await customConfirm("Delete Account", "This will permanently delete your PNGCrate account. Continue?", "Delete");
-    if (ok && state.user) {
-      try {
-        await deleteDoc(doc(db, "users", state.user.uid));
-        await deleteUser(state.user);
-        showToast("Account deleted.");
-        showView("home", "#home");
-      } catch (err) {
-        showToast("Please sign in again before deleting your account.", "error");
-      }
-    }
-  });
-
-  // Cookie, Announcement, Scroll-to-Top, Shortcuts
-  $("cookieAcceptBtn").addEventListener("click", () => recordCookieConsent(true));
-  $("cookieRejectBtn").addEventListener("click", () => recordCookieConsent(false));
-  $("closeAnnouncementBtn").addEventListener("click", () => $("announcementBar").classList.add("hidden"));
-  $("closeShortcutsBtn").addEventListener("click", () => $("shortcutsModal").classList.add("hidden"));
-  $("footerShortcutsLink").addEventListener("click", (e) => {
-    e.preventDefault();
-    $("shortcutsModal").classList.remove("hidden");
-  });
-
-  window.addEventListener("scroll", () => {
-    $("scrollTopBtn").classList.toggle("hidden", window.scrollY < 320);
-  });
-  $("scrollTopBtn").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-
-  // Keyboard Shortcuts
-  document.addEventListener("keydown", (e) => {
-    if (!state.siteConfig.shortcutsEnabled) return;
-    if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) {
-      if (e.key === "Escape") {
-        e.target.blur();
-        document.querySelectorAll(".search-suggestions").forEach((el) => el.classList.add("hidden"));
-      }
-      return;
-    }
-    if (e.key === "/") {
-      e.preventDefault();
-      $("globalSearchInput").focus();
-    } else if (e.key === "Escape") {
-      $("shortcutsModal").classList.add("hidden");
-      $("confirmModal").classList.add("hidden");
-      $("profileDropdown").classList.add("hidden");
-    } else if (e.key.toLowerCase() === "d") {
-      applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
-    } else if (e.key.toLowerCase() === "h") {
-      showView("home", "#home");
-    } else if (e.key.toLowerCase() === "t") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (e.key.toLowerCase() === "u" && state.user) {
-      showView("upload", "#upload");
-    } else if (e.key === "?") {
-      $("shortcutsModal").classList.remove("hidden");
-    }
-  });
+  $("closeAnnouncementBtn")?.addEventListener("click", () => $("announcementBar").classList.add("hidden"));
 }
 
-// ===== SECTION: APP BOOT =====
-initTheme();
 initEvents();
 loadSiteConfig();
 loadCategories();
