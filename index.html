@@ -33,7 +33,7 @@
     </div>
   </div>
 
-  <!-- ===== NAVBAR ===== -->
+  <!-- ===== NAVBAR (PC: Tabs | Mobile: Menu Icon Left of Profile) ===== -->
   <header class="navbar">
     <div class="navbar-inner">
       <a href="#home" id="brandLogo" class="brand-logo">
@@ -48,6 +48,11 @@
           <a href="#affiliate" class="nav-link" data-nav="affiliate">Affiliate Program</a>
           <a href="#upload" class="nav-link" data-nav="upload">Upload</a>
         </nav>
+
+        <!-- Mobile Menu Button (Left of Profile / Login) -->
+        <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
 
         <div id="loggedOutActions">
           <button type="button" id="navSignInBtn" class="btn-signin">Log In</button>
@@ -75,6 +80,34 @@
     </div>
   </header>
 
+  <!-- ===== MOBILE SLIDE-IN MENU (Smooth Left Animation) ===== -->
+  <div id="mobileDrawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="mobileDrawer" class="mobile-drawer" aria-label="Mobile menu">
+    <div class="drawer-header">
+      <div class="brand-logo">
+        <img src="PNGCrate.jpg" alt="PNGCrate Logo" class="logo-img" />
+        <span class="logo-text">PNG<span>Crate</span></span>
+      </div>
+      <button type="button" id="closeDrawerBtn" class="drawer-close-btn" aria-label="Close menu">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <nav class="drawer-nav">
+      <button type="button" class="drawer-link active" data-nav="home">
+        <i class="fa-solid fa-house"></i> Home
+      </button>
+      <button type="button" class="drawer-link" data-nav="contact">
+        <i class="fa-regular fa-envelope"></i> Contact
+      </button>
+      <button type="button" class="drawer-link" data-nav="affiliate">
+        <i class="fa-solid fa-rocket"></i> Affiliate Program
+      </button>
+      <button type="button" class="drawer-link" data-nav="upload">
+        <i class="fa-solid fa-cloud-arrow-up"></i> Upload
+      </button>
+    </nav>
+  </aside>
+
   <!-- ===== MAIN CONTENT ===== -->
   <main class="app-main">
 
@@ -91,7 +124,7 @@
                 type="text"
                 id="globalSearchInput"
                 class="hero-search-input"
-                placeholder="Search PNG images, Minecraft items, icons, effects..."
+                placeholder="Search PNGs"
                 autocomplete="off"
               />
               <button type="button" id="globalSearchClear" class="search-clear-btn hidden" aria-label="Clear search">
@@ -362,7 +395,7 @@
       </div>
     </section>
 
-    <!-- ===== VIEW 8: SETTINGS (PC: Left Tabs | Mobile: Scrollable Tabs) ===== -->
+    <!-- ===== VIEW 8: SETTINGS (PC: Left Tabs | Mobile: Vertical Scrollable) ===== -->
     <section id="view-settings" class="page-view">
       <div class="container settings-container">
         <button type="button" class="back-btn" id="settingsBackBtn">
@@ -385,7 +418,7 @@
           </div>
 
           <div class="settings-panels">
-            <!-- Tab 1: Manage Account -->
+            <!-- Section 1: Manage Account -->
             <div id="stab-account" class="panel-card settings-panel">
               <h2>Manage Account</h2>
               <p class="panel-desc">Update your profile photo, name, username, email, and password.</p>
@@ -435,7 +468,7 @@
               </div>
             </div>
 
-            <!-- Tab 2: Appearance (3 Stacked Vertical Options) -->
+            <!-- Section 2: Appearance (3 Stacked Vertical Options) -->
             <div id="stab-appearance" class="panel-card settings-panel hidden">
               <h2>Appearance</h2>
               <p class="panel-desc">Choose how PNGCrate looks on your device.</p>
@@ -464,7 +497,7 @@
               </div>
             </div>
 
-            <!-- Tab 3: Your Data -->
+            <!-- Section 3: Your Data -->
             <div id="stab-data" class="panel-card settings-panel hidden">
               <h2>Your Data</h2>
               <p class="panel-desc">Manage your upload storage, downloads, and account.</p>
