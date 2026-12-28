@@ -74,7 +74,7 @@ const state = {
 };
 let cropperInstance = null;
 const $ = (id) => document.getElementById(id);
-const escapeHtml = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const escapeHtml = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&", "<": "<", ">": ">", '"': "", "": "" }[m]));
 const normalizeUsername = (r = "") => r.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
 const formatBytes = (b) => (!b ? "0 KB" : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(2)} MB`);
 
@@ -119,13 +119,35 @@ async function isUsernameTaken(username, excludeUid = null) {
   return !snap.empty && snap.docs.some((d) => d.id !== excludeUid);
 }
 
+// ===== MOBILE DRAWER OPEN / CLOSE =====
+function openMobileDrawer() {
+  $("mobileDrawerBackdrop")?.classList.remove("hidden");
+  requestAnimationFrame(() => {
+    $("mobileDrawerBackdrop")?.classList.add("open");
+    $("mobileDrawer")?.classList.add("open");
+  });
+}
+
+function closeMobileDrawer() {
+  $("mobileDrawerBackdrop")?.classList.remove("open");
+  $("mobileDrawer")?.classList.remove("open");
+  setTimeout(() => $("mobileDrawerBackdrop")?.classList.add("hidden"), 280);
+}
+
+function updateActiveNav(viewName) {
+  document.querySelectorAll(".nav-link, .drawer-link").forEach((el) => {
+    el.classList.toggle("active", el.dataset.nav === viewName);
+  });
+}
+
 function showView(viewName, hashOverride = null, push = true) {
   document.querySelectorAll(".page-view").forEach((v) => v.classList.remove("active"));
   $(`view-${viewName}`)?.classList.add("active");
-  document.querySelectorAll(".nav-link").forEach((a) => a.classList.toggle("active", a.dataset.nav === viewName));
+  updateActiveNav(viewName);
   if (hashOverride && window.location.hash !== hashOverride) window.history[push ? "pushState" : "replaceState"](null, "", hashOverride);
   window.scrollTo({ top: 0, behavior: "smooth" });
   $("profileDropdown")?.classList.add("hidden");
+  closeMobileDrawer();
 }
 
 function openLegalPage(type) {
@@ -221,7 +243,27 @@ function openDetailPage(png, push = true) {
   $("detailDownloads").textContent = png.downloads || 0;
   $("detailLicense").textContent = png.license || "Free for Creators";
   $("detailTags").innerHTML = (png.tags || []).map((t) => `<span class="tag-pill">#${escapeHtml(t)}</span>`).join("");
+
+  // Uploader info + Verified Tick + Non-clickable Admin Profile
+  const uploaderId = png.uploaderId || "admin";
+  const isAdminUpload = png.uploaderVerified || (png.uploaderEmail || "").toLowerCase() === ADMIN_EMAIL.toLowerCase() || (png.uploaderUsername || "").toLowerCase() === "admin";
+  $("detailUploaderAvatar").src = png.uploaderAvatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(png.uploaderName || "A")}`;
+  $("detailUploaderName").textContent = png.uploaderName || "PNGCrate Official";
+  $("detailUploaderHandle").textContent = `@${png.uploaderUsername || "admin"}`;
+  $("detailUploaderBadge").classList.toggle("hidden", !isAdminUpload);
+
+  const linkEl = $("detailUploaderLink");
+  if (isAdminUpload) {
+    linkEl.classList.add("non-clickable");
+    linkEl.onclick = null;
+  } else {
+    linkEl.classList.remove("non-clickable");
+    linkEl.onclick = () => openUploaderPage(uploaderId, png, true);
+  }
+
+  updateFollowButton(uploaderId);
   updateDetailButtons();
+
   const rel = state.pngs.filter((p) => p.id !== png.id && p.category === png.category).slice(0, 6);
   $("relatedPngGrid").innerHTML = "";
   rel.forEach((p) => $("relatedPngGrid").appendChild(createPngCard(p)));
@@ -235,26 +277,80 @@ function updateDetailButtons() {
   const isLiked = (state.userDoc?.likes || []).includes(png.id);
   $("detailLikeCount").textContent = png.likes || 0;
   $("detailLikeBtn").classList.toggle("liked", isLiked);
+  $("detailLikeBtn").querySelector("i").className = `fa-${isLiked ? "solid" : "regular"} fa-heart`;
   $("detailSaveBtn").classList.toggle("saved", isSaved);
   $("detailSaveText").textContent = isSaved ? "Saved" : "Save";
+  $("detailSaveBtn").querySelector("i").className = `fa-${isSaved ? "solid" : "regular"} fa-bookmark`;
+}
+
+function updateFollowButton(uploaderId) {
+  const btn = $("detailFollowBtn");
+  if (!btn) return;
+  if (state.user && state.user.uid === uploaderId) return btn.classList.add("hidden");
+  btn.classList.remove("hidden");
+  const following = (state.userDoc?.following || []).includes(uploaderId);
+  btn.textContent = following ? "Following" : "Follow";
+  btn.classList.toggle("following", following);
+  btn.onclick = () => toggleFollowCreator(uploaderId);
+}
+
+async function toggleFollowCreator(uploaderId) {
+  if (!state.user) { showToast("Please log in first.", "error"); return showView("auth", "#auth", true); }
+  const following = state.userDoc?.following || [];
+  const exists = following.includes(uploaderId);
+  try {
+    await updateDoc(doc(db, "users", state.user.uid), { following: exists ? arrayRemove(uploaderId) : arrayUnion(uploaderId) });
+    await updateDoc(doc(db, "users", uploaderId), { followersCount: increment(exists ? -1 : 1) }).catch(() => {});
+    state.userDoc.following = exists ? following.filter((id) => id !== uploaderId) : [...following, uploaderId];
+    updateFollowButton(uploaderId);
+    showToast(exists ? "Unfollowed creator." : "Following creator!");
+  } catch (e) { showToast("Could not update follow status.", "error"); }
+}
+
+// One like per account per PNG
+async function toggleLikePng() {
+  if (!state.user) { showToast("Please log in to like PNGs.", "error"); return showView("auth", "#auth", true); }
+  const png = state.activePng;
+  if (!png) return;
+  const likes = state.userDoc?.likes || [];
+  const alreadyLiked = likes.includes(png.id);
+  try {
+    await updateDoc(doc(db, "users", state.user.uid), {
+      likes: alreadyLiked ? arrayRemove(png.id) : arrayUnion(png.id)
+    });
+    await updateDoc(doc(db, "pngs", png.id), {
+      likes: increment(alreadyLiked ? -1 : 1)
+    });
+    state.userDoc.likes = alreadyLiked ? likes.filter((id) => id !== png.id) : [...likes, png.id];
+    png.likes = Math.max(0, (png.likes || 0) + (alreadyLiked ? -1 : 1));
+    updateDetailButtons();
+    showToast(alreadyLiked ? "Like removed." : "Liked!");
+  } catch (err) {
+    showToast("Could not update like.", "error");
+  }
 }
 
 async function toggleSavePng(id) {
-  if (!state.user) return showView("auth", "#auth", true);
+  if (!state.user) { showToast("Please log in first.", "error"); return showView("auth", "#auth", true); }
   const saved = state.userDoc?.saved || [];
   const ex = saved.includes(id);
   await updateDoc(doc(db, "users", state.user.uid), { saved: ex ? arrayRemove(id) : arrayUnion(id) });
   state.userDoc.saved = ex ? saved.filter((x) => x !== id) : [...saved, id];
   showToast(ex ? "Removed from saved." : "Saved!");
-  renderHomeGrid(); updateDetailButtons();
+  renderHomeGrid();
+  updateDetailButtons();
 }
 
 async function openUploaderPage(uid, fb = null, push = true) {
   const items = state.pngs.filter((p) => (p.uploaderId || "admin") === uid);
+  $("pubUploaderAvatar").src = fb?.uploaderAvatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(uid)}`;
   $("pubUploaderName").textContent = fb?.uploaderName || "Creator";
+  $("pubUploaderHandle").textContent = `@${fb?.uploaderUsername || "creator"}`;
   $("pubStatUploads").textContent = items.length;
+  $("pubStatDownloads").textContent = items.reduce((s, p) => s + (p.downloads || 0), 0);
   $("pubTabCount").textContent = items.length;
   $("pubUploaderGrid").innerHTML = "";
+  $("pubEmptyState").classList.toggle("hidden", items.length > 0);
   items.forEach((p) => $("pubUploaderGrid").appendChild(createPngCard(p)));
   showView("uploader", `#uploader/${uid}`, push);
 }
@@ -301,22 +397,30 @@ onAuthStateChanged(auth, async (user) => {
 function initEvents() {
   window.addEventListener("hashchange", handleHashRoute);
   $("brandLogo").addEventListener("click", (e) => { e.preventDefault(); showView("home", "#home", true); });
+
+  // Mobile Menu Drawer events
+  $("mobileMenuBtn")?.addEventListener("click", openMobileDrawer);
+  $("closeDrawerBtn")?.addEventListener("click", closeMobileDrawer);
+  $("mobileDrawerBackdrop")?.addEventListener("click", closeMobileDrawer);
+
   document.querySelectorAll("[data-nav]").forEach((el) => {
     if (el.closest(".profile-dropdown")) return;
     el.addEventListener("click", (e) => {
       e.preventDefault();
       const t = el.dataset.nav;
-      if ((t === "upload" || t === "my-profile") && !state.user) return showView("auth", "#auth", true);
+      if ((t === "upload" || t === "my-profile") && !state.user) { showToast("Please log in first.", "error"); return showView("auth", "#auth", true); }
       if (t === "my-profile") renderSavedGrid();
       showView(t, `#${t}`, true);
     });
   });
+
   document.querySelectorAll("[data-legal]").forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); openLegalPage(el.dataset.legal); }));
   $("detailBackBtn").addEventListener("click", () => window.history.back());
   $("uploaderBackBtn").addEventListener("click", () => window.history.back());
   $("profileBackBtn").addEventListener("click", () => showView("home", "#home", true));
   $("settingsBackBtn").addEventListener("click", () => showView("home", "#home", true));
   $("legalBackBtn")?.addEventListener("click", () => showView("home", "#home", true));
+  $("affiliateBackHomeBtn")?.addEventListener("click", () => showView("home", "#home", true));
   $("navSignInBtn").addEventListener("click", () => showView("auth", "#auth", true));
 
   document.querySelectorAll(".toggle-password-btn").forEach((b) => b.addEventListener("click", () => {
@@ -325,7 +429,7 @@ function initEvents() {
     b.innerHTML = h ? `<i class="fa-regular fa-eye-slash"></i>` : `<i class="fa-regular fa-eye"></i>`;
   }));
 
-  // SETTINGS TABS (PC Left | Mobile Scrollable)
+  // Settings Tabs (PC only — Mobile shows all sections vertically stacked)
   document.querySelectorAll(".settings-tab").forEach((tab) => tab.addEventListener("click", () => {
     document.querySelectorAll(".settings-tab").forEach((t) => t.classList.remove("active"));
     document.querySelectorAll(".settings-panel").forEach((p) => p.classList.add("hidden"));
@@ -337,7 +441,7 @@ function initEvents() {
     showToast(`Theme: ${btn.dataset.themeChoice}`);
   }));
 
-  // PROFILE PHOTO CROP & REMOVE
+  // Profile Photo Crop & Remove
   $("setAvatarFile")?.addEventListener("change", (e) => {
     const file = e.target.files[0]; if (!file) return;
     const reader = new FileReader();
@@ -367,7 +471,7 @@ function initEvents() {
     showToast("Photo removed.");
   });
 
-  // MANAGE ACCOUNT: NAME, USERNAME, EMAIL, PASSWORD
+  // Account Save
   $("settingsAccountForm").addEventListener("submit", async (e) => {
     e.preventDefault(); if (!state.user) return;
     const username = normalizeUsername($("setUsername").value);
@@ -386,7 +490,7 @@ function initEvents() {
     try { await updatePassword(state.user, pw); $("setNewPassword").value = ""; showToast("Password updated!"); } catch (e) { showToast(e.message, "error"); }
   });
 
-  // YOUR DATA: 2-STEP DELETE ACCOUNT & ZIP DOWNLOAD
+  // 2-Step Delete Account & ZIP Download
   $("startDeleteAccountBtn")?.addEventListener("click", async () => {
     if (!(await customConfirm("Delete Account", "Are you sure you want to delete your account?", "Delete"))) return;
     $("delEmail").value = state.user?.email || ""; $("delPassword").value = "";
@@ -426,23 +530,45 @@ function initEvents() {
     if (await customConfirm("Logout", "Are you sure you want to logout?", "Logout")) { await signOut(auth); showToast("Logged out."); showView("home", "#home", true); }
   });
 
-  $("globalSearchBtn").addEventListener("click", () => { state.searchQuery = $("globalSearchInput").value; state.currentPage = 1; renderHomeGrid(); });
-  $("globalSearchInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { state.searchQuery = e.target.value; state.currentPage = 1; renderHomeGrid(); } });
-  $("globalSearchClear").addEventListener("click", () => { $("globalSearchInput").value = ""; state.searchQuery = ""; $("globalSearchClear").classList.add("hidden"); renderHomeGrid(); });
-  $("detailCopyBtn").addEventListener("click", () => { if (state.activePng) { navigator.clipboard.writeText(`${location.origin}${location.pathname}#png/${state.activePng.slug || state.activePng.id}`); showToast("Link copied!"); } });
+  // Search Bar (with X clear button toggle)
+  const sInput = $("globalSearchInput");
+  const sClear = $("globalSearchClear");
+  sInput.addEventListener("input", () => {
+    sClear.classList.toggle("hidden", !sInput.value);
+    state.searchQuery = sInput.value;
+    state.currentPage = 1;
+    renderHomeGrid();
+  });
+  $("globalSearchBtn").addEventListener("click", () => { state.searchQuery = sInput.value; state.currentPage = 1; renderHomeGrid(); });
+  sInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { state.searchQuery = sInput.value; state.currentPage = 1; renderHomeGrid(); } });
+  sClear.addEventListener("click", () => { sInput.value = ""; state.searchQuery = ""; sClear.classList.add("hidden"); renderHomeGrid(); });
+  $("resetFiltersBtn")?.addEventListener("click", () => { sInput.value = ""; state.searchQuery = ""; sClear.classList.add("hidden"); renderHomeGrid(); });
+
+  // Detail Actions (Like Button Wired!)
+  $("detailLikeBtn").addEventListener("click", toggleLikePng);
   $("detailSaveBtn").addEventListener("click", () => state.activePng && toggleSavePng(state.activePng.id));
+  $("detailCopyBtn").addEventListener("click", () => { if (state.activePng) { navigator.clipboard.writeText(`${location.origin}${location.pathname}#png/${state.activePng.slug || state.activePng.id}`); showToast("Link copied!"); } });
   $("detailDownloadBtn").addEventListener("click", () => state.activePng && window.open(state.activePng.imageUrl, "_blank"));
+  document.querySelectorAll(".bg-toggle").forEach((btn) => btn.addEventListener("click", () => {
+    document.querySelectorAll(".bg-toggle").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    $("detailPreviewBg").className = `detail-preview-stage ${btn.dataset.bg}`;
+  }));
+
+  // Auth
   $("switchToRegisterBtn").addEventListener("click", () => { $("loginForm").classList.add("hidden"); $("registerForm").classList.remove("hidden"); $("welcomeToLogin").classList.add("hidden"); $("welcomeToRegister").classList.remove("hidden"); });
   $("switchToLoginBtn").addEventListener("click", () => { $("loginForm").classList.remove("hidden"); $("registerForm").classList.add("hidden"); $("welcomeToLogin").classList.remove("hidden"); $("welcomeToRegister").classList.add("hidden"); });
   $("loginForm").addEventListener("submit", async (e) => { e.preventDefault(); try { await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPassword").value); showToast("Welcome back!"); showView("home", "#home", true); } catch (err) { showToast(err.message, "error"); } });
   $("registerForm").addEventListener("submit", async (e) => { e.preventDefault(); try { const c = await createUserWithEmailAndPassword(auth, $("regEmail").value.trim(), $("regPassword").value); await setDoc(doc(db, "users", c.user.uid), { uid: c.user.uid, name: $("regName").value.trim(), username: normalizeUsername($("regUsername").value), avatar: `https://api.dicebear.com/9.x/initials/svg?seed=U`, saved: [], likes: [], following: [] }); showToast("Account created!"); showView("home", "#home", true); } catch (err) { showToast(err.message, "error"); } });
   $("googleSignInBtn").addEventListener("click", () => signInWithPopup(auth, googleProvider).then(() => showView("home", "#home", true)).catch((e) => showToast(e.message, "error")));
   $("microsoftSignInBtn").addEventListener("click", () => signInWithPopup(auth, microsoftProvider).then(() => showView("home", "#home", true)).catch((e) => showToast(e.message, "error")));
+
+  // Upload
   $("userUploadFile").addEventListener("change", (e) => { const f = e.target.files[0]; if (!f) return; state.uploadFile = f; $("userUploadPreview").src = URL.createObjectURL(f); $("userUploadPreview").classList.remove("hidden"); $("userDropPlaceholder").classList.add("hidden"); });
   $("userUploadForm").addEventListener("submit", async (e) => {
     e.preventDefault(); const ext = $("uExternalUrl").value.trim(); if (!state.uploadFile && !ext) return showToast("Select PNG or URL.", "error");
     const url = state.uploadFile ? await uploadToCloudinary(state.uploadFile) : ext;
-    await addDoc(collection(db, "pngs"), { title: $("uTitle").value.trim(), slug: $("uTitle").value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4), category: $("uCategory").value, license: $("uLicense").value, description: $("uDescription").value.trim(), imageUrl: url, fileSize: state.uploadFile ? state.uploadFile.size : 0, status: "approved", downloads: 0, likes: 0, uploaderId: state.user.uid, uploaderName: state.userDoc.name, uploaderUsername: state.userDoc.username, createdAt: serverTimestamp() });
+    await addDoc(collection(db, "pngs"), { title: $("uTitle").value.trim(), slug: $("uTitle").value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4), category: $("uCategory").value, license: $("uLicense").value, description: $("uDescription").value.trim(), imageUrl: url, fileSize: state.uploadFile ? state.uploadFile.size : 0, status: "approved", downloads: 0, likes: 0, uploaderId: state.user.uid, uploaderName: state.userDoc.name, uploaderUsername: state.userDoc.username, uploaderAvatar: state.userDoc.avatar, createdAt: serverTimestamp() });
     showToast("PNG published!"); await loadPngs(); showView("home", "#home", true);
   });
 }
