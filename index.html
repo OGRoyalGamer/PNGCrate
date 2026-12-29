@@ -6,6 +6,19 @@
   <title id="metaTitle">PNGCrate – Free Transparent PNGs For Creators & Gamers</title>
   <meta id="metaDesc" name="description" content="Download free high-quality transparent PNG images for Minecraft, gaming thumbnails, video editing, and design." />
 
+  <!-- Instant Theme Apply (No Light-Mode Flash on Refresh) -->
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem("pngcrate-theme-last") || "light";
+        var resolved = pref === "system"
+          ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+          : pref;
+        document.documentElement.setAttribute("data-theme", resolved);
+      } catch (e) {}
+    })();
+  </script>
+
   <link rel="icon" type="image/jpeg" href="PNGCrate.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,6 +30,60 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+
+  <!-- ===== TOP BLUE LOADING BAR (Profile Navigation) ===== -->
+  <div id="topProgressBar" class="top-progress-bar"></div>
+
+  <!-- ===== YOUTUBE-STYLE SHIMMER SKELETON OVERLAY (No Refresh Flash) ===== -->
+  <div id="skeletonOverlay" class="skeleton-overlay hidden" aria-hidden="true">
+    <div class="skel-navbar">
+      <div class="skel-nav-inner">
+        <div class="skel-box skel-logo"></div>
+        <div class="skel-nav-right">
+          <div class="skel-box skel-nav-link"></div>
+          <div class="skel-box skel-nav-link"></div>
+          <div class="skel-box skel-nav-link"></div>
+          <div class="skel-box skel-avatar-sm"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="skelDetailBody" class="container skel-detail-layout">
+      <div class="skel-left">
+        <div class="skel-box skel-stage"></div>
+        <div class="skel-swatches">
+          <div class="skel-box skel-dot"></div>
+          <div class="skel-box skel-dot"></div>
+          <div class="skel-box skel-dot"></div>
+        </div>
+      </div>
+      <div class="skel-right">
+        <div class="skel-box skel-title"></div>
+        <div class="skel-box skel-line"></div>
+        <div class="skel-box skel-line short"></div>
+        <div class="skel-box skel-btn-lg"></div>
+        <div class="skel-row">
+          <div class="skel-box skel-pill"></div>
+          <div class="skel-box skel-pill"></div>
+          <div class="skel-box skel-pill"></div>
+        </div>
+        <div class="skel-info-grid">
+          <div class="skel-box skel-info"></div>
+          <div class="skel-box skel-info"></div>
+          <div class="skel-box skel-info"></div>
+          <div class="skel-box skel-info"></div>
+        </div>
+        <div class="skel-creator">
+          <div class="skel-box skel-avatar-md"></div>
+          <div class="skel-creator-lines">
+            <div class="skel-box skel-line"></div>
+            <div class="skel-box skel-line short"></div>
+          </div>
+          <div class="skel-box skel-pill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ===== ANNOUNCEMENT BAR ===== -->
   <div id="announcementBar" class="announcement-bar hidden">
@@ -49,12 +116,20 @@
           <a href="#upload" class="nav-link" data-nav="upload">Upload</a>
         </nav>
 
+        <!-- Dark Mode Toggle (PC: Between Upload & Login/Profile) -->
+        <button type="button" id="navThemeToggle" class="theme-switch pc-theme-switch" role="switch" aria-checked="false" aria-label="Toggle dark mode" title="Toggle Dark Mode">
+          <span class="theme-switch-thumb">
+            <i class="fa-solid fa-sun icon-sun"></i>
+            <i class="fa-solid fa-moon icon-moon"></i>
+          </span>
+        </button>
+
         <!-- Mobile Menu Button (Left of Profile / Login) -->
         <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open menu">
           <i class="fa-solid fa-bars"></i>
         </button>
 
-        <div id="loggedOutActions">
+        <div id="loggedOutActions" class="hidden">
           <button type="button" id="navSignInBtn" class="btn-signin">Log In</button>
         </div>
 
@@ -106,6 +181,19 @@
         <i class="fa-solid fa-cloud-arrow-up"></i> Upload
       </button>
     </nav>
+
+    <div class="drawer-theme-section">
+      <div class="drawer-divider"></div>
+      <div class="drawer-theme-row">
+        <span class="drawer-theme-label">Dark Mode</span>
+        <button type="button" id="mobileThemeToggle" class="theme-switch" role="switch" aria-checked="false" aria-label="Toggle dark mode">
+          <span class="theme-switch-thumb">
+            <i class="fa-solid fa-sun icon-sun"></i>
+            <i class="fa-solid fa-moon icon-moon"></i>
+          </span>
+        </button>
+      </div>
+    </div>
   </aside>
 
   <!-- ===== MAIN CONTENT ===== -->
@@ -710,6 +798,11 @@
       </form>
     </div>
   </div>
+
+  <!-- ===== BOTTOM-LEFT LIGHT GREEN BACK-TO-TOP ARROW ===== -->
+  <button type="button" id="backToTopBtn" class="back-to-top-btn" aria-label="Back to top">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
 
   <!-- BOTTOM-CENTER SINGLE TOAST CONTAINER -->
   <div id="toastContainer" class="toast-container"></div>
