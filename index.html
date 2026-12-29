@@ -138,6 +138,22 @@
             <img id="navUserAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=U" alt="Profile" />
           </button>
 
+          <!-- PC Hover Profile Mini Card -->
+          <div id="profileHoverCard" class="profile-hover-card" aria-hidden="true">
+            <img id="hoverCardAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=U" alt="Profile" class="hover-card-avatar" />
+            <div id="hoverCardHandle" class="hover-card-handle">@username</div>
+            <div class="hover-card-stats">
+              <div class="hover-stat-col">
+                <span class="hover-stat-label">Followers</span>
+                <strong id="hoverCardFollowers" class="hover-stat-value">0</strong>
+              </div>
+              <div class="hover-stat-col">
+                <span class="hover-stat-label">Uploads</span>
+                <strong id="hoverCardUploads" class="hover-stat-value">0</strong>
+              </div>
+            </div>
+          </div>
+
           <div id="profileDropdown" class="profile-dropdown hidden">
             <button type="button" class="dropdown-item" data-nav="my-profile">
               <i class="fa-regular fa-user"></i> Profile
