@@ -1,749 +1,902 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-import {
-  getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-  signInWithPopup, GoogleAuthProvider, OAuthProvider, sendPasswordResetEmail, signOut,
-  updateProfile, updateEmail, updatePassword, reauthenticateWithCredential,
-  EmailAuthProvider, deleteUser
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {
-  getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
-  query, where, increment, arrayUnion, arrayRemove, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+/* ===== SECTION: RESET & SOLID LIGHT GREEN THEME ===== */
+:root {
+  --font-main: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-nav: 'Inter', system-ui, -apple-system, sans-serif;
 
-const firebaseConfig = {
-  apiKey: "AIzaSyA2z2VDMUVUD6MokpeHM6HHqYWTGv8zIaw",
-  authDomain: "pngcrate-5db1e.firebaseapp.com",
-  projectId: "pngcrate-5db1e",
-  storageBucket: "pngcrate-5db1e.firebasestorage.app",
-  messagingSenderId: "428514112762",
-  appId: "1:428514112762:web:2b4170d3b0c45b9e70c543",
-  measurementId: "G-6CG6BC58GH"
-};
+  /* Light Mode (Default) */
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
 
-const CLOUDINARY_CLOUD_NAME = "vqdrm0pq";
-const CLOUDINARY_UPLOAD_PRESET = "PNGCrate";
-const ADMIN_EMAIL = "mirzarehanbaig18122006@gmail.com";
-const USER_STORAGE_LIMIT = 100 * 1024 * 1024; // 100 MB
+  /* Solid Light Green */
+  --primary: #2ecc71;
+  --primary-hover: #27ae60;
+  --primary-soft: #eafaf1;
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+  --verified: #1d9bf0;
 
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const googleProvider = new GoogleAuthProvider();
-const microsoftProvider = new OAuthProvider("microsoft.com");
+  /* Light Green Footer */
+  --footer-bg: #eefbf3;
+  --footer-border: #c6f0d6;
 
-function trackEvent(eventName, params = {}) {
-  try { logEvent(analytics, eventName, params); } catch (e) {}
+  /* Checkerboard */
+  --checker-a: #f1f5f9;
+  --checker-b: #e2e8f0;
+
+  /* Skeleton Shimmer Colors (Light) */
+  --skel-base: #e2e8f0;
+  --skel-shine: #f8fafc;
+
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.1);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --nav-h: 56px;
 }
 
-const LEGAL_CONTENT = {
-  terms: {
-    title: "Terms of Service",
-    body: `<p>Welcome to PNGCrate. By accessing or using our website, you agree to these Terms of Service.</p><h3>1. Free Usage</h3><p>All PNG resources on PNGCrate are provided for personal and creator projects unless otherwise specified.</p><h3>2. User Uploads</h3><p>You must own the rights to any PNG or URL you upload.</p>`
-  },
-  privacy: {
-    title: "Privacy Policy",
-    body: `<p>Your privacy matters to us.</p><h3>1. Information We Collect</h3><p>We store your display name, unique username, email, and profile photo via Firebase Authentication and Firestore.</p><h3>2. Contact</h3><p>For data removal requests, email us at info@pngcrate.com.</p>`
-  },
-  license: {
-    title: "License Terms",
-    body: `<p>PNGCrate assets are free for creators, gamers, and designers.</p><h3>Allowed</h3><p>You may use downloaded PNGs in YouTube thumbnails, videos, reels, streams, and personal designs.</p><h3>Not Allowed</h3><p>You may not resell or redistribute unmodified PNG packs as your own marketplace.</p>`
+[data-theme="dark"] {
+  --bg: #0f1117;
+  --surface: #171b24;
+  --surface-2: #1f2430;
+  --border: #2a3140;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --primary-soft: rgba(46, 204, 113, 0.14);
+  --footer-bg: #0f1f1a;
+  --footer-border: #1e3a2f;
+  --checker-a: #1a1f2b;
+  --checker-b: #242a38;
+  --skel-base: #1f2430;
+  --skel-shine: #2c3444;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+/* ===== GREEN TEXT HIGHLIGHT / SELECTION (PC + MOBILE) ===== */
+::selection {
+  background: var(--primary);
+  color: #ffffff;
+}
+::-moz-selection {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+body {
+  font-family: var(--font-main);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.5;
+  overflow-x: hidden;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font-family: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; outline: none; }
+img { max-width: 100%; display: block; }
+.hidden { display: none !important; }
+
+.container {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ===== TOP BLUE LOADING BAR (Profile Navigation) ===== */
+.top-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: #1d9bf0;
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: width 0.35s ease, opacity 0.2s ease;
+}
+.top-progress-bar.active {
+  opacity: 1;
+}
+
+/* ===== YOUTUBE-STYLE SHIMMER SKELETON OVERLAY ===== */
+.skeleton-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  background: var(--bg);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.skel-navbar {
+  height: var(--nav-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.skel-nav-inner {
+  width: 100%;
+  max-width: 1420px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.skel-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.skel-box {
+  background: linear-gradient(90deg, var(--skel-base) 25%, var(--skel-shine) 50%, var(--skel-base) 75%);
+  background-size: 200% 100%;
+  animation: skelShimmer 1.4s infinite linear;
+  border-radius: 6px;
+}
+@keyframes skelShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skel-logo { width: 120px; height: 28px; }
+.skel-nav-link { width: 62px; height: 18px; }
+.skel-avatar-sm { width: 34px; height: 34px; border-radius: 50%; }
+.skel-avatar-md { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; }
+
+.skel-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 40px;
+  padding-top: 38px;
+  padding-bottom: 48px;
+}
+.skel-left { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.skel-stage { width: 100%; height: 380px; border-radius: var(--radius); }
+.skel-swatches { display: flex; gap: 10px; }
+.skel-dot { width: 28px; height: 28px; border-radius: 50%; }
+
+.skel-right { display: flex; flex-direction: column; gap: 16px; }
+.skel-title { width: 72%; height: 30px; }
+.skel-line { width: 100%; height: 16px; }
+.skel-line.short { width: 58%; }
+.skel-btn-lg { width: 100%; height: 48px; margin-top: 4px; }
+.skel-row { display: flex; gap: 10px; }
+.skel-pill { width: 92px; height: 36px; }
+.skel-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 12px 0; }
+.skel-info { width: 100%; height: 44px; }
+.skel-creator { display: flex; align-items: center; gap: 12px; padding-top: 8px; }
+.skel-creator-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+
+/* ===== BOTTOM-RIGHT BACK-TO-TOP ARROW ===== */
+.back-to-top-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-size: 1.05rem;
+  display: none;
+  place-items: center;
+  box-shadow: var(--shadow-md);
+  z-index: 320;
+}
+.back-to-top-btn.show {
+  display: grid;
+}
+.back-to-top-btn:hover { background: var(--primary-hover); }
+
+/* ===== ANNOUNCEMENT & MAINTENANCE ===== */
+.announcement-bar {
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.icon-btn-lite { color: #fff; font-size: 1rem; }
+
+.maintenance-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.maintenance-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 40px 28px;
+  max-width: 460px;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+}
+.maintenance-icon { font-size: 2.8rem; color: var(--primary); margin-bottom: 14px; }
+
+/* ===== NAVBAR (PC: Tabs | Mobile: Menu Icon Left of Profile) ===== */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.navbar-inner {
+  width: 100%;
+  max-width: 1420px;
+  height: var(--nav-h);
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.48rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.logo-img { width: 38px; height: 38px; border-radius: 8px; object-fit: contain; flex-shrink: 0; }
+.logo-text span { color: var(--primary); }
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-family: var(--font-nav);
+}
+.nav-link {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+.nav-link:hover, .nav-link.active { color: var(--primary); font-weight: 600; }
+
+.mobile-menu-btn {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  font-size: 1.2rem;
+  color: var(--text);
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+.mobile-menu-btn:active { background: var(--primary-soft); color: var(--primary); }
+
+.btn-signin {
+  padding: 8px 22px;
+  border-radius: 6px;
+  background: var(--primary);
+  color: #fff;
+  font-family: var(--font-nav);
+  font-weight: 600;
+  font-size: 0.96rem;
+  white-space: nowrap;
+  transition: background 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+}
+.btn-signin:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(46, 204, 113, 0.35);
+}
+.btn-signin:active {
+  transform: translateY(1px) scale(0.97);
+  box-shadow: 0 1px 4px rgba(46, 204, 113, 0.25);
+}
+
+.profile-dropdown-wrap { position: relative; flex-shrink: 0; }
+.profile-avatar-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--border);
+}
+.profile-avatar-btn:hover { border-color: var(--primary); }
+.profile-avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ===== PC HOVER PROFILE MINI CARD ===== */
+.profile-hover-card {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 210px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  padding: 16px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  z-index: 340;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+}
+.hover-card-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--primary);
+  margin-bottom: 8px;
+}
+.hover-card-handle {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 12px;
+  word-break: break-all;
+}
+.hover-card-stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.hover-stat-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.hover-stat-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.hover-stat-value {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* Hover card only on PC (hover-capable devices), hidden when dropdown is open */
+@media (hover: hover) and (pointer: fine) {
+  .profile-dropdown-wrap:hover:not(.dropdown-open) .profile-hover-card {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
   }
-};
-
-async function uploadToCloudinary(file, onProgress) {
-  return new Promise((resolve, reject) => {
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`);
-    xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100)); };
-    xhr.onload = () => xhr.status === 200 ? resolve(JSON.parse(xhr.responseText).secure_url) : reject(new Error("Upload failed."));
-    xhr.onerror = () => reject(new Error("Network error."));
-    xhr.send(formData);
-  });
 }
 
-const state = {
-  user: null, userDoc: null, authReady: false, dataReady: false, pngs: [],
-  categories: ["Minecraft", "Gaming", "Arrows", "Effects", "UI & Icons", "Templates"],
-  siteConfig: {
-    perPage: 20, maintenanceMode: false, announcementEnabled: false, announcementText: "",
-    copyright: "© 2026 PNGCrate – All Rights Reserved. Contact Email: info@pngcrate.com",
-    contactEmail: "info@pngcrate.com",
-    socials: { youtube: "https://youtube.com/@RoyalGamerRG06", instagram: "https://instagram.com", facebook: "https://facebook.com", x: "https://x.com", pinterest: "https://pinterest.com" }
-  },
-  searchQuery: "", currentPage: 1, activePng: null, uploadTags: [], uploadFile: null,
-  uploadSpecs: { width: 0, height: 0, sizeText: "", format: "PNG" }
-};
-let cropperInstance = null;
-const $ = (id) => document.getElementById(id);
-const escapeHtml = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&", "<": "<", ">": ">", '"': "", "": "" }[m]));
-const normalizeUsername = (r = "") => r.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
-const formatBytes = (b) => (!b ? "0 KB" : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(2)} MB`);
-
-// ===== SKELETON SHIMMER (Detail Page Refresh) =====
-const isDetailInitialHash = (window.location.hash || "").startsWith("#png/");
-const skelStartTime = Date.now();
-if (isDetailInitialHash) {
-  $("skeletonOverlay")?.classList.remove("hidden");
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 185px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
+  padding: 6px;
+  z-index: 350;
 }
-function tryHideSkeleton() {
-  if (!state.authReady || !state.dataReady) return;
-  const elapsed = Date.now() - skelStartTime;
-  const remaining = isDetailInitialHash ? Math.max(0, 1500 - elapsed) : 0;
-  setTimeout(() => {
-    $("skeletonOverlay")?.classList.add("hidden");
-  }, remaining);
+.dropdown-divider { height: 1px; background: var(--border); margin: 5px 0; }
+.dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
 }
+.dropdown-item:hover { background: var(--surface-2); }
+.dropdown-item.logout-red { color: var(--danger); }
+.dropdown-item.logout-red:hover { background: rgba(239, 68, 68, 0.1); }
 
-// ===== TOP BLUE LOADING BAR (1.5s Profile Transition) =====
-let barTimer = null;
-function runTopBlueLoader(callback) {
-  const bar = $("topProgressBar");
-  if (!bar) return callback?.();
-  if (barTimer) clearTimeout(barTimer);
-  bar.style.transition = "none";
-  bar.style.width = "0%";
-  bar.classList.add("active");
-  requestAnimationFrame(() => {
-    bar.style.transition = "width 1.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease";
-    bar.style.width = "88%";
-  });
-  barTimer = setTimeout(() => {
-    bar.style.width = "100%";
-    callback?.();
-    setTimeout(() => {
-      bar.classList.remove("active");
-      bar.style.width = "0%";
-    }, 250);
-  }, 1350);
+/* ===== MOBILE SLIDE-IN DRAWER ===== */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 400;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+.drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+body.drawer-open {
+  overflow: hidden;
+  touch-action: none;
 }
 
-// ===== SMOOTH BACK-TO-TOP ARROW (2.5 sec scroll) =====
-function smoothScrollToTop(duration = 2500) {
-  const start = window.scrollY;
-  if (start <= 0) return;
-  const startTime = performance.now();
-  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
-  function step(now) {
-    const progress = Math.min((now - startTime) / duration, 1);
-    window.scrollTo(0, start * (1 - easeOutCubic(progress)));
-    if (progress < 1) requestAnimationFrame(step);
-  }
-  requestAnimationFrame(step);
+.mobile-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  height: 100dvh;
+  width: 268px;
+  max-width: 82vw;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  z-index: 450;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-md);
+  transform: translateX(-100%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.mobile-drawer.open { transform: translateX(0); }
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.drawer-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  font-size: 1.15rem;
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+}
+.drawer-close-btn:active { background: var(--surface-2); }
+
+.drawer-nav { display: flex; flex-direction: column; padding: 12px; gap: 6px; }
+.drawer-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.drawer-link i { width: 20px; text-align: center; font-size: 1.05rem; }
+.drawer-link:active { transform: scale(0.98); background: var(--primary-soft); color: var(--primary); }
+.drawer-link.active { background: var(--primary-soft); color: var(--primary); }
+
+/* ===== SUN / MOON DARK MODE TOGGLE SWITCH ===== */
+.theme-switch {
+  position: relative;
+  width: 54px;
+  height: 28px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  border: 1.5px solid #cbd5e1;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.22s ease, border-color 0.22s ease;
+}
+[data-theme="dark"] .theme-switch {
+  background: #1e293b;
+  border-color: #334155;
+}
+.theme-switch-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  transform: translateX(0);
+  transition: transform 0.22s ease, background 0.22s ease;
+}
+[data-theme="dark"] .theme-switch-thumb {
+  transform: translateX(25px);
+  background: #0f172a;
+}
+.theme-switch .icon-sun { color: #f59e0b; display: block; }
+.theme-switch .icon-moon { color: #93c5fd; display: none; }
+[data-theme="dark"] .theme-switch .icon-sun { display: none; }
+[data-theme="dark"] .theme-switch .icon-moon { display: block; }
+
+.drawer-theme-section {
+  margin-top: auto;
+  padding: 0 14px 18px;
+}
+.drawer-divider {
+  height: 1px;
+  background: var(--border);
+  margin-bottom: 14px;
+}
+.drawer-theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px;
+}
+.drawer-theme-label {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text);
 }
 
-let toastTimer = null;
-function showToast(msg, type = "success") {
-  const wrap = $("toastContainer");
-  if (!wrap) return;
-  wrap.innerHTML = "";
-  if (toastTimer) clearTimeout(toastTimer);
-  const el = document.createElement("div");
-  el.className = `toast ${type === "error" ? "error" : ""}`;
-  el.textContent = msg;
-  wrap.appendChild(el);
-  toastTimer = setTimeout(() => el.remove(), 3000);
+/* ===== HOME HERO GRADIENT ===== */
+#view-home .hero-section {
+  position: relative;
+  background: linear-gradient(180deg, #dcfce7 0%, #f0fdf4 55%, var(--bg) 100%);
+  padding: 54px 0 38px;
+  border-bottom-left-radius: 50% 24px;
+  border-bottom-right-radius: 50% 24px;
+  text-align: center;
+}
+[data-theme="dark"] #view-home .hero-section {
+  background: linear-gradient(180deg, #112a1f 0%, #0f1c17 55%, var(--bg) 100%);
+}
+.hero-inner { max-width: 860px; display: flex; flex-direction: column; align-items: center; }
+.hero-title { font-size: clamp(1.55rem, 3.2vw, 2.35rem); font-weight: 800; line-height: 1.25; margin-bottom: 10px; }
+.hero-subtitle { color: var(--text-muted); font-size: clamp(0.9rem, 1.6vw, 1.04rem); margin-bottom: 24px; }
+
+.hero-search-wrap { position: relative; width: 100%; max-width: 680px; }
+.hero-search-box {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  height: 50px;
+  overflow: hidden;
+  padding-left: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.hero-search-box:focus-within { border-color: var(--primary); }
+.hero-search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 0.96rem;
+}
+.search-clear-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+.search-clear-btn:hover { background: var(--surface-2); color: var(--text); }
+.hero-search-btn {
+  height: 100%;
+  width: 58px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 1.05rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.hero-search-btn:hover { background: var(--primary-hover); }
+
+.search-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
+  list-style: none;
+  z-index: 250;
+  text-align: left;
+  overflow: hidden;
+}
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+.suggestion-item:hover { background: var(--surface-2); }
+.suggestion-item i { color: var(--text-muted); font-size: 0.85rem; }
+
+/* ===== MAIN VIEWS & PNG GRID ===== */
+.app-main { flex: 1; display: flex; flex-direction: column; }
+.page-view { display: none; flex: 1; padding-bottom: 48px; }
+.page-view.active { display: block; }
+.page-view:not(#view-home) { padding-top: 28px; }
+.gallery-section { padding-top: 22px; }
+
+.png-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; }
+.png-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: pointer; display: flex; flex-direction: column; transition: transform 0.16s, border-color 0.18s; }
+.png-card:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: var(--shadow-md); }
+.png-card-stage { position: relative; aspect-ratio: 1 / 1; padding: 14px; display: flex; align-items: center; justify-content: center; background-color: var(--checker-a); background-image: linear-gradient(45deg, var(--checker-b) 25%, transparent 25%), linear-gradient(-45deg, var(--checker-b) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--checker-b) 75%), linear-gradient(-45deg, transparent 75%, var(--checker-b) 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
+.png-card-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.card-save-btn { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 6px; background: rgba(15, 23, 42, 0.7); color: #fff; display: grid; place-items: center; font-size: 0.82rem; }
+.card-save-btn:hover, .card-save-btn.saved { background: var(--primary); }
+.png-card-body { padding: 9px 10px; }
+.png-card-title { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ===== PAGINATION & AFFILIATE ===== */
+.pagination-bar { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 28px; flex-wrap: wrap; }
+.page-btn { width: 36px; height: 36px; border-radius: 6px; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); display: grid; place-items: center; }
+.page-btn:hover { background: var(--surface-2); color: var(--text); }
+.page-btn.active { background: var(--primary-soft); color: var(--primary); }
+.page-next-btn { background: var(--primary); color: #fff; }
+.coming-soon-wrap { display: flex; align-items: center; justify-content: center; min-height: 55vh; }
+.coming-soon-box { max-width: 520px; text-align: center; padding: 20px; }
+.coming-soon-icon { width: 72px; height: 72px; border-radius: 16px; background: var(--primary-soft); color: var(--primary); font-size: 2rem; display: grid; place-items: center; margin: 0 auto 18px; }
+.coming-soon-badge { display: inline-block; padding: 4px 14px; border-radius: 6px; background: var(--primary); color: #fff; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; margin-bottom: 12px; }
+.coming-soon-box h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 10px; }
+.coming-soon-box p { color: var(--text-muted); font-size: 0.96rem; margin-bottom: 22px; }
+
+/* ===== DETAIL PAGE ===== */
+.detail-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.detail-left { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.detail-preview-stage { width: 100%; min-height: 360px; padding: 30px; border-radius: var(--radius); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+.detail-preview-stage img { max-height: 440px; object-fit: contain; }
+.bg-checker { background-color: var(--checker-a); background-image: linear-gradient(45deg, var(--checker-b) 25%, transparent 25%), linear-gradient(-45deg, var(--checker-b) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--checker-b) 75%), linear-gradient(-45deg, transparent 75%, var(--checker-b) 75%); background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0; }
+.bg-dark { background: #0f172a; }
+.bg-light { background: #ffffff; }
+.bg-toggle-row { display: flex; gap: 10px; }
+.bg-toggle { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); padding: 2px; }
+.bg-toggle.active { border-color: var(--primary); }
+.swatch { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.swatch-checker { background: repeating-conic-gradient(#cbd5e1 0% 25%, #fff 0% 50%) 50% / 8px 8px; }
+.swatch-dark { background: #0f172a; }
+.swatch-light { background: #f8fafc; border: 1px solid #cbd5e1; }
+.detail-right { display: flex; flex-direction: column; gap: 18px; }
+.detail-title { font-size: 1.65rem; font-weight: 800; line-height: 1.25; }
+.detail-description { color: var(--text-muted); font-size: 0.96rem; }
+.btn-download-green { width: 100%; height: 48px; border-radius: 6px; background: var(--primary); color: #fff; font-size: 1rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.btn-download-green:hover { background: var(--primary-hover); }
+.detail-action-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.flat-action-btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); font-size: 0.88rem; font-weight: 600; }
+.flat-action-btn:hover { border-color: var(--primary); color: var(--primary); }
+.flat-action-btn.liked { border-color: var(--danger); color: var(--danger); }
+.flat-action-btn.liked i { color: var(--danger); }
+.flat-action-btn.saved { background: var(--primary); color: #fff; border-color: var(--primary); }
+.flat-info-section { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 16px 0; }
+.flat-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 18px; }
+.flat-info-item { display: flex; flex-direction: column; font-size: 0.88rem; }
+.flat-info-item span { color: var(--text-muted); font-size: 0.8rem; }
+.detail-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-pill { padding: 4px 12px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.8rem; font-weight: 500; }
+.flat-creator-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 6px; }
+.creator-click-area { display: flex; align-items: center; gap: 12px; cursor: pointer; min-width: 0; }
+.creator-click-area.non-clickable { cursor: default; }
+.creator-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
+.creator-name-row, .pub-name-row { display: flex; align-items: center; gap: 6px; }
+.verified-tick { color: var(--verified); font-size: 0.95rem; }
+.creator-handle, .pub-handle { font-size: 0.84rem; color: var(--text-muted); }
+.btn-follow { padding: 8px 20px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.86rem; font-weight: 700; color: var(--text); }
+.btn-follow.following { background: var(--primary); color: #fff; border-color: var(--primary); }
+.related-section { margin-top: 48px; }
+.section-heading { font-size: 1.2rem; font-weight: 800; margin-bottom: 16px; }
+
+/* ===== UPLOAD SHOWCASE ===== */
+.upload-showcase-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; box-shadow: var(--shadow-md); }
+.upload-showcase-left { display: flex; flex-direction: column; gap: 14px; text-align: center; }
+.upload-brand-icon { width: 54px; height: 54px; border-radius: 14px; background: var(--primary-soft); color: var(--primary); font-size: 1.6rem; display: grid; place-items: center; margin: 0 auto; }
+.upload-showcase-left h2 { font-size: 1.35rem; font-weight: 800; }
+.upload-showcase-left p { font-size: 0.88rem; color: var(--text-muted); }
+.upload-showcase-right { display: flex; flex-direction: column; gap: 14px; }
+.drop-zone { display: flex; align-items: center; justify-content: center; min-height: 250px; border: 2px dashed var(--border); border-radius: var(--radius); background: var(--bg); padding: 20px; cursor: pointer; text-align: center; }
+.drop-zone:hover { border-color: var(--primary); }
+.drop-placeholder i { font-size: 2.4rem; color: var(--primary); margin-bottom: 8px; }
+.drop-preview { max-height: 230px; object-fit: contain; }
+.auto-specs-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-size: 0.84rem; }
+.auto-specs-card span { display: block; color: var(--text-muted); }
+.tag-input-wrap { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px; border: 1.5px solid var(--border); border-radius: 6px; background: var(--bg); }
+.tags-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-chip-edit { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; background: var(--primary); color: #fff; font-size: 0.8rem; font-weight: 600; }
+.tag-chip-edit button { color: #fff; }
+.tag-input-wrap input { border: none; background: transparent; padding: 4px; flex: 1; min-width: 120px; }
+.upload-progress { display: flex; align-items: center; gap: 10px; font-size: 0.86rem; font-weight: 600; }
+.progress-track { flex: 1; height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s; }
+
+/* ===== BUTTONS, FORMS & SETTINGS ===== */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.92rem; white-space: nowrap; }
+.btn-sm { padding: 7px 14px; font-size: 0.84rem; }
+.btn-lg { padding: 12px 22px; font-size: 0.96rem; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--border); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: var(--danger-hover); }
+.back-btn { display: inline-flex; align-items: center; gap: 8px; font-size: 0.92rem; font-weight: 600; color: var(--text-muted); margin-bottom: 18px; }
+.back-btn:hover { color: var(--text); }
+
+.panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); }
+.panel-desc { color: var(--text-muted); font-size: 0.92rem; margin: 4px 0 12px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 0.88rem; font-weight: 600; }
+.form-group input, .form-group select, .form-group textarea { padding: 10px 12px; border-radius: 6px; border: 1.5px solid var(--border); background: var(--bg); outline: none; font-size: 0.94rem; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.stack-form { display: flex; flex-direction: column; gap: 14px; }
+
+.settings-container { max-width: 980px; }
+.settings-page-title { font-size: 1.7rem; font-weight: 800; margin-bottom: 18px; }
+.settings-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 22px; align-items: start; }
+.settings-tabs { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.settings-tab { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 8px; font-size: 0.92rem; font-weight: 600; color: var(--text); text-align: left; white-space: nowrap; }
+.settings-tab:hover { background: var(--surface-2); }
+.settings-tab.active { background: var(--primary-soft); color: var(--primary-hover); }
+.settings-panels { display: flex; flex-direction: column; gap: 18px; }
+.settings-divider { height: 1px; background: var(--border); margin: 22px 0; }
+.settings-sub { font-size: 0.84rem; color: var(--text-muted); margin-top: 2px; }
+.profile-photo-editor { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.set-avatar-img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
+.profile-photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.input-action-row { display: flex; gap: 8px; }
+.input-action-row input { flex: 1; min-width: 0; }
+
+.theme-stack { display: flex; flex-direction: column; gap: 10px; }
+.theme-stack-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg); text-align: left; }
+.theme-stack-card i { font-size: 1.25rem; color: var(--text-muted); width: 24px; text-align: center; }
+.theme-stack-card strong { display: block; font-size: 0.94rem; }
+.theme-stack-card span { font-size: 0.82rem; color: var(--text-muted); }
+.theme-stack-card:hover { border-color: var(--primary); }
+.theme-stack-card.active { border-color: var(--primary); background: var(--primary-soft); }
+.theme-stack-card.active i { color: var(--primary); }
+
+.storage-card-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.storage-meta { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 10px; }
+.data-action-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+
+.contact-wrap, .settings-wrap { max-width: 680px; }
+.contact-info-box { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); }
+.contact-info-box i { font-size: 1.5rem; color: var(--primary); }
+.contact-info-box span { display: block; font-size: 0.82rem; color: var(--text-muted); }
+.legal-body { display: flex; flex-direction: column; gap: 14px; color: var(--text-muted); font-size: 0.94rem; line-height: 1.7; }
+.legal-body h3 { color: var(--text); font-size: 1.05rem; margin-top: 8px; }
+
+.uploader-profile-header, .my-profile-header { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; flex-wrap: wrap; }
+.pub-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
+.pub-stats { display: flex; gap: 16px; margin-top: 6px; font-size: 0.9rem; color: var(--text-muted); }
+.pub-tabs-bar { border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+.pub-single-tab { display: inline-block; font-size: 0.94rem; font-weight: 800; color: var(--primary); padding-bottom: 8px; border-bottom: 3px solid var(--primary); }
+
+/* ===== AUTH PAGE ===== */
+.auth-page-view.active { display: flex; min-height: calc(100dvh - var(--nav-h)); padding: 28px 16px; }
+.auth-card { width: 100%; max-width: 860px; margin: auto; background: var(--surface); border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14); display: grid; grid-template-columns: 1fr 1.15fr; overflow: hidden; }
+.auth-welcome-panel { background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%); color: #fff; padding: 40px 28px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.welcome-content h2 { font-size: 1.85rem; font-weight: 800; margin-bottom: 8px; }
+.welcome-content p { opacity: 0.92; margin-bottom: 20px; }
+.btn-outline-white { padding: 9px 28px; border-radius: 6px; border: 1.8px solid #fff; color: #fff; font-weight: 700; }
+.btn-outline-white:hover { background: #fff; color: var(--primary); }
+.auth-form-panel { padding: 38px 36px; display: flex; align-items: center; justify-content: center; }
+.auth-form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 14px; }
+.auth-form h1 { font-size: 1.7rem; font-weight: 800; text-align: center; }
+.auth-input-group { position: relative; }
+.auth-input-group input { width: 100%; padding: 12px 42px 12px 14px; border-radius: 6px; border: 1.5px solid var(--border); background: var(--surface-2); font-size: 0.94rem; outline: none; }
+.auth-input-group input:focus { border-color: var(--primary); background: var(--surface); }
+.input-icon-right { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+.toggle-password-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; display: grid; place-items: center; color: var(--text-muted); border-radius: 6px; }
+.auth-forgot-link { align-self: center; font-size: 0.85rem; color: var(--text-muted); }
+.btn-auth-submit { width: 100%; padding: 12px; border-radius: 6px; background: var(--primary); color: #fff; font-weight: 700; font-size: 0.96rem; }
+.auth-divider-text { text-align: center; font-size: 0.84rem; color: var(--text-muted); }
+.auth-social-row { display: flex; justify-content: center; gap: 12px; }
+.social-auth-btn { width: 44px; height: 44px; border-radius: 6px; border: 1.5px solid var(--border); background: var(--surface); font-size: 1.1rem; display: grid; place-items: center; }
+
+/* ===== FOOTER ===== */
+.site-footer { background: var(--footer-bg); border-top: 1px solid var(--footer-border); padding: 42px 0 20px; margin-top: auto; }
+.footer-grid { display: grid; grid-template-columns: 1.8fr 1fr 1fr 1fr; gap: 32px; padding-bottom: 28px; border-bottom: 1px solid var(--footer-border); }
+.footer-brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.2rem; margin-bottom: 10px; }
+.footer-desc { font-size: 0.88rem; color: var(--text-muted); max-width: 340px; margin-bottom: 14px; }
+.footer-socials { display: flex; gap: 14px; font-size: 1.25rem; color: var(--text-muted); }
+.footer-col h4 { font-size: 0.86rem; font-weight: 800; margin-bottom: 12px; }
+.footer-col a { display: block; font-size: 0.88rem; color: var(--text-muted); margin-bottom: 8px; }
+.footer-bottom { padding-top: 16px; text-align: center; font-size: 0.83rem; color: var(--text-muted); }
+
+/* ===== MODALS, CROP & TOAST ===== */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 900; }
+.modal-card { width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow-md); }
+.modal-card.modal-lg { max-width: 520px; }
+.modal-card p { color: var(--text-muted); font-size: 0.92rem; margin: 10px 0 18px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.crop-stage { margin: 14px 0; max-height: 320px; overflow: hidden; border-radius: 8px; background: var(--bg); }
+.crop-stage img { max-width: 100%; display: block; }
+
+.toast-container { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 1000; pointer-events: none; }
+.toast { background: #0f172a; color: #fff; padding: 10px 20px; border-radius: 6px; box-shadow: var(--shadow-md); font-size: 0.9rem; font-weight: 600; text-align: center; white-space: nowrap; }
+.toast.error { background: var(--danger); }
+.empty-state { text-align: center; padding: 50px 20px; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.empty-state i { font-size: 2.6rem; opacity: 0.5; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .detail-layout, .upload-showcase-card, .skel-detail-layout { grid-template-columns: 1fr; gap: 24px; }
+  .skel-stage { height: 260px; }
+  .skel-nav-link { display: none; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
 }
 
-function customConfirm(title, message, okText = "Confirm") {
-  return new Promise((resolve) => {
-    $("confirmModalTitle").textContent = title;
-    $("confirmModalMessage").textContent = message;
-    $("confirmOkBtn").textContent = okText;
-    $("confirmModal").classList.remove("hidden");
-    const done = (v) => { $("confirmModal").classList.add("hidden"); resolve(v); };
-    $("confirmOkBtn").onclick = () => done(true);
-    $("confirmCancelBtn").onclick = () => done(false);
-  });
+@media (max-width: 780px) {
+  .settings-layout { grid-template-columns: 1fr; }
+  .settings-tabs { display: none; }
+  .settings-panel.hidden { display: block !important; }
+  .input-action-row { flex-direction: column; }
 }
 
-function applyTheme(pref = "light") {
-  const resolved = pref === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : pref;
-  document.documentElement.setAttribute("data-theme", resolved);
-  localStorage.setItem("pngcrate-theme-last", pref);
-  document.querySelectorAll("[data-theme-choice]").forEach((b) => b.classList.toggle("active", b.dataset.themeChoice === pref));
-  const isDark = resolved === "dark";
-  document.querySelectorAll(".theme-switch").forEach((sw) => sw.setAttribute("aria-checked", String(isDark)));
+@media (max-width: 720px) {
+  .navbar-inner { padding: 0 12px; gap: 8px; }
+  .brand-logo { font-size: 1.28rem; gap: 8px; }
+  .logo-img { width: 32px; height: 32px; }
+  .navbar-right { gap: 10px; }
+  .nav-links { display: none; }
+  .mobile-menu-btn { display: inline-flex; }
+  .pc-theme-switch { display: none; }
+  .btn-signin { padding: 6px 12px; font-size: 0.84rem; }
+  .png-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .detail-preview-stage { min-height: 260px; padding: 18px; }
+  .form-row-2 { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .auth-card { grid-template-columns: 1fr; max-width: 420px; }
+  .auth-form-panel { padding: 26px 20px; }
+  .back-to-top-btn { right: 14px; bottom: 18px; width: 40px; height: 40px; }
+  .toast { white-space: normal; max-width: 90vw; }
 }
-
-function toggleDarkModeSwitch() {
-  const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-  const next = current === "dark" ? "light" : "dark";
-  applyTheme(next);
-  if (state.user) localStorage.setItem(`pngcrate-theme-${state.user.uid}`, next);
-  showToast(next === "dark" ? "Dark Mode On" : "Light Mode On");
-}
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-  if (state.user && (localStorage.getItem(`pngcrate-theme-${state.user.uid}`) || "light") === "system") applyTheme("system");
-});
-
-async function isUsernameTaken(username, excludeUid = null) {
-  const clean = normalizeUsername(username);
-  if (!clean) return true;
-  const snap = await getDocs(query(collection(db, "users"), where("username", "==", clean)));
-  return !snap.empty && snap.docs.some((d) => d.id !== excludeUid);
-}
-
-// ===== MOBILE DRAWER OPEN / CLOSE =====
-function openMobileDrawer() {
-  document.body.classList.add("drawer-open");
-  $("mobileDrawerBackdrop")?.classList.remove("hidden");
-  requestAnimationFrame(() => {
-    $("mobileDrawerBackdrop")?.classList.add("open");
-    $("mobileDrawer")?.classList.add("open");
-  });
-}
-function closeMobileDrawer() {
-  document.body.classList.remove("drawer-open");
-  $("mobileDrawerBackdrop")?.classList.remove("open");
-  $("mobileDrawer")?.classList.remove("open");
-  setTimeout(() => $("mobileDrawerBackdrop")?.classList.add("hidden"), 280);
-}
-
-function updateActiveNav(viewName) {
-  document.querySelectorAll(".nav-link, .drawer-link").forEach((el) => {
-    el.classList.toggle("active", el.dataset.nav === viewName);
-  });
-}
-
-function showView(viewName, hashOverride = null, push = true) {
-  document.querySelectorAll(".page-view").forEach((v) => v.classList.remove("active"));
-  $(`view-${viewName}`)?.classList.add("active");
-  updateActiveNav(viewName);
-  if (hashOverride && window.location.hash !== hashOverride) window.history[push ? "pushState" : "replaceState"](null, "", hashOverride);
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  $("profileDropdown")?.classList.add("hidden");
-  closeMobileDrawer();
-  trackEvent("page_view", { page_title: viewName, page_location: window.location.href });
-}
-
-function openLegalPage(type) {
-  const d = LEGAL_CONTENT[type] || LEGAL_CONTENT.terms;
-  $("legalTitle").textContent = d.title;
-  $("legalBody").innerHTML = d.body;
-  showView("legal", `#${type}`, true);
-}
-
-function handleHashRoute() {
-  const h = (window.location.hash || "#home").replace(/^#/, "");
-  if (["terms", "privacy", "license"].includes(h)) return openLegalPage(h);
-  if (h.startsWith("png/")) {
-    const f = state.pngs.find((p) => p.id === h.slice(4) || p.slug === h.slice(4));
-    if (f) return openDetailPage(f, false);
-  }
-  if (h.startsWith("uploader/")) return openUploaderPage(h.slice(9), null, false);
-  if (h === "affiliate" || h === "contact") return showView(h, `#${h}`, false);
-  if (h === "upload") return state.authReady && !state.user ? showView("auth", "#auth", false) : showView("upload", "#upload", false);
-  if (h === "my-profile") { if (state.authReady && !state.user) return showView("auth", "#auth", false); renderSavedGrid(); return showView("my-profile", "#my-profile", false); }
-  if (h === "settings") { if (state.authReady && !state.user) return showView("auth", "#auth", false); populateSettings(); return showView("settings", "#settings", false); }
-  if (h === "auth") return state.user ? showView("home", "#home", false) : showView("auth", "#auth", false);
-  showView("home", "#home", false);
-}
-
-async function loadSiteConfig() {
-  try {
-    const snap = await getDoc(doc(db, "settings", "siteConfig"));
-    if (snap.exists()) state.siteConfig = { ...state.siteConfig, ...snap.data(), socials: { ...state.siteConfig.socials, ...(snap.data().socials || {}) } };
-  } catch (e) {}
-  $("footerCopyright").textContent = state.siteConfig.copyright;
-  $("contactPageEmail").textContent = state.siteConfig.contactEmail;
-  const icons = { youtube: "fa-brands fa-youtube", instagram: "fa-brands fa-instagram", facebook: "fa-brands fa-facebook", x: "fa-brands fa-x-twitter", pinterest: "fa-brands fa-pinterest" };
-  const html = Object.entries(icons).map(([k, cls]) => `<a href="${escapeHtml(state.siteConfig.socials[k] || "#")}" target="_blank" rel="noopener noreferrer"><i class="${cls}"></i></a>`).join("");
-  if ($("footerSocialLinks")) $("footerSocialLinks").innerHTML = html;
-  if ($("contactSocialLinks")) $("contactSocialLinks").innerHTML = html;
-}
-
-async function loadCategories() {
-  try {
-    const snap = await getDocs(collection(db, "categories"));
-    if (!snap.empty) state.categories = snap.docs.map((d) => d.data().name).filter(Boolean);
-  } catch (e) {}
-  $("uCategory").innerHTML = state.categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-}
-
-async function loadPngs() {
-  try {
-    const snap = await getDocs(collection(db, "pngs"));
-    state.pngs = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
-      .filter((p) => p.status !== "pending" && p.status !== "rejected")
-      .sort((a, b) => ((b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)));
-  } catch (e) { showToast("Could not load PNGs.", "error"); }
-  state.dataReady = true;
-  renderHomeGrid();
-  handleHashRoute();
-  tryHideSkeleton();
-}
-
-function createPngCard(png) {
-  const isSaved = (state.userDoc?.saved || []).includes(png.id);
-  const card = document.createElement("article");
-  card.className = "png-card";
-  card.innerHTML = `<div class="png-card-stage"><img src="${escapeHtml(png.imageUrl)}" alt="${escapeHtml(png.title)}" loading="lazy" /><button type="button" class="card-save-btn ${isSaved ? "saved" : ""}"><i class="fa-${isSaved ? "solid" : "regular"} fa-bookmark"></i></button></div><div class="png-card-body"><h3 class="png-card-title">${escapeHtml(png.title)}</h3></div>`;
-  card.querySelector(".card-save-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleSavePng(png.id); });
-  card.addEventListener("click", () => openDetailPage(png, true));
-  return card;
-}
-
-function renderHomeGrid() {
-  const q = state.searchQuery.trim().toLowerCase();
-  const list = state.pngs.filter((p) => !q || (p.title || "").toLowerCase().includes(q) || (p.category || "").toLowerCase().includes(q) || (p.tags || []).some((t) => t.toLowerCase().includes(q)));
-  const perPage = Number(state.siteConfig.perPage) || 20;
-  const totalPages = Math.max(1, Math.ceil(list.length / perPage));
-  if (state.currentPage > totalPages) state.currentPage = totalPages;
-  const items = list.slice((state.currentPage - 1) * perPage, state.currentPage * perPage);
-  $("pngGrid").innerHTML = "";
-  $("homeEmptyState").classList.toggle("hidden", items.length > 0);
-  items.forEach((p) => $("pngGrid").appendChild(createPngCard(p)));
-  const bar = $("paginationBar");
-  if (totalPages <= 1) return (bar.innerHTML = "");
-  bar.innerHTML = Array.from({ length: totalPages }, (_, i) => `<button type="button" class="page-btn ${i + 1 === state.currentPage ? "active" : ""}" data-page="${i + 1}">${i + 1}</button>`).join("");
-  bar.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { state.currentPage = Number(b.dataset.page); renderHomeGrid(); window.scrollTo({ top: 0, behavior: "smooth" }); }));
-}
-
-function openDetailPage(png, push = true) {
-  state.activePng = png;
-  $("detailImage").src = png.imageUrl;
-  $("detailTitle").textContent = png.title;
-  $("detailDescription").textContent = png.description || `Download ${png.title} transparent PNG for free.`;
-  $("detailResolution").textContent = png.resolution || `${png.width || 0} × ${png.height || 0} px`;
-  $("detailSize").textContent = png.sizeText || formatBytes(png.fileSize || 0);
-  $("detailFormat").textContent = png.format || "PNG";
-  $("detailCategory").textContent = png.category || "General";
-  $("detailDownloads").textContent = png.downloads || 0;
-  $("detailLicense").textContent = png.license || "Free for Creators";
-  $("detailTags").innerHTML = (png.tags || []).map((t) => `<span class="tag-pill">#${escapeHtml(t)}</span>`).join("");
-
-  const uploaderId = png.uploaderId || "admin";
-  const isAdminUpload = png.uploaderVerified || (png.uploaderEmail || "").toLowerCase() === ADMIN_EMAIL.toLowerCase() || (png.uploaderUsername || "").toLowerCase() === "admin";
-  $("detailUploaderAvatar").src = png.uploaderAvatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(png.uploaderName || "A")}`;
-  $("detailUploaderName").textContent = png.uploaderName || "PNGCrate Official";
-  $("detailUploaderHandle").textContent = `@${png.uploaderUsername || "admin"}`;
-  $("detailUploaderBadge").classList.toggle("hidden", !isAdminUpload);
-
-  const linkEl = $("detailUploaderLink");
-  if (isAdminUpload) {
-    linkEl.classList.add("non-clickable");
-    linkEl.onclick = null;
-  } else {
-    linkEl.classList.remove("non-clickable");
-    linkEl.onclick = () => openUploaderPage(uploaderId, png, true);
-  }
-
-  updateFollowButton(uploaderId);
-  updateDetailButtons();
-
-  const rel = state.pngs.filter((p) => p.id !== png.id && p.category === png.category).slice(0, 6);
-  $("relatedPngGrid").innerHTML = "";
-  rel.forEach((p) => $("relatedPngGrid").appendChild(createPngCard(p)));
-  showView("detail", `#png/${png.slug || png.id}`, push);
-}
-
-function updateDetailButtons() {
-  const png = state.activePng;
-  if (!png) return;
-  const isSaved = (state.userDoc?.saved || []).includes(png.id);
-  const isLiked = (state.userDoc?.likes || []).includes(png.id);
-  $("detailLikeCount").textContent = png.likes || 0;
-  $("detailLikeBtn").classList.toggle("liked", isLiked);
-  $("detailLikeBtn").querySelector("i").className = `fa-${isLiked ? "solid" : "regular"} fa-heart`;
-  $("detailSaveBtn").classList.toggle("saved", isSaved);
-  $("detailSaveText").textContent = isSaved ? "Saved" : "Save";
-  $("detailSaveBtn").querySelector("i").className = `fa-${isSaved ? "solid" : "regular"} fa-bookmark`;
-}
-
-function updateFollowButton(uploaderId) {
-  const btn = $("detailFollowBtn");
-  if (!btn) return;
-  if (state.user && state.user.uid === uploaderId) return btn.classList.add("hidden");
-  btn.classList.remove("hidden");
-  const following = (state.userDoc?.following || []).includes(uploaderId);
-  btn.textContent = following ? "Following" : "Follow";
-  btn.classList.toggle("following", following);
-  btn.onclick = () => toggleFollowCreator(uploaderId);
-}
-
-async function toggleFollowCreator(uploaderId) {
-  if (!state.user) { showToast("Please log in first.", "error"); return showView("auth", "#auth", true); }
-  const following = state.userDoc?.following || [];
-  const exists = following.includes(uploaderId);
-  try {
-    await updateDoc(doc(db, "users", state.user.uid), { following: exists ? arrayRemove(uploaderId) : arrayUnion(uploaderId) });
-    await updateDoc(doc(db, "users", uploaderId), { followersCount: increment(exists ? -1 : 1) }).catch(() => {});
-    state.userDoc.following = exists ? following.filter((id) => id !== uploaderId) : [...following, uploaderId];
-    updateFollowButton(uploaderId);
-    showToast(exists ? "Unfollowed creator." : "Following creator!");
-  } catch (e) { showToast("Could not update follow status.", "error"); }
-}
-
-// Direct Force PNG Download (Blob + Cloudinary fl_attachment fallback)
-async function downloadCurrentPng() {
-  const png = state.activePng;
-  if (!png) return;
-  const filename = `${png.slug || "pngcrate-image"}.png`;
-  showToast("Downloading PNG...");
-  trackEvent("png_download", { png_title: png.title, category: png.category || "General" });
-
-  try {
-    const res = await fetch(png.imageUrl);
-    if (!res.ok) throw new Error("Fetch failed");
-    const blob = await res.blob();
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = blobUrl;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-  } catch (err) {
-    // Cloudinary fl_attachment fallback for direct download
-    const fallbackUrl = png.imageUrl.includes("res.cloudinary.com") && png.imageUrl.includes("/upload/")
-      ? png.imageUrl.replace("/upload/", "/upload/fl_attachment/")
-      : png.imageUrl;
-    const a = document.createElement("a");
-    a.href = fallbackUrl;
-    a.setAttribute("download", filename);
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  }
-
-  await updateDoc(doc(db, "pngs", png.id), { downloads: increment(1) }).catch(() => {});
-  png.downloads = (png.downloads || 0) + 1;
-  $("detailDownloads").textContent = png.downloads;
-  showToast("Download started!");
-}
-
-async function toggleLikePng() {
-  if (!state.user) { showToast("Please log in to like PNGs.", "error"); return showView("auth", "#auth", true); }
-  const png = state.activePng;
-  if (!png) return;
-  const likes = state.userDoc?.likes || [];
-  const alreadyLiked = likes.includes(png.id);
-  try {
-    await updateDoc(doc(db, "users", state.user.uid), { likes: alreadyLiked ? arrayRemove(png.id) : arrayUnion(png.id) });
-    await updateDoc(doc(db, "pngs", png.id), { likes: increment(alreadyLiked ? -1 : 1) });
-    state.userDoc.likes = alreadyLiked ? likes.filter((id) => id !== png.id) : [...likes, png.id];
-    png.likes = Math.max(0, (png.likes || 0) + (alreadyLiked ? -1 : 1));
-    updateDetailButtons();
-    showToast(alreadyLiked ? "Like removed." : "Liked!");
-  } catch (err) { showToast("Could not update like.", "error"); }
-}
-
-async function toggleSavePng(id) {
-  if (!state.user) { showToast("Please log in first.", "error"); return showView("auth", "#auth", true); }
-  const saved = state.userDoc?.saved || [];
-  const ex = saved.includes(id);
-  await updateDoc(doc(db, "users", state.user.uid), { saved: ex ? arrayRemove(id) : arrayUnion(id) });
-  state.userDoc.saved = ex ? saved.filter((x) => x !== id) : [...saved, id];
-  showToast(ex ? "Removed from saved." : "Saved!");
-  renderHomeGrid();
-  updateDetailButtons();
-}
-
-async function openUploaderPage(uid, fb = null, push = true) {
-  const items = state.pngs.filter((p) => (p.uploaderId || "admin") === uid);
-  $("pubUploaderAvatar").src = fb?.uploaderAvatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(uid)}`;
-  $("pubUploaderName").textContent = fb?.uploaderName || "Creator";
-  $("pubUploaderHandle").textContent = `@${fb?.uploaderUsername || "creator"}`;
-  $("pubStatUploads").textContent = items.length;
-  $("pubStatDownloads").textContent = items.reduce((s, p) => s + (p.downloads || 0), 0);
-  $("pubTabCount").textContent = items.length;
-  $("pubUploaderGrid").innerHTML = "";
-  $("pubEmptyState").classList.toggle("hidden", items.length > 0);
-  items.forEach((p) => $("pubUploaderGrid").appendChild(createPngCard(p)));
-  showView("uploader", `#uploader/${uid}`, push);
-}
-
-function renderSavedGrid() {
-  const items = state.pngs.filter((p) => (state.userDoc?.saved || []).includes(p.id));
-  $("savedTabCount").textContent = items.length;
-  $("savedPngGrid").innerHTML = "";
-  $("savedEmptyState").classList.toggle("hidden", items.length > 0);
-  items.forEach((p) => $("savedPngGrid").appendChild(createPngCard(p)));
-}
-
-function populateSettings() {
-  if (!state.user || !state.userDoc) return;
-  $("setName").value = state.userDoc.name || "";
-  $("setUsername").value = state.userDoc.username || "";
-  $("setEmail").value = state.user.email || "";
-  $("setAvatarPreview").src = state.userDoc.avatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(state.userDoc.name || "U")}`;
-  const myPngs = state.pngs.filter((p) => p.uploaderId === state.user.uid);
-  const usedBytes = myPngs.reduce((s, p) => s + (Number(p.fileSize) || 0), 0);
-  $("userStorageUsed").textContent = formatBytes(usedBytes);
-  $("userStorageFill").style.width = `${Math.max(Math.min(100, Math.round((usedBytes / USER_STORAGE_LIMIT) * 100)), usedBytes > 0 ? 2 : 0)}%`;
-  applyTheme(localStorage.getItem(`pngcrate-theme-${state.user.uid}`) || "light");
-}
-
-onAuthStateChanged(auth, async (user) => {
-  state.authReady = true;
-  state.user = user;
-  if (user) {
-    const snap = await getDoc(doc(db, "users", user.uid));
-    state.userDoc = snap.exists() ? snap.data() : { uid: user.uid, name: user.displayName || "Creator", username: "creator", avatar: user.photoURL || `https://api.dicebear.com/9.x/initials/svg?seed=U`, saved: [], likes: [], following: [] };
-    if (!snap.exists()) await setDoc(doc(db, "users", user.uid), state.userDoc);
-    applyTheme(localStorage.getItem(`pngcrate-theme-${user.uid}`) || "light");
-    $("loggedOutActions").classList.add("hidden");
-    $("loggedInActions").classList.remove("hidden");
-    $("navUserAvatar").src = state.userDoc.avatar;
-    $("myProfileAvatar").src = state.userDoc.avatar;
-    $("myProfileName").textContent = state.userDoc.name;
-    $("myProfileHandle").textContent = `@${state.userDoc.username}`;
-    if (window.location.hash === "#auth") showView("home", "#home", false);
-  } else {
-    state.userDoc = null;
-    applyTheme(localStorage.getItem("pngcrate-theme-last") || "light");
-    $("loggedOutActions").classList.remove("hidden");
-    $("loggedInActions").classList.add("hidden");
-  }
-  renderHomeGrid();
-  tryHideSkeleton();
-});
-
-function initEvents() {
-  window.addEventListener("hashchange", handleHashRoute);
-  $("brandLogo").addEventListener("click", (e) => { e.preventDefault(); showView("home", "#home", true); });
-
-  // Back-to-top arrow visibility & click
-  window.addEventListener("scroll", () => {
-    $("backToTopBtn")?.classList.toggle("show", window.scrollY > 320);
-  });
-  $("backToTopBtn")?.addEventListener("click", () => {
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
-  // Mobile Menu Drawer events
-  $("mobileMenuBtn")?.addEventListener("click", openMobileDrawer);
-  $("closeDrawerBtn")?.addEventListener("click", closeMobileDrawer);
-  $("mobileDrawerBackdrop")?.addEventListener("click", closeMobileDrawer);
-
-  // Sun / Moon Dark Mode Switches (PC + Mobile)
-  $("navThemeToggle")?.addEventListener("click", toggleDarkModeSwitch);
-  $("mobileThemeToggle")?.addEventListener("click", toggleDarkModeSwitch);
-
-  document.querySelectorAll("[data-nav]").forEach((el) => {
-    if (el.closest(".profile-dropdown")) return;
-    el.addEventListener("click", (e) => {
-      e.preventDefault();
-      const t = el.dataset.nav;
-      if ((t === "upload" || t === "my-profile") && !state.user) { showToast("Please log in first.", "error"); return showView("auth", "#auth", true); }
-      if (t === "my-profile") renderSavedGrid();
-      showView(t, `#${t}`, true);
-    });
-  });
-
-  document.querySelectorAll("[data-legal]").forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); openLegalPage(el.dataset.legal); }));
-  $("detailBackBtn").addEventListener("click", () => window.history.back());
-  $("uploaderBackBtn").addEventListener("click", () => window.history.back());
-  $("profileBackBtn").addEventListener("click", () => showView("home", "#home", true));
-  $("settingsBackBtn").addEventListener("click", () => showView("home", "#home", true));
-  $("legalBackBtn")?.addEventListener("click", () => showView("home", "#home", true));
-  $("affiliateBackHomeBtn")?.addEventListener("click", () => showView("home", "#home", true));
-  $("navSignInBtn").addEventListener("click", () => showView("auth", "#auth", true));
-
-  document.querySelectorAll(".toggle-password-btn").forEach((b) => b.addEventListener("click", () => {
-    const inp = $(b.dataset.target); const h = inp.type === "password";
-    inp.type = h ? "text" : "password";
-    b.innerHTML = h ? `<i class="fa-regular fa-eye-slash"></i>` : `<i class="fa-regular fa-eye"></i>`;
-  }));
-
-  // Settings Tabs (PC only — Mobile shows all sections vertically)
-  document.querySelectorAll(".settings-tab").forEach((tab) => tab.addEventListener("click", () => {
-    document.querySelectorAll(".settings-tab").forEach((t) => t.classList.remove("active"));
-    document.querySelectorAll(".settings-panel").forEach((p) => p.classList.add("hidden"));
-    tab.classList.add("active");
-    $(`stab-${tab.dataset.stab}`)?.classList.remove("hidden");
-    trackEvent("settings_tab_view", { tab_name: tab.dataset.stab });
-  }));
-  document.querySelectorAll("[data-theme-choice]").forEach((btn) => btn.addEventListener("click", () => {
-    applyTheme(btn.dataset.themeChoice);
-    if (state.user) localStorage.setItem(`pngcrate-theme-${state.user.uid}`, btn.dataset.themeChoice);
-    showToast(`Theme: ${btn.dataset.themeChoice}`);
-  }));
-
-  // Profile Photo Crop & Remove
-  $("setAvatarFile")?.addEventListener("change", (e) => {
-    const file = e.target.files[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = $("cropImageTarget"); img.src = ev.target.result;
-      $("cropModal").classList.remove("hidden");
-      if (cropperInstance) cropperInstance.destroy();
-      cropperInstance = new Cropper(img, { aspectRatio: 1, viewMode: 1 });
-    };
-    reader.readAsDataURL(file);
-  });
-  $("cropCancelBtn")?.addEventListener("click", () => { $("cropModal").classList.add("hidden"); cropperInstance?.destroy(); cropperInstance = null; });
-  $("cropSaveBtn")?.addEventListener("click", () => {
-    if (!cropperInstance || !state.user) return;
-    cropperInstance.getCroppedCanvas({ width: 320, height: 320 }).toBlob(async (blob) => {
-      const url = await uploadToCloudinary(new File([blob], "avatar.png", { type: "image/png" }));
-      await updateDoc(doc(db, "users", state.user.uid), { avatar: url });
-      state.userDoc.avatar = url; $("setAvatarPreview").src = url; $("navUserAvatar").src = url; $("myProfileAvatar").src = url;
-      showToast("Photo updated!"); $("cropModal").classList.add("hidden"); cropperInstance.destroy(); cropperInstance = null;
-    }, "image/png");
-  });
-  $("setRemoveAvatarBtn")?.addEventListener("click", async () => {
-    if (!state.user) return;
-    const fb = `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(state.userDoc.name || "U")}`;
-    await updateDoc(doc(db, "users", state.user.uid), { avatar: fb });
-    state.userDoc.avatar = fb; $("setAvatarPreview").src = fb; $("navUserAvatar").src = fb; $("myProfileAvatar").src = fb;
-    showToast("Photo removed.");
-  });
-
-  // Account Save
-  $("settingsAccountForm").addEventListener("submit", async (e) => {
-    e.preventDefault(); if (!state.user) return;
-    const username = normalizeUsername($("setUsername").value);
-    if (await isUsernameTaken(username, state.user.uid)) return showToast("Username taken!", "error");
-    const name = $("setName").value.trim();
-    await updateDoc(doc(db, "users", state.user.uid), { name, username });
-    await updateProfile(state.user, { displayName: name });
-    state.userDoc.name = name; state.userDoc.username = username;
-    showToast("Name & username saved!");
-  });
-  $("updateEmailBtn")?.addEventListener("click", async () => {
-    try { await updateEmail(state.user, $("setEmail").value.trim()); showToast("Email updated!"); } catch (e) { showToast(e.message, "error"); }
-  });
-  $("updatePasswordBtn")?.addEventListener("click", async () => {
-    const pw = $("setNewPassword").value; if (pw.length < 6) return showToast("Min 6 chars.", "error");
-    try { await updatePassword(state.user, pw); $("setNewPassword").value = ""; showToast("Password updated!"); } catch (e) { showToast(e.message, "error"); }
-  });
-
-  // 2-Step Delete Account & ZIP Download
-  $("startDeleteAccountBtn")?.addEventListener("click", async () => {
-    if (!(await customConfirm("Delete Account", "Are you sure you want to delete your account?", "Delete"))) return;
-    $("delEmail").value = state.user?.email || ""; $("delPassword").value = "";
-    $("deleteAuthModal").classList.remove("hidden");
-  });
-  $("delAuthCancelBtn")?.addEventListener("click", () => $("deleteAuthModal").classList.add("hidden"));
-  $("deleteAuthForm")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    try {
-      await reauthenticateWithCredential(state.user, EmailAuthProvider.credential($("delEmail").value.trim(), $("delPassword").value));
-      await deleteDoc(doc(db, "users", state.user.uid)); await deleteUser(state.user);
-      $("deleteAuthModal").classList.add("hidden"); showToast("Account deleted."); showView("home", "#home", true);
-    } catch (err) { showToast(err.message, "error"); }
-  });
-  $("downloadAllMyPngsBtn")?.addEventListener("click", async () => {
-    const mine = state.pngs.filter((p) => p.uploaderId === state.user?.uid);
-    if (!mine.length) return showToast("No uploads found.", "error");
-    const zip = new JSZip();
-    for (let i = 0; i < mine.length; i++) {
-      const blob = await (await fetch(mine[i].imageUrl)).blob();
-      zip.file(`${mine[i].slug || `png-${i + 1}`}.png`, blob);
-    }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(await zip.generateAsync({ type: "blob" }));
-    a.download = "PNGCrate-My-Uploads.zip"; a.click();
-    showToast("ZIP downloaded!");
-  });
-
-  // Profile Dropdown (with 1-2s Top Blue Loading Bar for Profile)
-  $("profileMenuBtn").addEventListener("click", (e) => { e.stopPropagation(); $("profileDropdown").classList.toggle("hidden"); });
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest(".profile-dropdown-wrap")) $("profileDropdown").classList.add("hidden");
-    if (!e.target.closest("#globalSearchWrapper")) $("globalSearchSuggestions").classList.add("hidden");
-  });
-  $("profileDropdown").querySelectorAll("[data-nav]").forEach((btn) => btn.addEventListener("click", () => {
-    const target = btn.dataset.nav;
-    $("profileDropdown").classList.add("hidden");
-    if (target === "my-profile") {
-      runTopBlueLoader(() => {
-        renderSavedGrid();
-        showView("my-profile", "#my-profile", true);
-      });
-      return;
-    }
-    if (target === "settings") populateSettings();
-    showView(target, `#${target}`, true);
-  }));
-  $("navLogoutBtn").addEventListener("click", async () => {
-    if (await customConfirm("Logout", "Are you sure you want to logout?", "Logout")) { await signOut(auth); showToast("Logged out."); showView("home", "#home", true); }
-  });
-
-  // Search Bar + 4 Suggestions Dropdown (PC + Mobile)
-  const sInput = $("globalSearchInput");
-  const sClear = $("globalSearchClear");
-  const sSugg = $("globalSearchSuggestions");
-
-  sInput.addEventListener("input", () => {
-    const q = sInput.value.trim().toLowerCase();
-    sClear.classList.toggle("hidden", !sInput.value);
-    state.searchQuery = sInput.value;
-    state.currentPage = 1;
-    renderHomeGrid();
-
-    if (!q) { sSugg.classList.add("hidden"); return; }
-    const matches = [...new Set(state.pngs.map((p) => p.title).filter((t) => (t || "").toLowerCase().includes(q)))].slice(0, 4);
-    if (!matches.length) { sSugg.classList.add("hidden"); return; }
-    sSugg.innerHTML = matches.map((m) => `<li class="suggestion-item"><i class="fa-solid fa-magnifying-glass"></i> ${escapeHtml(m)}</li>`).join("");
-    sSugg.classList.remove("hidden");
-    sSugg.querySelectorAll(".suggestion-item").forEach((el, i) => {
-      el.addEventListener("click", () => {
-        sInput.value = matches[i];
-        state.searchQuery = matches[i];
-        sSugg.classList.add("hidden");
-        renderHomeGrid();
-      });
-    });
-  });
-  $("globalSearchBtn").addEventListener("click", () => { state.searchQuery = sInput.value; state.currentPage = 1; sSugg.classList.add("hidden"); renderHomeGrid(); });
-  sInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { state.searchQuery = sInput.value; state.currentPage = 1; sSugg.classList.add("hidden"); renderHomeGrid(); } });
-  sClear.addEventListener("click", () => { sInput.value = ""; state.searchQuery = ""; sClear.classList.add("hidden"); sSugg.classList.add("hidden"); renderHomeGrid(); });
-  $("resetFiltersBtn")?.addEventListener("click", () => { sInput.value = ""; state.searchQuery = ""; sClear.classList.add("hidden"); sSugg.classList.add("hidden"); renderHomeGrid(); });
-
-  // Detail Actions
-  $("detailLikeBtn").addEventListener("click", toggleLikePng);
-  $("detailSaveBtn").addEventListener("click", () => state.activePng && toggleSavePng(state.activePng.id));
-  $("detailCopyBtn").addEventListener("click", () => { if (state.activePng) { navigator.clipboard.writeText(`${location.origin}${location.pathname}#png/${state.activePng.slug || state.activePng.id}`); showToast("Link copied!"); } });
-  $("detailDownloadBtn").addEventListener("click", downloadCurrentPng);
-  document.querySelectorAll(".bg-toggle").forEach((btn) => btn.addEventListener("click", () => {
-    document.querySelectorAll(".bg-toggle").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    $("detailPreviewBg").className = `detail-preview-stage ${btn.dataset.bg}`;
-  }));
-
-  // Auth (with Analytics login events)
-  $("switchToRegisterBtn").addEventListener("click", () => { $("loginForm").classList.add("hidden"); $("registerForm").classList.remove("hidden"); $("welcomeToLogin").classList.add("hidden"); $("welcomeToRegister").classList.remove("hidden"); });
-  $("switchToLoginBtn").addEventListener("click", () => { $("loginForm").classList.remove("hidden"); $("registerForm").classList.add("hidden"); $("welcomeToLogin").classList.remove("hidden"); $("welcomeToRegister").classList.add("hidden"); });
-  $("loginForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    try {
-      await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPassword").value);
-      trackEvent("login", { method: "email" });
-      showToast("Welcome back!");
-      showView("home", "#home", true);
-    } catch (err) { showToast(err.message, "error"); }
-  });
-  $("registerForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    try {
-      const c = await createUserWithEmailAndPassword(auth, $("regEmail").value.trim(), $("regPassword").value);
-      await setDoc(doc(db, "users", c.user.uid), { uid: c.user.uid, name: $("regName").value.trim(), username: normalizeUsername($("regUsername").value), avatar: `https://api.dicebear.com/9.x/initials/svg?seed=U`, saved: [], likes: [], following: [] });
-      trackEvent("login", { method: "register" });
-      showToast("Account created!");
-      showView("home", "#home", true);
-    } catch (err) { showToast(err.message, "error"); }
-  });
-  $("googleSignInBtn").addEventListener("click", () => signInWithPopup(auth, googleProvider).then(() => { trackEvent("login", { method: "google" }); showView("home", "#home", true); }).catch((e) => showToast(e.message, "error")));
-  $("microsoftSignInBtn").addEventListener("click", () => signInWithPopup(auth, microsoftProvider).then(() => { trackEvent("login", { method: "microsoft" }); showView("home", "#home", true); }).catch((e) => showToast(e.message, "error")));
-
-  // Upload
-  $("userUploadFile").addEventListener("change", (e) => { const f = e.target.files[0]; if (!f) return; state.uploadFile = f; $("userUploadPreview").src = URL.createObjectURL(f); $("userUploadPreview").classList.remove("hidden"); $("userDropPlaceholder").classList.add("hidden"); });
-  $("userUploadForm").addEventListener("submit", async (e) => {
-    e.preventDefault(); const ext = $("uExternalUrl").value.trim(); if (!state.uploadFile && !ext) return showToast("Select PNG or URL.", "error");
-    const url = state.uploadFile ? await uploadToCloudinary(state.uploadFile) : ext;
-    await addDoc(collection(db, "pngs"), { title: $("uTitle").value.trim(), slug: $("uTitle").value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4), category: $("uCategory").value, license: $("uLicense").value, description: $("uDescription").value.trim(), imageUrl: url, fileSize: state.uploadFile ? state.uploadFile.size : 0, status: "approved", downloads: 0, likes: 0, uploaderId: state.user.uid, uploaderName: state.userDoc.name, uploaderUsername: state.userDoc.username, uploaderAvatar: state.userDoc.avatar, createdAt: serverTimestamp() });
-    showToast("PNG published!"); await loadPngs(); showView("home", "#home", true);
-  });
-}
-
-initEvents();
-loadSiteConfig();
-loadCategories();
-loadPngs();
