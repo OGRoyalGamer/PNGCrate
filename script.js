@@ -247,7 +247,10 @@ function handleHashRoute() {
     const f = state.pngs.find((p) => p.id === h.slice(4) || p.slug === h.slice(4));
     if (f) return openDetailPage(f, false);
   }
-  if (h.startsWith("uploader/")) return openUploaderPage(h.slice(9), null, false);
+  if (h.startsWith("uploader/")) {
+    if (!state.dataReady) return;
+    return openUploaderPage(h.slice(9), null, false);
+  }
   if (h === "affiliate" || h === "contact") return showView(h, `#${h}`, false);
   if (h === "upload") return state.authReady && !state.user ? showView("auth", "#auth", false) : showView("upload", "#upload", false);
   if (h === "my-profile") { if (state.authReady && !state.user) return showView("auth", "#auth", false); renderSavedGrid(); return showView("my-profile", "#my-profile", false); }
@@ -511,25 +514,171 @@ async function toggleSavePng(id) {
 }
 
 async function openUploaderPage(uid, fb = null, push = true) {
-  const items = state.pngs.filter((p) => (p.uploaderId || "admin") === uid);
-  $("pubUploaderAvatar").src = fb?.uploaderAvatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(uid)}`;
-  $("pubUploaderName").textContent = fb?.uploaderName || "Creator";
-  $("pubUploaderHandle").textContent = `@${fb?.uploaderUsername || "creator"}`;
+  activePubUid = uid;
+  pubProfSearchQuery = "";
+  if ($("pubProfSearchInput")) $("pubProfSearchInput").value = "";
+  $("pubProfSearchClear")?.classList.add("hidden");
+
+  // 1. Pehle logged-in user check karo (agar khud ka link open kiya ho), warna Firestore se fetch karo
+  let userData = (state.user && state.user.uid === uid && state.userDoc) ? state.userDoc : null;
+  if (!userData && uid && uid !== "admin") {
+    try {
+      const uSnap = await getDoc(doc(db, "users", uid));
+      if (uSnap.exists()) {
+        userData = uSnap.data();
+      } else {
+        console.warn("User doc not found for UID:", uid);
+      }
+    } catch (e) {
+      console.error("Firestore user read error:", e);
+    }
+  }
+
+  // 2. Real PNGs filter karo (check both uploaderId & exact uid string)
+  const items = state.pngs.filter((p) => String(p.uploaderId || "admin") === String(uid));
+  console.log("Uploader page UID:", uid, "Matched PNGs:", items.length, "UserData:", userData);
+  const totalDl = items.reduce((s, p) => s + (Number(p.downloads) || 0), 0);
+  const firstPng = items[0] || null;
+
+  const isAdmin = uid === "admin" || (userData?.username || "").toLowerCase() === "admin";
+  const name = isAdmin ? "PNGCrate Official" : (userData?.name || fb?.uploaderName || firstPng?.uploaderName || "Creator");
+  const username = isAdmin ? "admin" : (userData?.username || fb?.uploaderUsername || firstPng?.uploaderUsername || "creator");
+  const avatar = isAdmin
+    ? "PNGCrate.jpg"
+    : (userData?.avatar || fb?.uploaderAvatar || firstPng?.uploaderAvatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(name)}`);
+  const followers = Number(userData?.followersCount) || 0;
+  const joined = isAdmin ? "Official Account" : formatJoinDate(userData?.createdAt);
+
+  $("pubUploaderAvatar").src = avatar;
+  $("pubUploaderName").textContent = name;
+  $("pubUploaderHandle").textContent = `@${username}`;
+  $("pubUploaderBadge")?.classList.toggle("hidden", !isAdmin);
   $("pubStatUploads").textContent = items.length;
-  $("pubStatDownloads").textContent = items.reduce((s, p) => s + (p.downloads || 0), 0);
+  $("pubStatDownloads").textContent = totalDl;
   $("pubTabCount").textContent = items.length;
-  $("pubUploaderGrid").innerHTML = "";
-  $("pubEmptyState").classList.toggle("hidden", items.length > 0);
-  items.forEach((p) => $("pubUploaderGrid").appendChild(createPngCard(p)));
+
+  renderProfilePngList("pubUploaderGrid", "pubEmptyState", items);
+
+  activeProfileInfo = {
+    avatar,
+    name,
+    username,
+    joined,
+    uploads: items.length,
+    downloads: totalDl,
+    followers
+  };
   showView("uploader", `#uploader/${uid}`, push);
+}
+let activeProfileInfo = null;
+
+let activePubUid = null;
+let myProfSearchQuery = "";
+let pubProfSearchQuery = "";
+
+function renderProfilePngList(gridId, emptyId, items) {
+  const grid = $(gridId);
+  if (!grid) return;
+  grid.innerHTML = "";
+  $(emptyId)?.classList.toggle("hidden", items.length > 0);
+  items.forEach((p) => grid.appendChild(createPngCard(p)));
+}
+
+function renderMyUploadsGrid() {
+  if (!state.user) return;
+  const allMine = state.pngs.filter((p) => p.uploaderId === state.user.uid);
+  const q = myProfSearchQuery.trim().toLowerCase();
+  const filtered = q ? allMine.filter((p) => (p.title || "").toLowerCase().includes(q)) : allMine;
+  if ($("myUploadsTabCount")) $("myUploadsTabCount").textContent = allMine.length;
+  renderProfilePngList("myUploadsGrid", "myUploadsEmptyState", filtered);
+}
+
+function renderPubUploadsGrid() {
+  if (!activePubUid) return;
+  const allItems = state.pngs.filter((p) => (p.uploaderId || "admin") === activePubUid);
+  const q = pubProfSearchQuery.trim().toLowerCase();
+  const filtered = q ? allItems.filter((p) => (p.title || "").toLowerCase().includes(q)) : allItems;
+  if ($("pubTabCount")) $("pubTabCount").textContent = allItems.length;
+  renderProfilePngList("pubUploaderGrid", "pubEmptyState", filtered);
+}
+
+function wireProfileMiniSearch(inputId, clearId, btnId, suggId, getItems, onFilter) {
+  const inp = $(inputId);
+  const clr = $(clearId);
+  const btn = $(btnId);
+  const sugg = $(suggId);
+  if (!inp) return;
+
+  inp.addEventListener("input", () => {
+    const q = inp.value.trim().toLowerCase();
+    clr?.classList.toggle("hidden", !inp.value);
+    if (!q) {
+      sugg?.classList.add("hidden");
+      onFilter("");
+      return;
+    }
+    const matches = [...new Set(getItems().map((p) => p.title).filter((t) => (t || "").toLowerCase().includes(q)))].slice(0, 4);
+    if (!matches.length) {
+      sugg?.classList.add("hidden");
+      return;
+    }
+    sugg.innerHTML = matches.map((m) => `<li class="suggestion-item"><i class="fa-solid fa-magnifying-glass"></i> ${escapeHtml(m)}</li>`).join("");
+    sugg.classList.remove("hidden");
+    sugg.querySelectorAll(".suggestion-item").forEach((el, i) => {
+      el.addEventListener("click", () => {
+        inp.value = matches[i];
+        sugg.classList.add("hidden");
+        onFilter(matches[i]);
+      });
+    });
+  });
+  inp.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      sugg?.classList.add("hidden");
+      onFilter(inp.value);
+    }
+  });
+  btn?.addEventListener("click", () => {
+    sugg?.classList.add("hidden");
+    onFilter(inp.value);
+  });
+  clr?.addEventListener("click", () => {
+    inp.value = "";
+    clr.classList.add("hidden");
+    sugg?.classList.add("hidden");
+    onFilter("");
+  });
+}
+
+function formatJoinDate(ts) {
+  if (!ts) return "Member";
+  const ms = typeof ts.toMillis === "function" ? ts.toMillis() : (typeof ts === "number" ? ts : Date.parse(ts));
+  if (!ms || Number.isNaN(ms)) return "Member";
+  return new Date(ms).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+}
+
+function openProfileInfoModal(info) {
+  if (!info) return;
+  if ($("piAvatar")) $("piAvatar").src = info.avatar;
+  if ($("piName")) $("piName").textContent = info.name;
+  if ($("piHandle")) $("piHandle").textContent = `@${info.username}`;
+  if ($("piJoined")) $("piJoined").textContent = info.joined;
+  if ($("piUploads")) $("piUploads").textContent = info.uploads;
+  if ($("piDownloads")) $("piDownloads").textContent = info.downloads;
+  if ($("piFollowers")) $("piFollowers").textContent = info.followers;
+  $("profileInfoModal")?.classList.remove("hidden");
 }
 
 function renderSavedGrid() {
   const items = state.pngs.filter((p) => (state.userDoc?.saved || []).includes(p.id));
+  const myUploads = state.user ? state.pngs.filter((p) => p.uploaderId === state.user.uid) : [];
+  const totalDl = myUploads.reduce((s, p) => s + (Number(p.downloads) || 0), 0);
+  if ($("myStatUploads")) $("myStatUploads").textContent = myUploads.length;
+  if ($("myStatDownloads")) $("myStatDownloads").textContent = totalDl;
+
   $("savedTabCount").textContent = items.length;
-  $("savedPngGrid").innerHTML = "";
-  $("savedEmptyState").classList.toggle("hidden", items.length > 0);
-  items.forEach((p) => $("savedPngGrid").appendChild(createPngCard(p)));
+  renderProfilePngList("savedPngGrid", "savedEmptyState", items);
+  renderMyUploadsGrid();
 }
 
 function updateProfileHoverCard() {
@@ -624,6 +773,87 @@ function initEvents() {
 
   document.querySelectorAll("[data-legal]").forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); openLegalPage(el.dataset.legal); }));
   $("detailBackBtn").addEventListener("click", () => window.history.back());
+  // Profile Info Modal ("i" button next to name)
+  $("myInfoBtn")?.addEventListener("click", () => {
+    if (!state.user || !state.userDoc) return;
+    const myUploads = state.pngs.filter((p) => p.uploaderId === state.user.uid);
+    openProfileInfoModal({
+      avatar: state.userDoc.avatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(state.userDoc.name || "U")}`,
+      name: state.userDoc.name || "Creator",
+      username: state.userDoc.username || "creator",
+      joined: formatJoinDate(state.userDoc.createdAt || state.user.metadata?.creationTime),
+      uploads: myUploads.length,
+      downloads: myUploads.reduce((s, p) => s + (Number(p.downloads) || 0), 0),
+      followers: Number(state.userDoc.followersCount) || 0
+    });
+  });
+  $("pubInfoBtn")?.addEventListener("click", () => openProfileInfoModal(activeProfileInfo));
+  $("profInfoCloseBtn")?.addEventListener("click", () => $("profileInfoModal")?.classList.add("hidden"));
+  // My Profile: Edit Button -> Settings > Profile
+  $("myEditProfileBtn")?.addEventListener("click", () => {
+    populateSettings();
+    showView("settings", "#settings", true);
+    document.querySelector('.settings-tab[data-stab="account"]')?.click();
+  });
+
+  // My Profile: 3-Dots Menu (Copy account link & Log out)
+  $("myProfDotsBtn")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    $("myProfDotsMenu")?.classList.toggle("hidden");
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".m-prof-menu-wrap")) $("myProfDotsMenu")?.classList.add("hidden");
+    if (!e.target.closest("#myProfSearchWrap")) $("myProfSearchSuggestions")?.classList.add("hidden");
+    if (!e.target.closest("#pubProfSearchWrap")) $("pubProfSearchSuggestions")?.classList.add("hidden");
+  });
+  $("myCopyLinkBtn")?.addEventListener("click", () => {
+    $("myProfDotsMenu")?.classList.add("hidden");
+    if (!state.user) return;
+    const url = `${location.origin}${location.pathname}#uploader/${state.user.uid}`;
+    navigator.clipboard.writeText(url);
+    showToast("Account link copied!");
+  });
+  $("myProfLogoutBtn")?.addEventListener("click", () => {
+    $("myProfDotsMenu")?.classList.add("hidden");
+    handleLogoutConfirm();
+  });
+
+  // My Profile Tabs (Uploads / Saved)
+  document.querySelectorAll("[data-my-ptab]").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll("[data-my-ptab]").forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      const showUploads = tab.dataset.myPtab === "uploads";
+      $("myUploadsGrid")?.classList.toggle("hidden", !showUploads);
+      $("myUploadsEmptyState")?.classList.toggle("hidden", !showUploads || $("myUploadsGrid").children.length > 0);
+      $("savedPngGrid")?.classList.toggle("hidden", showUploads);
+      $("savedEmptyState")?.classList.toggle("hidden", showUploads || $("savedPngGrid").children.length > 0);
+    });
+  });
+
+  // Profile Mini Search Bars (only searches that profile's uploaded PNGs)
+  wireProfileMiniSearch(
+    "myProfSearchInput",
+    "myProfSearchClear",
+    "myProfSearchBtn",
+    "myProfSearchSuggestions",
+    () => (state.user ? state.pngs.filter((p) => p.uploaderId === state.user.uid) : []),
+    (q) => { myProfSearchQuery = q; renderMyUploadsGrid(); }
+  );
+  wireProfileMiniSearch(
+    "pubProfSearchInput",
+    "pubProfSearchClear",
+    "pubProfSearchBtn",
+    "pubProfSearchSuggestions",
+    () => (activePubUid ? state.pngs.filter((p) => (p.uploaderId || "admin") === activePubUid) : []),
+    (q) => { pubProfSearchQuery = q; renderPubUploadsGrid(); }
+  );
+  $("profileInfoModal")?.addEventListener("click", (e) => {
+    if (e.target === $("profileInfoModal")) $("profileInfoModal")?.classList.add("hidden");
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") $("profileInfoModal")?.classList.add("hidden");
+  });
   $("uploaderBackBtn").addEventListener("click", () => window.history.back());
   $("profileBackBtn").addEventListener("click", () => showView("home", "#home", true));
   $("settingsBackBtn").addEventListener("click", () => showView("home", "#home", true));
