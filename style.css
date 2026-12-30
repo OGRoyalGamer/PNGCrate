@@ -1594,3 +1594,20 @@ input[type="search"]::-webkit-search-results-decoration {
     justify-content: center;
   }
 }
+
+/* ===== 2-SECOND SEARCH RESULTS GREY SKELETON CARDS (PC & Mobile) ===== */
+.png-card.is-skel-card {
+  pointer-events: none;
+  cursor: default;
+}
+.png-card.is-skel-card .skel-card-stage {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border-radius: 0;
+}
+.png-card.is-skel-card .skel-card-title {
+  height: 13px;
+  width: 72%;
+  border-radius: 5px;
+  margin: 2px 0;
+}
