@@ -1121,6 +1121,7 @@ body.drawer-open {
 
 @media (max-width: 720px) {
   .navbar-inner { padding: 0 14px; gap: 8px; }
+  .gallery-section { padding-top: 24px; }
   .brand-logo { font-size: 1.24rem; gap: 8px; }
   .logo-img { width: 32px; height: 32px; }
   .navbar-right { gap: 10px; }
@@ -1676,4 +1677,257 @@ input[type="search"]::-webkit-search-results-decoration {
 }
 .ctx-btn.ctx-download:hover {
   background: #27ae60;
+}
+
+/* ===== WIKIPEDIA + MODRINTH SLATE LICENSE PAGE & SKELETON ===== */
+.skel-license-layout { display: none; padding-top: 34px; padding-bottom: 48px; max-width: 1020px; }
+html.skel-route-license .skel-license-layout { display: block; }
+
+.skel-lic-title { width: 62%; height: 32px; border-radius: 8px; margin-bottom: 12px; }
+.skel-lic-meta { width: 240px; height: 16px; border-radius: 6px; margin-bottom: 24px; }
+.skel-lic-grid { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 22px; }
+.skel-lic-toc { height: 220px; border-radius: 16px; }
+.skel-lic-main { display: flex; flex-direction: column; gap: 14px; }
+.skel-lic-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 6px; }
+.skel-lic-card { height: 112px; border-radius: 14px; }
+.skel-lic-h { width: 42%; height: 22px; border-radius: 6px; margin-top: 8px; }
+.skel-lic-line { width: 100%; height: 14px; border-radius: 5px; }
+.skel-lic-line.med { width: 82%; }
+.skel-lic-line.short { width: 64%; }
+
+/* Real License Wiki Layout */
+.wiki-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.wiki-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(46, 204, 113, 0.14);
+  color: #2ecc71;
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+.wiki-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.wiki-toc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  position: sticky;
+  top: 84px;
+}
+.wiki-toc h4 {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.wiki-toc a {
+  display: block;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  color: var(--text);
+  text-decoration: none;
+  margin-bottom: 2px;
+}
+.wiki-toc a:hover {
+  background: var(--surface-2);
+  color: var(--primary);
+}
+.wiki-cards-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.wiki-info-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  text-align: center;
+}
+.wiki-info-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  margin: 0 auto 10px;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  background: var(--surface-2);
+  color: var(--primary);
+}
+.wiki-info-card h4 { font-size: 0.92rem; margin-bottom: 4px; }
+.wiki-info-card p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
+.wiki-section {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.wiki-section h3 {
+  font-size: 1.12rem;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.wiki-section p {
+  font-size: 0.93rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+.wiki-contact-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.wiki-contact-box strong { display: block; margin-bottom: 4px; }
+.wiki-contact-box p { font-size: 0.86rem; color: var(--text-muted); margin: 0; }
+.wiki-mail-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #2ecc71;
+  color: #000000;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+.detail-fan-note {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.detail-fan-note a { color: var(--primary); text-decoration: underline; }
+.footer-mojang-note {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+@media (max-width: 780px) {
+  .wiki-layout,
+  .skel-lic-grid { grid-template-columns: 1fr; }
+  .wiki-toc { position: static; }
+  .wiki-cards-row,
+  .skel-lic-cards { grid-template-columns: 1fr; }
+}
+
+/* ===== PC 3-SECOND HOVER MINI PREVIEW CARD (MODRINTH SLATE) ===== */
+.png-hover-card {
+  position: fixed;
+  z-index: 6400;
+  width: 248px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: phcFadeIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes phcFadeIn {
+  from { opacity: 0; transform: scale(0.94) translateY(4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.phc-stage {
+  width: 100%;
+  height: 126px;
+  border-radius: 10px;
+  background-color: var(--surface-2);
+  background-image:
+    linear-gradient(45deg, rgba(255,255,255,0.05) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255,255,255,0.05) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.05) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.05) 75%);
+  background-size: 14px 14px;
+  background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  overflow: hidden;
+}
+.phc-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.phc-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phc-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  font-size: 0.76rem;
+}
+.phc-meta div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.phc-meta span {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+}
+.phc-meta strong {
+  color: var(--text);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phc-dl-btn {
+  width: 100%;
+  height: 36px;
+  border-radius: 10px;
+  border: none;
+  background: #2ecc71;
+  color: #000000;
+  font-size: 0.86rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+}
+.phc-dl-btn:hover {
+  background: #27ae60;
+}
+
+@media (max-width: 720px) {
+  .png-hover-card { display: none !important; }
 }
