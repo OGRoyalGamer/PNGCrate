@@ -1140,3 +1140,373 @@ body.drawer-open {
   .back-to-top-btn { right: 16px; bottom: 18px; width: 42px; height: 42px; }
   .toast { white-space: normal; max-width: 90vw; }
 }
+
+/* ===== MODRINTH PROFILE HEADER & INSTAGRAM-STYLE INFO MODAL ===== */
+.m-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 22px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.m-prof-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+}
+.m-prof-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.m-prof-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.m-prof-name-row h1 {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.m-prof-info-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.76rem;
+}
+.m-prof-info-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.m-prof-stats-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+.m-prof-stats-row i {
+  font-size: 0.85rem;
+  margin-right: 2px;
+}
+.m-prof-stats-row strong {
+  color: var(--text);
+  font-weight: 700;
+}
+.m-dot {
+  opacity: 0.5;
+}
+
+/* Profile Info Modal Card */
+.profile-info-card {
+  max-width: 390px;
+  padding: 20px;
+  border-radius: 16px;
+}
+.prof-info-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.prof-info-modal-head h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.icon-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+}
+.icon-close-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.prof-info-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+.pi-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--primary);
+  margin-bottom: 10px;
+}
+.pi-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.pi-handle {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+.prof-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pi-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pi-row i {
+  width: 24px;
+  text-align: center;
+  font-size: 1.05rem;
+  color: var(--text-muted);
+}
+.pi-row span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.pi-row strong {
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .m-profile-header { gap: 14px; }
+  .m-prof-avatar { width: 68px; height: 68px; }
+  .m-prof-name-row h1 { font-size: 1.35rem; }
+}
+
+/* ===== MODRINTH PROFILE EDIT + 3-DOTS + MINI SEARCH BAR ===== */
+.m-profile-header {
+  justify-content: space-between;
+}
+.m-prof-left-group {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+  flex: 1;
+}
+.m-prof-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+#myEditProfileBtn {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 14px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  gap: 9px;
+  background: #31353c;
+  border: 1px solid #41464f;
+  color: #ecf0f1;
+}
+#myEditProfileBtn:hover {
+  background: #3a3f47;
+  border-color: #4f5561;
+}
+[data-theme="light"] #myEditProfileBtn {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+.m-prof-menu-wrap {
+  position: relative;
+}
+.m-prof-dots-btn {
+  width: 36px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  font-size: 1.15rem;
+}
+.m-prof-dots-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.m-prof-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 215px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  padding: 8px;
+  z-index: 260;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.m-prof-dropdown .mpd-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 2px 4px;
+}
+.m-prof-dropdown .mpd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  background: transparent;
+  text-align: left;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.m-prof-dropdown .mpd-item i {
+  width: 16px;
+  text-align: center;
+  color: var(--text-muted);
+}
+.m-prof-dropdown .mpd-item:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.m-prof-dropdown .mpd-item:hover i {
+  color: var(--primary);
+}
+/* Solid Red Log out Button with Black Text */
+.m-prof-dropdown .mpd-item.mpd-danger {
+  justify-content: center;
+  background: #ef4444;
+  color: #000000;
+  font-weight: 700;
+}
+.m-prof-dropdown .mpd-item.mpd-danger i {
+  color: #000000;
+}
+.m-prof-dropdown .mpd-item.mpd-danger:hover {
+  background: #dc2626;
+  color: #000000;
+}
+
+.prof-tabs-with-search {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.prof-tab-group {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.prof-tab-group .pub-single-tab {
+  background: transparent;
+  color: var(--text-muted);
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+.prof-tab-group .pub-single-tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+/* Profile Mini Search Bar (Modrinth Radius + Glass & Clear) */
+.prof-mini-search-wrap {
+  position: relative;
+  width: 280px;
+  max-width: 100%;
+  margin-bottom: 8px;
+}
+.prof-mini-search-box {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  height: 40px;
+  overflow: hidden;
+  padding-left: 12px;
+}
+.prof-mini-search-box:focus-within {
+  border-color: var(--primary);
+}
+.prof-mini-search-box input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+.prof-search-clear {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  border-radius: 6px;
+}
+.prof-search-clear:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.prof-search-glass {
+  width: 40px;
+  height: 100%;
+  background: var(--primary);
+  color: #000000;
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+.prof-search-glass:hover {
+  background: var(--primary-hover);
+}
+.prof-search-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  list-style: none;
+  z-index: 250;
+  overflow: hidden;
+}
+
+@media (max-width: 720px) {
+  .m-prof-left-group { gap: 12px; }
+  .m-prof-actions { width: 100%; justify-content: flex-end; }
+  .prof-mini-search-wrap { width: 100%; }
+}
