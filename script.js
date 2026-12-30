@@ -90,42 +90,53 @@ const escapeHtml = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({
 const normalizeUsername = (r = "") => r.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
 const formatBytes = (b) => (!b ? "0 KB" : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(2)} MB`);
 
-// ===== SKELETON SHIMMER (Detail Page Refresh) =====
-const isDetailInitialHash = (window.location.hash || "").startsWith("#png/");
-const skelStartTime = Date.now();
-if (isDetailInitialHash) {
+// ===== FAST SKELETON SHIMMER (ALL NON-HOME REFRESHES) =====
+const initialHash = (window.location.hash || "#home").toLowerCase();
+const isNonHomeInitial = initialHash && initialHash !== "#home" && initialHash !== "#";
+if (isNonHomeInitial) {
   $("skeletonOverlay")?.classList.remove("hidden");
 }
 function tryHideSkeleton() {
   if (!state.authReady || !state.dataReady) return;
-  const elapsed = Date.now() - skelStartTime;
-  const remaining = isDetailInitialHash ? Math.max(0, 1500 - elapsed) : 0;
+  const bar = $("topProgressBar");
+  if (bar) {
+    bar.style.transition = "width 0.18s ease, opacity 0.18s ease";
+    bar.style.width = "100%";
+  }
   setTimeout(() => {
+    document.documentElement.classList.remove(
+      "is-loading-route",
+      "skel-route-detail",
+      "skel-route-profile",
+      "skel-route-settings"
+    );
     $("skeletonOverlay")?.classList.add("hidden");
-  }, remaining);
+    if (bar) {
+      bar.classList.remove("active");
+      bar.style.width = "0%";
+    }
+  }, 120);
 }
 
-// ===== TOP BLUE LOADING BAR (1s Left-to-Right — ALL Views) =====
+// ===== INSTANT TOP BLUE LOADING BAR (No Lag, Smooth Slide) =====
 let barTimer = null;
 function runTopBlueLoader(callback) {
   const bar = $("topProgressBar");
-  if (!bar) return callback?.();
+  // Page turant switch karo taaki blue line ke baad wait na ho
+  callback?.();
+  if (!bar) return;
   if (barTimer) clearTimeout(barTimer);
   bar.style.transition = "none";
   bar.style.width = "0%";
   bar.classList.add("active");
   requestAnimationFrame(() => {
-    bar.style.transition = "width 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease";
-    bar.style.width = "92%";
+    bar.style.transition = "width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease";
+    bar.style.width = "100%";
   });
   barTimer = setTimeout(() => {
-    bar.style.width = "100%";
-    callback?.();
-    setTimeout(() => {
-      bar.classList.remove("active");
-      bar.style.width = "0%";
-    }, 150);
-  }, 1000);
+    bar.classList.remove("active");
+    bar.style.width = "0%";
+  }, 400);
 }
 
 let toastTimer = null;
@@ -153,7 +164,7 @@ function customConfirm(title, message, okText = "Confirm") {
   });
 }
 
-function applyTheme(pref = "light") {
+function applyTheme(pref = "dark") {
   const resolved = pref === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : pref;
   document.documentElement.setAttribute("data-theme", resolved);
   localStorage.setItem("pngcrate-theme-last", pref);
@@ -214,7 +225,12 @@ function showView(viewName, hashOverride = null, push = true) {
     closeMobileDrawer();
     trackEvent("page_view", { page_title: viewName, page_location: window.location.href });
   };
-  runTopBlueLoader(apply);
+  // Instant switch on refresh (push === false), fast blue bar on clicks
+  if (!push) {
+    apply();
+  } else {
+    runTopBlueLoader(apply);
+  }
 }
 
 function openLegalPage(type) {
@@ -279,7 +295,7 @@ function createPngCard(png) {
   const isSaved = (state.userDoc?.saved || []).includes(png.id);
   const card = document.createElement("article");
   card.className = "png-card";
-  card.innerHTML = `<div class="png-card-stage"><img src="${escapeHtml(png.imageUrl)}" alt="${escapeHtml(png.title)}" loading="lazy" /><button type="button" class="card-save-btn ${isSaved ? "saved" : ""}"><i class="fa-${isSaved ? "solid" : "regular"} fa-bookmark"></i></button></div><div class="png-card-body"><h3 class="png-card-title">${escapeHtml(png.title)}</h3></div>`;
+  card.innerHTML = `<div class="png-card-stage"><img src="${escapeHtml(png.imageUrl)}" alt="${escapeHtml(png.title)}" decoding="async" /><button type="button" class="card-save-btn ${isSaved ? "saved" : ""}"><i class="fa-${isSaved ? "solid" : "regular"} fa-bookmark"></i></button></div><div class="png-card-body"><h3 class="png-card-title">${escapeHtml(png.title)}</h3></div>`;
   card.querySelector(".card-save-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleSavePng(png.id); });
   card.addEventListener("click", () => openDetailPage(png, true));
   return card;
@@ -288,17 +304,54 @@ function createPngCard(png) {
 function renderHomeGrid() {
   const q = state.searchQuery.trim().toLowerCase();
   const list = state.pngs.filter((p) => !q || (p.title || "").toLowerCase().includes(q) || (p.category || "").toLowerCase().includes(q) || (p.tags || []).some((t) => t.toLowerCase().includes(q)));
-  const perPage = Number(state.siteConfig.perPage) || 20;
+
+  // PC: 8 cols x 6 rows = 48 | Mobile: 3 cols x 10 rows = 30
+  const isMobile = window.innerWidth <= 720;
+  const perPage = isMobile ? 30 : 48;
+
   const totalPages = Math.max(1, Math.ceil(list.length / perPage));
   if (state.currentPage > totalPages) state.currentPage = totalPages;
   const items = list.slice((state.currentPage - 1) * perPage, state.currentPage * perPage);
+
   $("pngGrid").innerHTML = "";
   $("homeEmptyState").classList.toggle("hidden", items.length > 0);
   items.forEach((p) => $("pngGrid").appendChild(createPngCard(p)));
+
   const bar = $("paginationBar");
   if (totalPages <= 1) return (bar.innerHTML = "");
-  bar.innerHTML = Array.from({ length: totalPages }, (_, i) => `<button type="button" class="page-btn ${i + 1 === state.currentPage ? "active" : ""}" data-page="${i + 1}">${i + 1}</button>`).join("");
-  bar.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { state.currentPage = Number(b.dataset.page); renderHomeGrid(); window.scrollTo({ top: 0, behavior: "smooth" }); }));
+
+  const cur = state.currentPage;
+  const pages = [];
+  if (totalPages <= 7) {
+    for (let i = 1; i <= totalPages; i++) pages.push(i);
+  } else {
+    pages.push(1);
+    if (cur > 3) pages.push("...");
+    for (let i = Math.max(2, cur - 1); i <= Math.min(totalPages - 1, cur + 1); i++) pages.push(i);
+    if (cur < totalPages - 2) pages.push("...");
+    pages.push(totalPages);
+  }
+
+  bar.innerHTML = `
+    <button type="button" class="page-btn" data-page="${cur - 1}" ${cur === 1 ? "disabled" : ""} aria-label="Previous page">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+    ${pages.map((p) => p === "..."
+      ? `<span class="page-ellipsis">...</span>`
+      : `<button type="button" class="page-btn ${p === cur ? "active" : ""}" data-page="${p}">${p}</button>`
+    ).join("")}
+    <button type="button" class="page-btn" data-page="${cur + 1}" ${cur === totalPages ? "disabled" : ""} aria-label="Next page">
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
+  `;
+
+  bar.querySelectorAll("button[data-page]:not(:disabled)").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.currentPage = Number(b.dataset.page);
+      renderHomeGrid();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
 }
 
 function openDetailPage(png, push = true) {
@@ -511,7 +564,7 @@ onAuthStateChanged(auth, async (user) => {
       ? { saved: [], likes: [], following: [], ...snap.data() }
       : { uid: user.uid, name: user.displayName || "Creator", username: "creator", avatar: user.photoURL || `https://api.dicebear.com/9.x/initials/svg?seed=U`, saved: [], likes: [], following: [] };
     if (!snap.exists()) await setDoc(doc(db, "users", user.uid), state.userDoc);
-    applyTheme(localStorage.getItem(`pngcrate-theme-${user.uid}`) || "light");
+    applyTheme(localStorage.getItem(`pngcrate-theme-${user.uid}`) || "dark");
     $("loggedOutActions").classList.add("hidden");
     $("loggedInActions").classList.remove("hidden");
     $("navUserAvatar").src = state.userDoc.avatar;
@@ -522,12 +575,18 @@ onAuthStateChanged(auth, async (user) => {
     if (window.location.hash === "#auth") showView("home", "#home", false);
   } else {
     state.userDoc = null;
-    applyTheme(localStorage.getItem("pngcrate-theme-last") || "light");
+    applyTheme(localStorage.getItem("pngcrate-theme-last") || "dark");
     $("loggedOutActions").classList.remove("hidden");
     $("loggedInActions").classList.add("hidden");
   }
   renderHomeGrid();
   updateDetailButtons();
+  const activeHash = (window.location.hash || "").toLowerCase();
+  if (activeHash === "#my-profile") {
+    renderSavedGrid();
+  } else if (activeHash.startsWith("#uploader/")) {
+    openUploaderPage(activeHash.slice(10), null, false);
+  }
   tryHideSkeleton();
 });
 
@@ -699,10 +758,8 @@ function initEvents() {
     $("profileDropdown").classList.add("hidden");
     $("loggedInActions")?.classList.remove("dropdown-open");
     if (target === "my-profile") {
-      runTopBlueLoader(() => {
-        renderSavedGrid();
-        showView("my-profile", "#my-profile", true);
-      });
+      renderSavedGrid();
+      showView("my-profile", "#my-profile", true);
       return;
     }
     if (target === "settings") populateSettings();
@@ -727,7 +784,7 @@ function initEvents() {
       }
       return;
     }
-    
+
     const matches = [...new Set(state.pngs.map((p) => p.title).filter((t) => (t || "").toLowerCase().includes(q)))].slice(0, 4);
     if (!matches.length) { sSugg.classList.add("hidden"); return; }
     sSugg.innerHTML = matches.map((m) => `<li class="suggestion-item"><i class="fa-solid fa-magnifying-glass"></i> ${escapeHtml(m)}</li>`).join("");
