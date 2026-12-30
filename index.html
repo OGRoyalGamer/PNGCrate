@@ -1,1035 +1,1596 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title id="metaTitle">PNGCrate – Free Transparent PNGs For Creators & Gamers</title>
-  <meta id="metaDesc" name="description" content="Download free high-quality transparent PNG images for Minecraft, gaming thumbnails, video editing, and design." />
-
-  <!-- Instant Theme Apply (No Light-Mode Flash on Refresh) -->
-  <script>
-    (function () {
-      try {
-        var pref = localStorage.getItem("pngcrate-theme-last") || "dark";
-        var resolved = pref === "system"
-          ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
-          : pref;
-        document.documentElement.setAttribute("data-theme", resolved);
-        // Hide home page flash & show EXACT matching skeleton before JS loads
-        var h = (window.location.hash || "#home").toLowerCase();
-        if (h && h !== "#home" && h !== "#") {
-          document.documentElement.classList.add("is-loading-route");
-          if (h === "#my-profile" || h.indexOf("#uploader/") === 0) {
-            document.documentElement.classList.add("skel-route-profile");
-          } else if (h === "#settings") {
-            document.documentElement.classList.add("skel-route-settings");
-          } else {
-            document.documentElement.classList.add("skel-route-detail");
-          }
-        }
-      } catch (e) {}
-    })();
-  </script>
-
-  <link rel="icon" type="image/jpeg" href="PNGCrate.jpg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
-  <link rel="stylesheet" href="style.css?v=20261240" />
-</head>
-<body>
-
-  <!-- ===== TOP BLUE LOADING BAR (Profile Navigation) ===== -->
-  <div id="topProgressBar" class="top-progress-bar"></div>
-
-  <!-- ===== YOUTUBE-STYLE SHIMMER SKELETON OVERLAY (No Refresh Flash) ===== -->
-  <div id="skeletonOverlay" class="skeleton-overlay hidden" aria-hidden="true">
-    <div class="skel-navbar">
-      <div class="skel-nav-inner">
-        <div class="skel-box skel-logo"></div>
-        <div class="skel-nav-right">
-          <div class="skel-box skel-nav-link"></div>
-          <div class="skel-box skel-nav-link"></div>
-          <div class="skel-box skel-nav-link"></div>
-          <div class="skel-box skel-avatar-sm"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Profile / Uploader Skeleton -->
-    <div id="skelProfileBody" class="container skel-profile-layout">
-      <div class="skel-prof-header">
-        <div class="skel-box skel-prof-avatar"></div>
-        <div class="skel-prof-lines">
-          <div class="skel-box skel-prof-name"></div>
-          <div class="skel-box skel-prof-handle"></div>
-        </div>
-      </div>
-      <div class="skel-box skel-prof-tab"></div>
-      <div class="skel-png-grid">
-        <div class="skel-box skel-png-card"></div>
-        <div class="skel-box skel-png-card"></div>
-        <div class="skel-box skel-png-card"></div>
-        <div class="skel-box skel-png-card"></div>
-        <div class="skel-box skel-png-card"></div>
-        <div class="skel-box skel-png-card"></div>
-        <div class="skel-box skel-png-card"></div>
-        <div class="skel-box skel-png-card"></div>
-      </div>
-    </div>
-
-    <!-- Settings Skeleton -->
-    <div id="skelSettingsBody" class="container skel-settings-layout">
-      <div class="skel-box skel-set-sidebar"></div>
-      <div class="skel-box skel-set-panel"></div>
-    </div>
-
-    <div id="skelDetailBody" class="container skel-detail-layout">
-      <div class="skel-left">
-        <div class="skel-box skel-stage"></div>
-        <div class="skel-swatches">
-          <div class="skel-box skel-dot"></div>
-          <div class="skel-box skel-dot"></div>
-          <div class="skel-box skel-dot"></div>
-        </div>
-      </div>
-      <div class="skel-right">
-        <div class="skel-box skel-title"></div>
-        <div class="skel-box skel-line"></div>
-        <div class="skel-box skel-line short"></div>
-        <div class="skel-box skel-btn-lg"></div>
-        <div class="skel-row">
-          <div class="skel-box skel-pill"></div>
-          <div class="skel-box skel-pill"></div>
-          <div class="skel-box skel-pill"></div>
-        </div>
-        <div class="skel-info-grid">
-          <div class="skel-box skel-info"></div>
-          <div class="skel-box skel-info"></div>
-          <div class="skel-box skel-info"></div>
-          <div class="skel-box skel-info"></div>
-        </div>
-        <div class="skel-creator">
-          <div class="skel-box skel-avatar-md"></div>
-          <div class="skel-creator-lines">
-            <div class="skel-box skel-line"></div>
-            <div class="skel-box skel-line short"></div>
-          </div>
-          <div class="skel-box skel-pill"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== ANNOUNCEMENT BAR ===== -->
-  <div id="announcementBar" class="announcement-bar hidden">
-    <span id="announcementText"></span>
-    <button type="button" id="closeAnnouncementBtn" class="icon-btn-lite m-press-anim" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-  </div>
-
-  <!-- ===== MAINTENANCE OVERLAY ===== -->
-  <div id="maintenanceOverlay" class="maintenance-overlay hidden">
-    <div class="maintenance-card">
-      <i class="fa-solid fa-screwdriver-wrench maintenance-icon"></i>
-      <h1>We'll be right back!</h1>
-      <p id="maintenanceMessage">PNGCrate is currently undergoing scheduled maintenance.</p>
-    </div>
-  </div>
-
-  <!-- ===== NAVBAR (PC: Tabs | Mobile: Menu Icon Left of Profile) ===== -->
-  <header class="navbar">
-    <div class="navbar-inner">
-      <a href="#home" id="brandLogo" class="brand-logo">
-        <img src="PNGCrate.jpg" alt="PNGCrate Logo" class="logo-img" />
-        <span class="logo-text">PNG<span>Crate</span></span>
-      </a>
-
-      <div class="navbar-right">
-        <nav class="nav-links" aria-label="Main navigation">
-          <a href="#home" class="nav-link active" data-nav="home">Home</a>
-          <a href="#contact" class="nav-link" data-nav="contact">Contact</a>
-          <a href="#affiliate" class="nav-link" data-nav="affiliate">Affiliate Program</a>
-          <a href="#upload" class="nav-link" data-nav="upload">Upload</a>
-        </nav>
-
-        <!-- Dark Mode Toggle (PC: Between Upload & Login/Profile) -->
-        <button type="button" id="navThemeToggle" class="theme-switch pc-theme-switch m-press-anim" role="switch" aria-checked="false" aria-label="Toggle dark mode" title="Toggle Dark Mode">
-          <span class="theme-switch-thumb">
-            <i class="fa-solid fa-sun icon-sun"></i>
-            <i class="fa-solid fa-moon icon-moon"></i>
-          </span>
-        </button>
-
-        <!-- Mobile Menu Button (Left of Profile / Login) -->
-        <button type="button" id="mobileMenuBtn" class="mobile-menu-btn m-press-anim" aria-label="Open menu">
-          <i class="fa-solid fa-bars"></i>
-        </button>
-
-        <div id="loggedOutActions" class="hidden">
-          <button type="button" id="navSignInBtn" class="btn-signin m-press-anim">Log In</button>
-        </div>
-
-        <div id="loggedInActions" class="profile-dropdown-wrap hidden">
-          <button type="button" id="profileMenuBtn" class="profile-avatar-btn m-press-anim" aria-label="Account menu">
-            <img id="navUserAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=U" alt="Profile" />
-          </button>
-
-          <!-- PC Hover Profile Mini Card (ONLY Profile + Followers + Uploads) -->
-          <div id="profileHoverCard" class="profile-hover-card" aria-hidden="true">
-            <img id="hoverCardAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=U" alt="Profile" class="hover-card-avatar" />
-            <div id="hoverCardHandle" class="hover-card-handle">@username</div>
-            <div class="hover-card-stats">
-              <div class="hover-stat-col">
-                <span class="hover-stat-label">Followers</span>
-                <strong id="hoverCardFollowers" class="hover-stat-value">0</strong>
-              </div>
-              <div class="hover-stat-col">
-                <span class="hover-stat-label">Uploads</span>
-                <strong id="hoverCardUploads" class="hover-stat-value">0</strong>
-              </div>
-            </div>
-          </div>
-
-          <!-- Profile Click Dropdown (ONLY 3 Options: Profile, Settings, Logout) -->
-          <div id="profileDropdown" class="profile-dropdown hidden">
-            <button type="button" class="dropdown-item m-press-anim" data-nav="my-profile">
-              <i class="fa-regular fa-user"></i> Profile
-            </button>
-            <button type="button" class="dropdown-item m-press-anim" data-nav="settings">
-              <i class="fa-solid fa-gear"></i> Settings
-            </button>
-            <div class="dropdown-divider"></div>
-            <button type="button" class="dropdown-item logout-red m-press-anim" id="navLogoutBtn">
-              <i class="fa-solid fa-right-from-bracket"></i> Logout
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- ===== MOBILE SLIDE-IN MENU (Smooth Left Animation) ===== -->
-  <div id="mobileDrawerBackdrop" class="drawer-backdrop hidden"></div>
-  <aside id="mobileDrawer" class="mobile-drawer" aria-label="Mobile menu">
-    <div class="drawer-header">
-      <div class="brand-logo">
-        <img src="PNGCrate.jpg" alt="PNGCrate Logo" class="logo-img" />
-        <span class="logo-text">PNG<span>Crate</span></span>
-      </div>
-      <button type="button" id="closeDrawerBtn" class="drawer-close-btn m-press-anim" aria-label="Close menu">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-    <nav class="drawer-nav">
-      <button type="button" class="drawer-link active m-press-anim" data-nav="home">
-        <i class="fa-solid fa-house"></i> Home
-      </button>
-      <button type="button" class="drawer-link m-press-anim" data-nav="contact">
-        <i class="fa-regular fa-envelope"></i> Contact
-      </button>
-      <button type="button" class="drawer-link m-press-anim" data-nav="affiliate">
-        <i class="fa-solid fa-rocket"></i> Affiliate Program
-      </button>
-      <button type="button" class="drawer-link m-press-anim" data-nav="upload">
-        <i class="fa-solid fa-cloud-arrow-up"></i> Upload
-      </button>
-    </nav>
-
-    <div class="drawer-theme-section">
-      <div class="drawer-divider"></div>
-      <div class="drawer-theme-row">
-        <span class="drawer-theme-label">Dark Mode</span>
-        <button type="button" id="mobileThemeToggle" class="theme-switch m-press-anim" role="switch" aria-checked="false" aria-label="Toggle dark mode">
-          <span class="theme-switch-thumb">
-            <i class="fa-solid fa-sun icon-sun"></i>
-            <i class="fa-solid fa-moon icon-moon"></i>
-          </span>
-        </button>
-      </div>
-    </div>
-  </aside>
-
-  <!-- ===== MAIN CONTENT ===== -->
-  <main class="app-main">
-
-    <!-- ===== VIEW 1: HOME ===== -->
-    <section id="view-home" class="page-view active">
-      <div class="hero-section">
-        <div class="container hero-inner">
-          <h1 class="hero-title">30,814,828 Graphic Resources For Free Download</h1>
-          <p class="hero-subtitle">Royalty Free PNG Images, Vectors, Backgrounds, Templates + AI PNG Maker</p>
-
-          <div class="hero-search-wrap" id="globalSearchWrapper">
-            <div class="hero-search-box">
-              <input
-                type="search"
-                id="globalSearchInput"
-                name="pngcrate-query"
-                class="hero-search-input"
-                placeholder="Search PNGs"
-                autocomplete="off"
-                autocorrect="off"
-                autocapitalize="off"
-                spellcheck="false"
-                data-lpignore="true"
-                data-1p-ignore="true"
-                readonly
-                onfocus="this.removeAttribute('readonly');"
-              />
-              <button type="button" id="globalSearchClear" class="search-clear-btn hidden m-press-anim" aria-label="Clear search">
-                <i class="fa-solid fa-xmark"></i>
-              </button>
-              <button type="button" id="globalSearchBtn" class="hero-search-btn m-press-anim" aria-label="Search">
-                <i class="fa-solid fa-magnifying-glass"></i>
-              </button>
-            </div>
-            <ul id="globalSearchSuggestions" class="search-suggestions hidden"></ul>
-          </div>
-        </div>
-      </div>
-
-      <div class="container gallery-section">
-        <div id="pngGrid" class="png-grid"></div>
-
-        <div id="homeEmptyState" class="empty-state hidden">
-          <i class="fa-regular fa-image"></i>
-          <h3>No PNGs found</h3>
-          <p>Try a different keyword or clear your search.</p>
-          <button type="button" id="resetFiltersBtn" class="btn btn-primary m-press-anim">Show All PNGs</button>
-        </div>
-
-        <nav id="paginationBar" class="pagination-bar" aria-label="Pagination"></nav>
-      </div>
-    </section>
-
-    <!-- ===== VIEW 2: AFFILIATE PROGRAM ===== -->
-    <section id="view-affiliate" class="page-view">
-      <div class="container coming-soon-wrap">
-        <div class="coming-soon-box">
-          <div class="coming-soon-icon"><i class="fa-solid fa-rocket"></i></div>
-          <span class="coming-soon-badge">Coming Soon</span>
-          <h1>PNGCrate Affiliate Program</h1>
-          <p>We are building an exciting affiliate program where creators can share PNGCrate and earn rewards. Stay tuned — launching soon!</p>
-          <button type="button" id="affiliateBackHomeBtn" class="btn btn-primary m-press-anim">
-            <i class="fa-solid fa-arrow-left"></i> Back to Home
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== VIEW 3: DETAIL PAGE ===== -->
-    <section id="view-detail" class="page-view">
-      <div class="container">
-        <button type="button" class="back-btn m-press-anim" id="detailBackBtn">
-          <i class="fa-solid fa-arrow-left"></i> Back
-        </button>
-
-        <div class="detail-layout">
-          <div class="detail-left">
-            <div id="detailPreviewBg" class="detail-preview-stage bg-checker">
-              <img id="detailImage" src="" alt="PNG preview" />
-            </div>
-            <div class="bg-toggle-row">
-              <button type="button" class="bg-toggle active m-press-anim" data-bg="bg-checker" title="Transparent"><span class="swatch swatch-checker"></span></button>
-              <button type="button" class="bg-toggle m-press-anim" data-bg="bg-dark" title="Dark"><span class="swatch swatch-dark"></span></button>
-              <button type="button" class="bg-toggle m-press-anim" data-bg="bg-light" title="Light"><span class="swatch swatch-light"></span></button>
-            </div>
-          </div>
-
-          <div class="detail-right">
-            <h1 id="detailTitle" class="detail-title">PNG Title</h1>
-            <p id="detailDescription" class="detail-description"></p>
-
-            <button type="button" id="detailDownloadBtn" class="btn-download-green m-press-anim">
-              <i class="fa-solid fa-download"></i> Free Download PNG
-            </button>
-
-            <div class="detail-action-row">
-              <button type="button" id="detailLikeBtn" class="flat-action-btn m-press-anim">
-                <i class="fa-regular fa-heart"></i> <span id="detailLikeCount">0</span>
-              </button>
-              <button type="button" id="detailSaveBtn" class="flat-action-btn m-press-anim">
-                <i class="fa-regular fa-bookmark"></i> <span id="detailSaveText">Save</span>
-              </button>
-              <button type="button" id="detailCopyBtn" class="flat-action-btn m-press-anim">
-                <i class="fa-regular fa-copy"></i> Copy Link
-              </button>
-            </div>
-
-            <div class="flat-info-section">
-              <div class="flat-info-grid">
-                <div class="flat-info-item"><span>Resolution</span><strong id="detailResolution">—</strong></div>
-                <div class="flat-info-item"><span>File Size</span><strong id="detailSize">—</strong></div>
-                <div class="flat-info-item"><span>Format</span><strong id="detailFormat">PNG</strong></div>
-                <div class="flat-info-item"><span>Category</span><strong id="detailCategory">—</strong></div>
-                <div class="flat-info-item"><span>Downloads</span><strong id="detailDownloads">0</strong></div>
-                <div class="flat-info-item"><span>License</span><strong id="detailLicense">Free for Creators</strong></div>
-              </div>
-            </div>
-
-            <div id="detailTags" class="detail-tags"></div>
-
-            <div class="flat-creator-row">
-              <div id="detailUploaderLink" class="creator-click-area" role="button" tabindex="0">
-                <img id="detailUploaderAvatar" src="" alt="Creator" class="creator-avatar" />
-                <div class="creator-meta">
-                  <div class="creator-name-row">
-                    <strong id="detailUploaderName">PNGCrate Official</strong>
-                    <span id="detailUploaderBadge" class="verified-tick hidden"><i class="fa-solid fa-circle-check"></i></span>
-                  </div>
-                  <span id="detailUploaderHandle" class="creator-handle">@admin</span>
-                </div>
-              </div>
-              <button type="button" id="detailFollowBtn" class="btn-follow m-press-anim">Follow</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="related-section">
-          <h2 class="section-heading">Related PNGs</h2>
-          <div id="relatedPngGrid" class="png-grid"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== VIEW 4: CONTACT PAGE ===== -->
-    <section id="view-contact" class="page-view">
-      <div class="container contact-wrap">
-        <div class="panel-card">
-          <h1>Contact PNGCrate</h1>
-          <p class="panel-desc">Questions, copyright requests, or feedback? Reach out anytime.</p>
-          <div class="contact-info-box">
-            <i class="fa-regular fa-envelope"></i>
-            <div>
-              <span>Email Us</span>
-              <strong id="contactPageEmail">info@pngcrate.com</strong>
-            </div>
-          </div>
-          <div id="contactSocialLinks" class="footer-socials" style="margin-top:16px;"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== VIEW 5: UPLOAD PNG PAGE (File OR Direct URL) ===== -->
-    <section id="view-upload" class="page-view">
-      <div class="container">
-        <div class="upload-showcase-card">
-          <div class="upload-showcase-left">
-            <div class="upload-brand-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
-            <h2>Share Your PNG Assets!</h2>
-            <p>Upload from your device or paste a direct PNG link from the web to share with creators.</p>
-
-            <label for="userUploadFile" class="drop-zone">
-              <input type="file" id="userUploadFile" accept="image/png,image/webp" hidden />
-              <div id="userDropPlaceholder" class="drop-placeholder">
-                <i class="fa-regular fa-image"></i>
-                <h3>Click or drop PNG here</h3>
-                <span>Supports PNG & WebP</span>
-              </div>
-              <img id="userUploadPreview" class="drop-preview hidden" alt="Upload preview" />
-            </label>
-
-            <div class="auto-specs-card">
-              <div><span>Resolution</span><strong id="uSpecRes">—</strong></div>
-              <div><span>File Size</span><strong id="uSpecSize">—</strong></div>
-              <div><span>Format</span><strong id="uSpecFmt">—</strong></div>
-            </div>
-          </div>
-
-          <form id="userUploadForm" class="upload-showcase-right">
-            <h1>Upload PNG</h1>
-            <p class="panel-desc">Fill in the details below or paste an image link.</p>
-
-            <div class="form-group">
-              <label for="uExternalUrl">Image URL (Optional — paste direct PNG link)</label>
-              <input type="url" id="uExternalUrl" placeholder="https://example.com/image.png" />
-            </div>
-
-            <div class="form-group">
-              <label for="uTitle">PNG Title *</label>
-              <input type="text" id="uTitle" required placeholder="e.g., Minecraft Golden Apple PNG" />
-            </div>
-
-            <div class="form-row-2">
-              <div class="form-group">
-                <label for="uCategory">Category *</label>
-                <select id="uCategory" required></select>
-              </div>
-              <div class="form-group">
-                <label for="uLicense">License</label>
-                <select id="uLicense">
-                  <option value="Free for Personal & Creator Use">Free for Creators</option>
-                  <option value="CC0 / Public Domain">CC0 / Public Domain</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="uTagInput">Tags (Press Enter)</label>
-              <div class="tag-input-wrap">
-                <div id="uTagsList" class="tags-chip-list"></div>
-                <input type="text" id="uTagInput" placeholder="Add tag..." />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="uDescription">Description</label>
-              <textarea id="uDescription" rows="3" placeholder="Short description for search..."></textarea>
-            </div>
-
-            <div id="uUploadProgressWrap" class="upload-progress hidden">
-              <div class="progress-track"><div id="uUploadProgressBar" class="progress-fill"></div></div>
-              <span id="uUploadProgressText">0%</span>
-            </div>
-
-            <button type="submit" id="uSubmitBtn" class="btn btn-primary btn-lg m-press-anim" style="width:100%;">
-              <i class="fa-solid fa-paper-plane"></i> Upload Now
-            </button>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== VIEW 6: PUBLIC UPLOADER PROFILE ===== -->
-    <section id="view-uploader" class="page-view">
-      <div class="container">
-        <button type="button" class="back-btn m-press-anim" id="uploaderBackBtn">
-          <i class="fa-solid fa-arrow-left"></i> Back
-        </button>
-        <div class="m-profile-header">
-          <div class="m-prof-left-group">
-            <img id="pubUploaderAvatar" src="" alt="Creator" class="m-prof-avatar" />
-            <div class="m-prof-info">
-              <div class="m-prof-name-row">
-                <h1 id="pubUploaderName">Creator</h1>
-                <span id="pubUploaderBadge" class="verified-tick hidden"><i class="fa-solid fa-circle-check"></i></span>
-                <button type="button" id="pubInfoBtn" class="m-prof-info-btn m-press-anim" aria-label="Account info" title="About this account">
-                  <i class="fa-solid fa-info"></i>
-                </button>
-              </div>
-              <p id="pubUploaderHandle" class="pub-handle">@username</p>
-              <div class="m-prof-stats-row">
-                <span><i class="fa-solid fa-cube"></i> <strong id="pubStatUploads">0</strong> uploads</span>
-                <span class="m-dot">•</span>
-                <span><i class="fa-solid fa-download"></i> <strong id="pubStatDownloads">0</strong> downloads</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="pub-tabs-bar prof-tabs-with-search">
-          <div class="pub-single-tab active">PNGs (<span id="pubTabCount">0</span>)</div>
-
-          <div class="prof-mini-search-wrap" id="pubProfSearchWrap">
-            <div class="prof-mini-search-box">
-              <input type="search" id="pubProfSearchInput" placeholder="Search uploaded PNGs..." autocomplete="off" />
-              <button type="button" id="pubProfSearchClear" class="prof-search-clear hidden" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
-              <button type="button" id="pubProfSearchBtn" class="prof-search-glass" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
-            </div>
-            <ul id="pubProfSearchSuggestions" class="prof-search-suggestions hidden"></ul>
-          </div>
-        </div>
-        <div id="pubUploaderGrid" class="png-grid"></div>
-        <div id="pubEmptyState" class="empty-state hidden"><p>No uploads yet.</p></div>
-      </div>
-    </section>
-
-    <!-- ===== VIEW 7: MY PROFILE & SAVED ===== -->
-    <section id="view-my-profile" class="page-view">
-      <div class="container">
-        <button type="button" class="back-btn m-press-anim" id="profileBackBtn">
-          <i class="fa-solid fa-arrow-left"></i> Back to Home
-        </button>
-        <div class="m-profile-header">
-          <div class="m-prof-left-group">
-            <img id="myProfileAvatar" src="" alt="My Profile" class="m-prof-avatar" />
-            <div class="m-prof-info">
-              <div class="m-prof-name-row">
-                <h1 id="myProfileName">My Name</h1>
-                <button type="button" id="myInfoBtn" class="m-prof-info-btn m-press-anim" aria-label="Account info" title="About this account">
-                  <i class="fa-solid fa-info"></i>
-                </button>
-              </div>
-              <p id="myProfileHandle" class="pub-handle">@username</p>
-              <div class="m-prof-stats-row">
-                <span><i class="fa-solid fa-cube"></i> <strong id="myStatUploads">0</strong> uploads</span>
-                <span class="m-dot">•</span>
-                <span><i class="fa-solid fa-download"></i> <strong id="myStatDownloads">0</strong> downloads</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="m-prof-actions">
-            <button type="button" id="myEditProfileBtn" class="btn btn-ghost btn-sm m-press-anim">
-              <i class="fa-regular fa-pen-to-square"></i> Edit
-            </button>
-            <div class="m-prof-menu-wrap">
-              <button type="button" id="myProfDotsBtn" class="m-prof-dots-btn m-press-anim" aria-label="Profile options">
-                <i class="fa-solid fa-ellipsis-vertical"></i>
-              </button>
-              <div id="myProfDotsMenu" class="m-prof-dropdown hidden">
-                <button type="button" id="myCopyLinkBtn" class="mpd-item m-press-anim">
-                  <i class="fa-solid fa-link"></i> Copy account link
-                </button>
-                <div class="mpd-divider"></div>
-                <button type="button" id="myProfLogoutBtn" class="mpd-item mpd-danger m-press-anim">
-                  <i class="fa-solid fa-right-from-bracket"></i> Log out
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="pub-tabs-bar prof-tabs-with-search">
-          <div class="prof-tab-group">
-            <button type="button" class="pub-single-tab active" data-my-ptab="uploads">Uploads (<span id="myUploadsTabCount">0</span>)</button>
-            <button type="button" class="pub-single-tab" data-my-ptab="saved">Saved (<span id="savedTabCount">0</span>)</button>
-          </div>
-
-          <div class="prof-mini-search-wrap" id="myProfSearchWrap">
-            <div class="prof-mini-search-box">
-              <input type="search" id="myProfSearchInput" placeholder="Search uploaded PNGs..." autocomplete="off" />
-              <button type="button" id="myProfSearchClear" class="prof-search-clear hidden" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
-              <button type="button" id="myProfSearchBtn" class="prof-search-glass" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
-            </div>
-            <ul id="myProfSearchSuggestions" class="prof-search-suggestions hidden"></ul>
-          </div>
-        </div>
-
-        <div id="myUploadsGrid" class="png-grid"></div>
-        <div id="myUploadsEmptyState" class="empty-state hidden">
-          <i class="fa-regular fa-image"></i>
-          <h3>No uploaded PNGs yet</h3>
-          <p>PNGs you upload will appear here.</p>
-        </div>
-
-        <div id="savedPngGrid" class="png-grid hidden"></div>
-        <div id="savedEmptyState" class="empty-state hidden">
-          <i class="fa-regular fa-bookmark"></i>
-          <h3>No saved PNGs yet</h3>
-          <p>Click the bookmark icon on any PNG card to save it here.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== VIEW 8: SETTINGS (Modrinth Style — PC: Left Tabs | Mobile: Scrollable) ===== -->
-    <section id="view-settings" class="page-view">
-      <div class="container settings-container">
-        <button type="button" class="back-btn m-press-anim" id="settingsBackBtn">
-          <i class="fa-solid fa-arrow-left"></i> Back to Home
-        </button>
-
-        <h1 class="settings-page-title">Settings</h1>
-
-        <div class="settings-layout">
-          <aside class="settings-tabs" role="tablist">
-            <div class="sidebar-group-label">ACCOUNT</div>
-            <button type="button" class="settings-tab active m-press-anim" data-stab="account">
-              <i class="fa-regular fa-user"></i> Profile
-            </button>
-            <button type="button" class="settings-tab m-press-anim" data-stab="security">
-              <i class="fa-solid fa-shield-halved"></i> Account and security
-            </button>
-
-            <div class="sidebar-group-label" style="margin-top:8px;">DISPLAY</div>
-            <button type="button" class="settings-tab m-press-anim" data-stab="appearance">
-              <i class="fa-solid fa-paintbrush"></i> Appearance
-            </button>
-            <button type="button" class="settings-tab m-press-anim" data-stab="data">
-              <i class="fa-solid fa-hard-drive"></i> Storage
-            </button>
-          </aside>
-
-          <div class="settings-panels">
-            <!-- Section 1: Profile (Modrinth Exact Style) -->
-            <div id="stab-account" class="panel-card settings-panel">
-              <h2>Profile picture</h2>
-
-              <div class="profile-photo-editor">
-                <img id="setAvatarPreview" src="https://api.dicebear.com/9.x/initials/svg?seed=U" alt="Profile photo" class="set-avatar-img" />
-                <div class="profile-photo-actions">
-                  <label for="setAvatarFile" class="btn btn-primary btn-sm m-press-anim">
-                    <i class="fa-solid fa-arrow-up-from-bracket"></i> Upload image
-                    <input type="file" id="setAvatarFile" accept="image/png,image/jpeg,image/webp" hidden />
-                  </label>
-                  <button type="button" id="setRemoveAvatarBtn" class="btn btn-danger btn-sm m-press-anim">
-                    <i class="fa-regular fa-trash-can"></i> Remove image
-                  </button>
-                </div>
-              </div>
-
-              <form id="settingsAccountForm" class="stack-form" style="margin-top:22px;">
-                <div class="form-group">
-                  <label for="setName">Display Name</label>
-                  <input type="text" id="setName" required placeholder="Your Name" />
-                </div>
-                <div class="form-group">
-                  <label for="setUsername">Username (must be unique)</label>
-                  <input type="text" id="setUsername" required placeholder="username" />
-                  <span class="field-hint">A unique case-insensitive name to identify your profile.</span>
-                </div>
-                <button type="submit" class="btn btn-primary m-press-anim" style="width:fit-content;">Save changes</button>
-              </form>
-            </div>
-
-            <!-- Section 2: Account and security (Modrinth Style + Logout at Bottom) -->
-            <div id="stab-security" class="panel-card settings-panel hidden">
-              <h2>Account security</h2>
-
-              <div class="modrinth-sec-row">
-                <div class="modrinth-sec-info">
-                  <strong>Email</strong>
-                  <p class="sec-sub">Changes the email associated with your account.</p>
-                  <div class="input-action-row" style="margin-top:8px;">
-                    <input type="email" id="setEmail" placeholder="your@email.com" />
-                    <button type="button" id="updateEmailBtn" class="btn btn-primary btn-sm m-press-anim">Change email</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="modrinth-sec-row">
-                <div class="modrinth-sec-info">
-                  <strong>Password</strong>
-                  <p class="sec-sub">Set a new permanent password (min 6 characters).</p>
-                  <div class="input-action-row" style="margin-top:8px;">
-                    <input type="password" id="setNewPassword" placeholder="Min 6 characters" />
-                    <button type="button" id="updatePasswordBtn" class="btn btn-primary btn-sm m-press-anim">Change password</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="modrinth-sec-row" style="border-bottom:none; padding-bottom:4px;">
-                <div class="modrinth-sec-info">
-                  <strong>Log out</strong>
-                  <p class="sec-sub">Sign out of your PNGCrate account on this device.</p>
-                </div>
-                <button type="button" id="settingsLogoutBtn" class="btn btn-danger btn-sm m-press-anim">
-                  <i class="fa-solid fa-right-from-bracket"></i> Log out
-                </button>
-              </div>
-            </div>
-
-            <!-- Section 3: Appearance (Modrinth 3 Options) -->
-            <div id="stab-appearance" class="panel-card settings-panel hidden">
-              <h2>Appearance</h2>
-              <p class="panel-desc">Choose how PNGCrate looks on your device.</p>
-              <div class="theme-stack">
-                <button type="button" class="theme-stack-card m-press-anim" data-theme-choice="light">
-                  <i class="fa-regular fa-sun"></i>
-                  <div>
-                    <strong>Light Mode</strong>
-                    <span>Clean bright theme (default)</span>
-                  </div>
-                </button>
-                <button type="button" class="theme-stack-card m-press-anim" data-theme-choice="dark">
-                  <i class="fa-regular fa-moon"></i>
-                  <div>
-                    <strong>Dark Mode</strong>
-                    <span>Easy on the eyes at night</span>
-                  </div>
-                </button>
-                <button type="button" class="theme-stack-card m-press-anim" data-theme-choice="system">
-                  <i class="fa-solid fa-desktop"></i>
-                  <div>
-                    <strong>Sync with system</strong>
-                    <span>Match your device settings</span>
-                  </div>
-                </button>
-              </div>
-            </div>
-
-            <!-- Section 4: Storage (Unchanged functionality, Modrinth style) -->
-            <div id="stab-data" class="panel-card settings-panel hidden">
-              <h2>Storage</h2>
-              <p class="panel-desc">Manage your upload storage, downloads, and account.</p>
-
-              <div class="storage-card-box">
-                <div class="storage-meta">
-                  <strong>Upload Storage</strong>
-                  <span><span id="userStorageUsed">0 KB</span> / 100 MB</span>
-                </div>
-                <div class="progress-track">
-                  <div id="userStorageFill" class="progress-fill"></div>
-                </div>
-              </div>
-
-              <div class="settings-divider"></div>
-
-              <div class="data-action-row">
-                <div>
-                  <strong>Download All My PNGs</strong>
-                  <p class="settings-sub">Download all your uploaded PNGs in a single ZIP file.</p>
-                </div>
-                <button type="button" id="downloadAllMyPngsBtn" class="btn btn-primary m-press-anim">
-                  <i class="fa-solid fa-file-zipper"></i> Download All
-                </button>
-              </div>
-
-              <div class="settings-divider"></div>
-
-              <div class="data-action-row">
-                <div>
-                  <strong>Delete Account</strong>
-                  <p class="settings-sub">Permanently delete your account and profile data.</p>
-                </div>
-                <button type="button" id="startDeleteAccountBtn" class="btn btn-danger m-press-anim">
-                  <i class="fa-solid fa-trash-can"></i> Delete Account
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== VIEW 9: AUTH PAGE ===== -->
-    <section id="view-auth" class="page-view auth-page-view">
-      <div class="auth-card">
-        <div class="auth-welcome-panel">
-          <div id="welcomeToLogin" class="welcome-content">
-            <h2>Hello, Welcome!</h2>
-            <p>Don't have an account?</p>
-            <button type="button" id="switchToRegisterBtn" class="btn-outline-white m-press-anim">Register</button>
-          </div>
-          <div id="welcomeToRegister" class="welcome-content hidden">
-            <h2>Welcome Back!</h2>
-            <p>Already have an account?</p>
-            <button type="button" id="switchToLoginBtn" class="btn-outline-white m-press-anim">Log In</button>
-          </div>
-        </div>
-
-        <div class="auth-form-panel">
-          <form id="loginForm" class="auth-form">
-            <h1>Log In</h1>
-            <div class="auth-input-group">
-              <input type="email" id="loginEmail" required placeholder="Email Address" />
-              <i class="fa-solid fa-user input-icon-right"></i>
-            </div>
-            <div class="auth-input-group">
-              <input type="password" id="loginPassword" required placeholder="Password" />
-              <button type="button" class="toggle-password-btn" data-target="loginPassword" aria-label="Show password">
-                <i class="fa-regular fa-eye"></i>
-              </button>
-            </div>
-            <button type="button" id="forgotPasswordBtn" class="auth-forgot-link">Forgot Password?</button>
-            <button type="submit" class="btn-auth-submit m-press-anim">Log In</button>
-            <p class="auth-divider-text">or log in with</p>
-            <div class="auth-social-row">
-              <button type="button" id="googleSignInBtn" class="social-auth-btn m-press-anim" title="Continue with Google">
-                <i class="fa-brands fa-google"></i>
-              </button>
-              <button type="button" id="microsoftSignInBtn" class="social-auth-btn m-press-anim" title="Continue with Microsoft">
-                <i class="fa-brands fa-microsoft"></i>
-              </button>
-            </div>
-          </form>
-
-          <form id="registerForm" class="auth-form hidden">
-            <h1>Register</h1>
-            <div class="auth-input-group">
-              <input type="text" id="regName" required placeholder="Full Name" />
-              <i class="fa-solid fa-id-card input-icon-right"></i>
-            </div>
-            <div class="auth-input-group">
-              <input type="text" id="regUsername" required placeholder="Unique Username (no spaces)" />
-              <i class="fa-solid fa-at input-icon-right"></i>
-            </div>
-            <div class="auth-input-group">
-              <input type="email" id="regEmail" required placeholder="Email Address" />
-              <i class="fa-solid fa-envelope input-icon-right"></i>
-            </div>
-            <div class="auth-input-group">
-              <input type="password" id="regPassword" required minlength="6" placeholder="Password (min 6 chars)" />
-              <button type="button" class="toggle-password-btn" data-target="regPassword" aria-label="Show password">
-                <i class="fa-regular fa-eye"></i>
-              </button>
-            </div>
-            <button type="submit" class="btn-auth-submit m-press-anim">Register</button>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== VIEW 10: LEGAL PAGES ===== -->
-    <section id="view-legal" class="page-view">
-      <div class="container settings-wrap">
-        <button type="button" class="back-btn m-press-anim" id="legalBackBtn">
-          <i class="fa-solid fa-arrow-left"></i> Back to Home
-        </button>
-        <div class="panel-card legal-content">
-          <h1 id="legalTitle">Terms of Service</h1>
-          <p class="panel-desc" id="legalUpdated">Last updated: December 2026</p>
-          <div id="legalBody" class="legal-body"></div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ===== FOOTER ===== -->
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-col footer-about">
-        <div class="footer-brand">
-          <img src="PNGCrate.jpg" alt="PNGCrate Logo" class="logo-img" />
-          <span class="logo-text">PNG<span>Crate</span></span>
-        </div>
-        <p class="footer-desc">Free transparent PNGs and gaming resources for creators, designers, and editors worldwide.</p>
-        <div id="footerSocialLinks" class="footer-socials"></div>
-      </div>
-
-      <div class="footer-col">
-        <h4>PNGCRATE</h4>
-        <a href="#home" data-nav="home">Home</a>
-        <a href="#upload" data-nav="upload">Upload PNG</a>
-        <a href="#my-profile" data-nav="my-profile">Saved Collections</a>
-      </div>
-
-      <div class="footer-col">
-        <h4>HELP</h4>
-        <a href="#contact" data-nav="contact">Contact Us</a>
-        <a href="#affiliate" data-nav="affiliate">Affiliate Program</a>
-      </div>
-
-      <div class="footer-col">
-        <h4>LEGAL</h4>
-        <a href="#terms" data-legal="terms">Terms of Service</a>
-        <a href="#privacy" data-legal="privacy">Privacy Policy</a>
-        <a href="#license" data-legal="license">License Terms</a>
-      </div>
-    </div>
-
-    <div class="container footer-bottom">
-      <p id="footerCopyright">© 2026 PNGCrate – All Rights Reserved. Contact Email: info@pngcrate.com</p>
-    </div>
-  </footer>
-
-  <!-- ===== CONFIRM MODAL ===== -->
-  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <h3 id="confirmModalTitle">Confirm</h3>
-      <p id="confirmModalMessage">Are you sure?</p>
-      <div class="modal-actions">
-        <button type="button" id="confirmCancelBtn" class="btn btn-ghost m-press-anim">Cancel</button>
-        <button type="button" id="confirmOkBtn" class="btn btn-danger m-press-anim">Logout</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== CROP PROFILE PHOTO MODAL ===== -->
-  <div id="cropModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-lg">
-      <h3>Crop Profile Photo</h3>
-      <div class="crop-stage">
-        <img id="cropImageTarget" src="" alt="Crop preview" />
-      </div>
-      <div class="modal-actions">
-        <button type="button" id="cropCancelBtn" class="btn btn-ghost m-press-anim">Cancel</button>
-        <button type="button" id="cropSaveBtn" class="btn btn-primary m-press-anim">Crop & Save</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== VERIFY EMAIL & PASSWORD TO DELETE ACCOUNT MODAL ===== -->
-  <div id="deleteAuthModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <h3>Confirm Account Deletion</h3>
-      <p style="margin:8px 0 14px; color:var(--text-muted); font-size:0.9rem;">Enter your email and password to permanently delete your account.</p>
-      <form id="deleteAuthForm" class="stack-form">
-        <div class="form-group">
-          <label for="delEmail">Email</label>
-          <input type="email" id="delEmail" required placeholder="your@email.com" />
-        </div>
-        <div class="form-group">
-          <label for="delPassword">Password</label>
-          <input type="password" id="delPassword" required placeholder="Enter your password" />
-        </div>
-        <div class="modal-actions">
-          <button type="button" id="delAuthCancelBtn" class="btn btn-ghost m-press-anim">Cancel</button>
-          <button type="submit" class="btn btn-danger m-press-anim">Permanently Delete</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ===== PROFILE INFO MODAL (Modrinth Slate + Instagram Style) ===== -->
-  <div id="profileInfoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card profile-info-card">
-      <div class="prof-info-modal-head">
-        <h3>About this account</h3>
-        <button type="button" id="profInfoCloseBtn" class="icon-close-btn m-press-anim" aria-label="Close">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="prof-info-top">
-        <img id="piAvatar" src="" alt="Avatar" class="pi-avatar" />
-        <div id="piName" class="pi-name">Name</div>
-        <div id="piHandle" class="pi-handle">@username</div>
-      </div>
-      <div class="prof-info-list">
-        <div class="pi-row">
-          <i class="fa-regular fa-calendar"></i>
-          <div>
-            <span>Date joined</span>
-            <strong id="piJoined">—</strong>
-          </div>
-        </div>
-        <div class="pi-row">
-          <i class="fa-solid fa-cube"></i>
-          <div>
-            <span>Total uploads</span>
-            <strong id="piUploads">0</strong>
-          </div>
-        </div>
-        <div class="pi-row">
-          <i class="fa-solid fa-download"></i>
-          <div>
-            <span>Total downloads</span>
-            <strong id="piDownloads">0</strong>
-          </div>
-        </div>
-        <div class="pi-row">
-          <i class="fa-regular fa-user"></i>
-          <div>
-            <span>Followers</span>
-            <strong id="piFollowers">0</strong>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== UNSAVED CHANGES MODAL (Modrinth Slate Style) ===== -->
-  <div id="unsavedChangesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card unsaved-modal-card">
-      <div class="unsaved-head">
-        <div class="unsaved-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
-        <div>
-          <h3>Unsaved changes</h3>
-          <p>You have unsaved changes in your settings. Save them before leaving?</p>
-        </div>
-      </div>
-      <div class="unsaved-actions">
-        <button type="button" id="unsavedDiscardBtn" class="btn btn-ghost btn-sm m-press-anim">Discard</button>
-        <div class="unsaved-right-btns">
-          <button type="button" id="unsavedCancelBtn" class="btn btn-ghost btn-sm m-press-anim">Cancel</button>
-          <button type="button" id="unsavedUpdateBtn" class="btn btn-primary btn-sm m-press-anim">Update</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== BOTTOM-LEFT LIGHT GREEN BACK-TO-TOP ARROW ===== -->
-  <button type="button" id="backToTopBtn" class="back-to-top-btn m-press-anim" aria-label="Back to top">
-    <i class="fa-solid fa-arrow-up"></i>
-  </button>
-
-  <!-- BOTTOM-CENTER SINGLE TOAST CONTAINER -->
-  <div id="toastContainer" class="toast-container"></div>
-
-  <script type="module" src="script.js?v=20261239"></script>
-</body>
-</html>
+/* ===== SECTION: RESET & SOLID LIGHT GREEN THEME (MODRINTH STYLE) ===== */
+:root {
+  --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-nav: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Light Mode (Default) */
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+
+  /* Solid Light Green */
+  --primary: #2ecc71;
+  --primary-hover: #27ae60;
+  --primary-soft: rgba(46, 204, 113, 0.14);
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+  --verified: #1d9bf0;
+
+  /* Light Green Footer */
+  --footer-bg: #eefbf3;
+  --footer-border: #c6f0d6;
+
+  /* Checkerboard */
+  --checker-a: #f1f5f9;
+  --checker-b: #e2e8f0;
+
+  /* Skeleton Shimmer Colors (Light) */
+  --skel-base: #e2e8f0;
+  --skel-shine: #f8fafc;
+
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.1);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --nav-h: 56px;
+}
+
+/* Modrinth Dark Slate Theme (Exact BG, Cards & 16px Radius) */
+[data-theme="dark"] {
+  --bg: #16181c;
+  --surface: #26292e;
+  --surface-2: #31353c;
+  --border: #3a3f47;
+  --text: #ecf0f1;
+  --text-muted: #9ba3b0;
+  --primary-soft: rgba(46, 204, 113, 0.18);
+  --footer-bg: #121417;
+  --footer-border: #26292e;
+  --checker-a: #1d2025;
+  --checker-b: #282c33;
+  --skel-base: #26292e;
+  --skel-shine: #31353c;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* ===== FULL MODRINTH DARK THEME OVERRIDES (ALL SECTIONS & OPTIONS) ===== */
+[data-theme="dark"] .navbar {
+  background: #1e2126;
+  border-bottom: 1px solid #2f343d;
+}
+[data-theme="dark"] #view-home .hero-section {
+  background: linear-gradient(180deg, #1a1d22 0%, #16181c 100%);
+  border-bottom: 1px solid #262a31;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+[data-theme="dark"] .hero-search-box,
+[data-theme="dark"] .search-suggestions,
+[data-theme="dark"] .panel-card,
+[data-theme="dark"] .png-card,
+[data-theme="dark"] .upload-showcase-card,
+[data-theme="dark"] .settings-tabs,
+[data-theme="dark"] .modal-card,
+[data-theme="dark"] .profile-dropdown,
+[data-theme="dark"] .profile-hover-card,
+[data-theme="dark"] .mobile-drawer,
+[data-theme="dark"] .auth-card,
+[data-theme="dark"] .maintenance-card {
+  background: #26292e;
+  border-color: #3a3f47;
+  border-radius: 16px;
+}
+[data-theme="dark"] .contact-info-box,
+[data-theme="dark"] .storage-card-box,
+[data-theme="dark"] .auto-specs-card,
+[data-theme="dark"] .drop-zone,
+[data-theme="dark"] .theme-stack-card,
+[data-theme="dark"] .tag-input-wrap,
+[data-theme="dark"] .form-group input,
+[data-theme="dark"] .form-group select,
+[data-theme="dark"] .form-group textarea,
+[data-theme="dark"] .input-action-row input,
+[data-theme="dark"] .auth-input-group input {
+  background: #16181c;
+  border-color: #2f343d;
+  color: #e6edf3;
+}
+[data-theme="dark"] .suggestion-item:hover,
+[data-theme="dark"] .dropdown-item:hover,
+[data-theme="dark"] .settings-tab:hover,
+[data-theme="dark"] .drawer-link:hover,
+[data-theme="dark"] .flat-action-btn:hover,
+[data-theme="dark"] .btn-ghost:hover {
+  background: #262a31;
+}
+[data-theme="dark"] .flat-action-btn,
+[data-theme="dark"] .btn-ghost,
+[data-theme="dark"] .btn-follow,
+[data-theme="dark"] .social-auth-btn,
+[data-theme="dark"] .tag-pill {
+  background: #262a31;
+  border-color: #2f343d;
+  color: #e6edf3;
+}
+[data-theme="dark"] .auth-form-panel {
+  background: #1e2126;
+}
+[data-theme="dark"] .site-footer {
+  background: #121417;
+  border-top: 1px solid #262a31;
+}
+[data-theme="dark"] .footer-grid {
+  border-bottom-color: #262a31;
+}
+[data-theme="dark"] .site-footer a:hover {
+  color: #2ecc71;
+}
+[data-theme="dark"] .card-save-btn {
+  background: rgba(22, 24, 28, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: var(--font-main);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.5;
+  overflow-x: hidden;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font-family: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; outline: none; }
+img { max-width: 100%; display: block; }
+.hidden { display: none !important; }
+
+.container {
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ===== MODRINTH CLICK PRESS ANIMATION ===== */
+.m-press-anim {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.m-press-anim:active {
+  transform: scale(0.94);
+}
+
+/* ===== TOP BLUE LOADING BAR (Profile Navigation) ===== */
+.top-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: #1d9bf0;
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: width 0.35s ease, opacity 0.2s ease;
+}
+.top-progress-bar.active {
+  opacity: 1;
+}
+
+/* Instant route reload: show skeleton & block Home flash before JS loads */
+html.is-loading-route .skeleton-overlay {
+  display: flex !important;
+}
+html.is-loading-route #topProgressBar {
+  opacity: 1;
+  width: 65%;
+  transition: width 0.45s ease;
+}
+
+/* Show ONLY the matching skeleton layout for the refreshed route */
+.skel-detail-layout,
+.skel-profile-layout,
+.skel-settings-layout {
+  display: none;
+}
+html.skel-route-detail .skel-detail-layout { display: grid; }
+html.skel-route-profile .skel-profile-layout { display: block; padding-top: 34px; padding-bottom: 48px; }
+html.skel-route-settings .skel-settings-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; padding-top: 34px; padding-bottom: 48px; max-width: 1020px; }
+
+/* Profile Skeleton Parts */
+.skel-prof-header { display: flex; align-items: center; gap: 18px; margin-bottom: 24px; }
+.skel-prof-avatar { width: 72px; height: 72px; border-radius: 50%; flex-shrink: 0; }
+.skel-prof-lines { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.skel-prof-name { width: 190px; height: 24px; border-radius: 6px; }
+.skel-prof-handle { width: 120px; height: 16px; border-radius: 6px; }
+.skel-prof-tab { width: 130px; height: 26px; border-radius: 6px; margin-bottom: 20px; }
+.skel-png-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
+.skel-png-card { aspect-ratio: 1 / 1; border-radius: 12px; }
+
+/* Settings Skeleton Parts */
+.skel-set-sidebar { height: 240px; border-radius: 16px; }
+.skel-set-panel { height: 340px; border-radius: 16px; }
+
+@media (max-width: 780px) {
+  html.skel-route-settings .skel-settings-layout { grid-template-columns: 1fr; }
+  .skel-set-sidebar { display: none; }
+}
+@media (max-width: 720px) {
+  .skel-png-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+}
+
+/* ===== YOUTUBE-STYLE SHIMMER SKELETON OVERLAY ===== */
+.skeleton-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  background: var(--bg);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.skel-navbar {
+  height: var(--nav-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.skel-nav-inner {
+  width: 100%;
+  max-width: 1420px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.skel-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.skel-box {
+  background: linear-gradient(90deg, var(--skel-base) 25%, var(--skel-shine) 50%, var(--skel-base) 75%);
+  background-size: 200% 100%;
+  animation: skelShimmer 1.4s infinite linear;
+  border-radius: 6px;
+}
+@keyframes skelShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skel-logo { width: 120px; height: 28px; }
+.skel-nav-link { width: 62px; height: 18px; }
+.skel-avatar-sm { width: 34px; height: 34px; border-radius: 50%; }
+.skel-avatar-md { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; }
+
+.skel-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 40px;
+  padding-top: 38px;
+  padding-bottom: 48px;
+}
+.skel-left { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.skel-stage { width: 100%; height: 380px; border-radius: var(--radius); }
+.skel-swatches { display: flex; gap: 10px; }
+.skel-dot { width: 28px; height: 28px; border-radius: 50%; }
+
+.skel-right { display: flex; flex-direction: column; gap: 16px; }
+.skel-title { width: 72%; height: 30px; }
+.skel-line { width: 100%; height: 16px; }
+.skel-line.short { width: 58%; }
+.skel-btn-lg { width: 100%; height: 48px; margin-top: 4px; }
+.skel-row { display: flex; gap: 10px; }
+.skel-pill { width: 92px; height: 36px; }
+.skel-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 12px 0; }
+.skel-info { width: 100%; height: 44px; }
+.skel-creator { display: flex; align-items: center; gap: 12px; padding-top: 8px; }
+.skel-creator-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+
+/* ===== BOTTOM-RIGHT BACK-TO-TOP ARROW ===== */
+.back-to-top-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #000000;
+  font-size: 1.05rem;
+  display: none;
+  place-items: center;
+  box-shadow: var(--shadow-md);
+  z-index: 320;
+}
+.back-to-top-btn.show {
+  display: grid;
+}
+.back-to-top-btn:hover { background: var(--primary-hover); }
+
+/* ===== ANNOUNCEMENT & MAINTENANCE ===== */
+.announcement-bar {
+  background: var(--primary);
+  color: #000000;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.icon-btn-lite { color: #000000; font-size: 1rem; }
+
+.maintenance-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.maintenance-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 40px 28px;
+  max-width: 460px;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+}
+.maintenance-icon { font-size: 2.8rem; color: var(--primary); margin-bottom: 14px; }
+
+/* ===== NAVBAR (PC: Tabs | Mobile: Menu Icon Left of Profile) ===== */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.navbar-inner {
+  width: 100%;
+  max-width: 1420px;
+  height: var(--nav-h);
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.48rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.logo-img { width: 38px; height: 38px; border-radius: 8px; object-fit: contain; flex-shrink: 0; }
+.logo-text span { color: var(--primary); }
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-family: var(--font-nav);
+}
+.nav-link {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+.nav-link:hover, .nav-link.active { color: var(--primary); }
+
+.mobile-menu-btn {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  font-size: 1.2rem;
+  color: var(--text);
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+.mobile-menu-btn:active { background: var(--primary-soft); color: var(--primary); }
+
+.btn-signin {
+  padding: 8px 22px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #000000;
+  font-family: var(--font-nav);
+  font-weight: 700;
+  font-size: 0.94rem;
+  white-space: nowrap;
+  transition: background 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+}
+.btn-signin:hover {
+  background: var(--primary-hover);
+  color: #000000;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+}
+
+.profile-dropdown-wrap { position: relative; flex-shrink: 0; }
+.profile-avatar-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  display: block;
+}
+.profile-avatar-btn:hover { border-color: var(--primary); }
+.profile-avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ===== PC HOVER PROFILE MINI CARD (ONLY Profile + Followers + Uploads) ===== */
+.profile-hover-card {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 210px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  padding: 16px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  z-index: 340;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+}
+.hover-card-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--primary);
+  margin-bottom: 8px;
+}
+.hover-card-handle {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 12px;
+  word-break: break-all;
+}
+.hover-card-stats {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.hover-stat-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.hover-stat-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.hover-stat-value {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* Hover card only on PC, hidden when dropdown is open */
+@media (hover: hover) and (pointer: fine) {
+  .profile-dropdown-wrap:hover:not(.dropdown-open) .profile-hover-card {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+}
+
+/* ===== PROFILE CLICK DROPDOWN (ONLY 3 Options: Profile, Settings, Logout) ===== */
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 190px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  padding: 6px;
+  z-index: 350;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dropdown-divider { height: 1px; background: var(--border); margin: 4px 6px; }
+.dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  color: var(--text);
+}
+.dropdown-item i { width: 16px; text-align: center; color: var(--text-muted); }
+.dropdown-item:hover { background: var(--surface-2); color: var(--primary); }
+.dropdown-item:hover i { color: var(--primary); }
+.dropdown-item.logout-red { color: var(--danger); }
+.dropdown-item.logout-red i { color: var(--danger); }
+.dropdown-item.logout-red:hover { background: rgba(239, 68, 68, 0.14); color: var(--danger); }
+
+/* ===== MOBILE SLIDE-IN DRAWER ===== */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 400;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+.drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+body.drawer-open {
+  overflow: hidden;
+  touch-action: none;
+}
+
+.mobile-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  height: 100dvh;
+  width: 268px;
+  max-width: 82vw;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  z-index: 450;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-md);
+  transform: translateX(-100%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.mobile-drawer.open { transform: translateX(0); }
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.drawer-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 1.15rem;
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+}
+.drawer-close-btn:active { background: var(--surface-2); }
+
+.drawer-nav { display: flex; flex-direction: column; padding: 12px; gap: 6px; }
+.drawer-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+}
+.drawer-link i { width: 20px; text-align: center; font-size: 1.05rem; }
+.drawer-link:active, .drawer-link.active { background: var(--primary-soft); color: var(--primary); }
+
+/* ===== SUN / MOON DARK MODE TOGGLE SWITCH ===== */
+.theme-switch {
+  position: relative;
+  width: 54px;
+  height: 28px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  border: 1.5px solid #cbd5e1;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.22s ease, border-color 0.22s ease;
+}
+[data-theme="dark"] .theme-switch {
+  background: #262a31;
+  border-color: #3a404b;
+}
+.theme-switch-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  transform: translateX(0);
+  transition: transform 0.22s ease, background 0.22s ease;
+}
+[data-theme="dark"] .theme-switch-thumb {
+  transform: translateX(25px);
+  background: #16181c;
+}
+.theme-switch .icon-sun { color: #f59e0b; display: block; }
+.theme-switch .icon-moon { color: #93c5fd; display: none; }
+[data-theme="dark"] .theme-switch .icon-sun { display: none; }
+[data-theme="dark"] .theme-switch .icon-moon { display: block; }
+
+.drawer-theme-section {
+  margin-top: auto;
+  padding: 0 14px 18px;
+}
+.drawer-divider {
+  height: 1px;
+  background: var(--border);
+  margin-bottom: 14px;
+}
+.drawer-theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px;
+}
+.drawer-theme-label {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ===== HOME HERO GRADIENT ===== */
+#view-home .hero-section {
+  position: relative;
+  background: linear-gradient(180deg, #dcfce7 0%, #f0fdf4 55%, var(--bg) 100%);
+  padding: 54px 0 38px;
+  border-bottom-left-radius: 50% 24px;
+  border-bottom-right-radius: 50% 24px;
+  text-align: center;
+}
+[data-theme="dark"] #view-home .hero-section {
+  background: linear-gradient(180deg, #12261c 0%, #141d19 55%, var(--bg) 100%);
+}
+.hero-inner { max-width: 860px; display: flex; flex-direction: column; align-items: center; }
+.hero-title { font-size: clamp(1.55rem, 3.2vw, 2.35rem); font-weight: 800; line-height: 1.25; margin-bottom: 10px; }
+.hero-subtitle { color: var(--text-muted); font-size: clamp(0.9rem, 1.6vw, 1.04rem); margin-bottom: 24px; }
+
+.hero-search-wrap { position: relative; width: 100%; max-width: 680px; }
+.hero-search-box {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  height: 50px;
+  overflow: hidden;
+  padding-left: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.hero-search-box:focus-within { border-color: var(--primary); }
+.hero-search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 0.96rem;
+}
+.search-clear-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+.search-clear-btn:hover { background: var(--surface-2); color: var(--text); }
+.hero-search-btn {
+  height: 100%;
+  width: 58px;
+  background: var(--primary);
+  color: #000000;
+  font-size: 1.05rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.hero-search-btn:hover { background: var(--primary-hover); }
+
+.search-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  list-style: none;
+  z-index: 250;
+  text-align: left;
+  overflow: hidden;
+}
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+.suggestion-item:hover { background: var(--surface-2); }
+.suggestion-item i { color: var(--text-muted); font-size: 0.85rem; }
+
+/* ===== MAIN VIEWS & PNG GRID ===== */
+.app-main { flex: 1; display: flex; flex-direction: column; }
+.page-view { display: none; flex: 1; padding-bottom: 48px; }
+.page-view.active { display: block; }
+.page-view:not(#view-home) { padding-top: 28px; }
+.gallery-section { padding-top: 22px; }
+
+.png-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
+.png-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: pointer; display: flex; flex-direction: column; transition: transform 0.16s, border-color 0.18s; }
+.png-card:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: var(--shadow-md); }
+.png-card-stage { position: relative; aspect-ratio: 1 / 1; padding: 6px; display: flex; align-items: center; justify-content: center; background-color: var(--checker-a); background-image: linear-gradient(45deg, var(--checker-b) 25%, transparent 25%), linear-gradient(-45deg, var(--checker-b) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--checker-b) 75%), linear-gradient(-45deg, transparent 75%, var(--checker-b) 75%); background-size: 14px 14px; background-position: 0 0, 0 7px, 7px -7px, -7px 0; }
+.png-card-stage img { width: 100%; height: 100%; object-fit: contain; }
+.card-save-btn { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 6px; background: rgba(22, 24, 28, 0.78); color: #fff; display: grid; place-items: center; font-size: 0.82rem; }
+.card-save-btn:hover, .card-save-btn.saved { background: var(--primary); color: #000000; }
+.png-card-body { padding: 9px 10px; }
+.png-card-title { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ===== PAGINATION (Modrinth Style — Light Green & Black Text) ===== */
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 32px;
+  flex-wrap: wrap;
+}
+.page-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: transparent;
+  display: inline-grid;
+  place-items: center;
+  transition: background 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+.page-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.page-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.page-btn.active {
+  background: var(--primary);
+  color: #000000;
+}
+.page-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.page-ellipsis {
+  color: var(--text-muted);
+  padding: 0 4px;
+  font-weight: 700;
+}
+.coming-soon-wrap { display: flex; align-items: center; justify-content: center; min-height: 55vh; }
+.coming-soon-box { max-width: 520px; text-align: center; padding: 20px; }
+.coming-soon-icon { width: 72px; height: 72px; border-radius: 16px; background: var(--primary-soft); color: var(--primary); font-size: 2rem; display: grid; place-items: center; margin: 0 auto 18px; }
+.coming-soon-badge { display: inline-block; padding: 4px 14px; border-radius: 6px; background: var(--primary); color: #000000; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; margin-bottom: 12px; }
+.coming-soon-box h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 10px; }
+.coming-soon-box p { color: var(--text-muted); font-size: 0.96rem; margin-bottom: 22px; }
+
+/* ===== DETAIL PAGE ===== */
+.detail-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.detail-left { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.detail-preview-stage { width: 100%; min-height: 360px; padding: 30px; border-radius: var(--radius); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+.detail-preview-stage img { max-height: 440px; object-fit: contain; }
+.bg-checker { background-color: var(--checker-a); background-image: linear-gradient(45deg, var(--checker-b) 25%, transparent 25%), linear-gradient(-45deg, var(--checker-b) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--checker-b) 75%), linear-gradient(-45deg, transparent 75%, var(--checker-b) 75%); background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0; }
+.bg-dark { background: #16181c; }
+.bg-light { background: #ffffff; }
+.bg-toggle-row { display: flex; gap: 10px; }
+.bg-toggle { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); padding: 2px; }
+.bg-toggle.active { border-color: var(--primary); }
+.swatch { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.swatch-checker { background: repeating-conic-gradient(#cbd5e1 0% 25%, #fff 0% 50%) 50% / 8px 8px; }
+.swatch-dark { background: #16181c; }
+.swatch-light { background: #f8fafc; border: 1px solid #cbd5e1; }
+.detail-right { display: flex; flex-direction: column; gap: 18px; }
+.detail-title { font-size: 1.65rem; font-weight: 800; line-height: 1.25; }
+.detail-description { color: var(--text-muted); font-size: 0.96rem; }
+.btn-download-green { width: 100%; height: 48px; border-radius: 8px; background: var(--primary); color: #000000; font-size: 1rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.btn-download-green:hover { background: var(--primary-hover); color: #000000; }
+.detail-action-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.flat-action-btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-size: 0.88rem; font-weight: 600; }
+.flat-action-btn:hover { border-color: var(--primary); color: var(--primary); }
+.flat-action-btn.liked { border-color: var(--danger); color: var(--danger); }
+.flat-action-btn.liked i { color: var(--danger); }
+.flat-action-btn.saved { background: var(--primary); color: #000000; border-color: var(--primary); }
+.flat-info-section { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 16px 0; }
+.flat-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 18px; }
+.flat-info-item { display: flex; flex-direction: column; font-size: 0.88rem; }
+.flat-info-item span { color: var(--text-muted); font-size: 0.8rem; }
+.detail-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-pill { padding: 4px 12px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.8rem; font-weight: 500; }
+.flat-creator-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 6px; }
+.creator-click-area { display: flex; align-items: center; gap: 12px; cursor: pointer; min-width: 0; }
+.creator-click-area.non-clickable { cursor: default; }
+.creator-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
+.creator-name-row, .pub-name-row { display: flex; align-items: center; gap: 6px; }
+.verified-tick { color: var(--verified); font-size: 0.95rem; }
+.creator-handle, .pub-handle { font-size: 0.84rem; color: var(--text-muted); }
+.btn-follow { padding: 8px 20px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.86rem; font-weight: 700; color: var(--text); }
+.btn-follow.following { background: var(--primary); color: #000000; border-color: var(--primary); }
+.related-section { margin-top: 48px; }
+.section-heading { font-size: 1.2rem; font-weight: 800; margin-bottom: 16px; }
+
+/* ===== UPLOAD SHOWCASE ===== */
+.upload-showcase-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; box-shadow: var(--shadow-md); }
+.upload-showcase-left { display: flex; flex-direction: column; gap: 14px; text-align: center; }
+.upload-brand-icon { width: 54px; height: 54px; border-radius: 14px; background: var(--primary-soft); color: var(--primary); font-size: 1.6rem; display: grid; place-items: center; margin: 0 auto; }
+.upload-showcase-left h2 { font-size: 1.35rem; font-weight: 800; }
+.upload-showcase-left p { font-size: 0.88rem; color: var(--text-muted); }
+.upload-showcase-right { display: flex; flex-direction: column; gap: 14px; }
+.drop-zone { display: flex; align-items: center; justify-content: center; min-height: 250px; border: 2px dashed var(--border); border-radius: var(--radius); background: var(--bg); padding: 20px; cursor: pointer; text-align: center; }
+.drop-zone:hover { border-color: var(--primary); }
+.drop-placeholder i { font-size: 2.4rem; color: var(--primary); margin-bottom: 8px; }
+.drop-preview { max-height: 230px; object-fit: contain; }
+.auto-specs-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-size: 0.84rem; }
+.auto-specs-card span { display: block; color: var(--text-muted); }
+.tag-input-wrap { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg); }
+.tags-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-chip-edit { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; background: var(--primary); color: #000000; font-size: 0.8rem; font-weight: 700; }
+.tag-chip-edit button { color: #000000; }
+.tag-input-wrap input { border: none; background: transparent; padding: 4px; flex: 1; min-width: 120px; }
+.upload-progress { display: flex; align-items: center; gap: 10px; font-size: 0.86rem; font-weight: 600; }
+.progress-track { flex: 1; height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s; }
+
+/* ===== BUTTONS (Light Green w/ BLACK text, Red for Delete/Logout) ===== */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+.btn-sm { padding: 8px 14px; font-size: 0.85rem; }
+.btn-lg { padding: 12px 22px; font-size: 0.96rem; }
+.btn-primary { background: var(--primary); color: #000000; }
+.btn-primary:hover { background: var(--primary-hover); color: #000000; }
+.btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--border); }
+.btn-danger { background: var(--danger); color: #ffffff; }
+.btn-danger:hover { background: var(--danger-hover); color: #ffffff; }
+.back-btn { display: inline-flex; align-items: center; gap: 8px; font-size: 0.92rem; font-weight: 600; color: var(--text-muted); margin-bottom: 18px; }
+.back-btn:hover { color: var(--text); }
+
+/* ===== FORMS & MODRINTH SETTINGS LAYOUT ===== */
+.panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; box-shadow: var(--shadow-sm); }
+.panel-desc { color: var(--text-muted); font-size: 0.92rem; margin: 4px 0 12px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 0.88rem; font-weight: 600; }
+.form-group input, .form-group select, .form-group textarea { padding: 10px 12px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--bg); outline: none; font-size: 0.92rem; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.stack-form { display: flex; flex-direction: column; gap: 14px; }
+.field-hint { font-size: 0.8rem; color: var(--text-muted); }
+
+.settings-container { max-width: 1020px; }
+.settings-page-title { font-size: 1.85rem; font-weight: 800; margin-bottom: 18px; }
+.settings-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start; }
+.settings-tabs {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sidebar-group-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 12px 6px;
+}
+.settings-tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text);
+  text-align: left;
+  white-space: nowrap;
+}
+.settings-tab i {
+  width: 18px;
+  text-align: center;
+  font-size: 0.98rem;
+  color: var(--text-muted);
+}
+.settings-tab:hover {
+  background: var(--surface-2);
+}
+.settings-tab.active {
+  background: rgba(46, 204, 113, 0.18);
+  color: #2ecc71;
+}
+.settings-tab.active i {
+  color: #2ecc71;
+}
+.settings-panels { display: flex; flex-direction: column; gap: 18px; }
+.settings-divider { height: 1px; background: var(--border); margin: 20px 0; }
+.settings-sub { font-size: 0.84rem; color: var(--text-muted); margin-top: 2px; }
+
+/* Profile Photo Editor + Compact Input Widths (Modrinth Style) */
+.profile-photo-editor { display: flex; align-items: center; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
+.set-avatar-img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
+.profile-photo-actions { display: flex; flex-direction: column; gap: 8px; min-width: 170px; }
+#stab-account .form-group input,
+#stab-account .form-group textarea {
+  max-width: 460px;
+  width: 100%;
+}
+
+/* Modrinth Account Security Rows */
+.modrinth-sec-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.modrinth-sec-info { flex: 1; min-width: 0; }
+.modrinth-sec-info strong { font-size: 1rem; font-weight: 700; display: block; margin-bottom: 3px; }
+.sec-sub { font-size: 0.82rem; color: var(--text-muted); }
+
+.input-action-row { display: flex; gap: 8px; }
+.input-action-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  outline: none;
+  font-size: 0.9rem;
+}
+.input-action-row input:focus { border-color: var(--primary); }
+
+.theme-stack { display: flex; flex-direction: column; gap: 10px; }
+.theme-stack-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg); text-align: left; }
+.theme-stack-card i { font-size: 1.25rem; color: var(--text-muted); width: 24px; text-align: center; }
+.theme-stack-card strong { display: block; font-size: 0.94rem; }
+.theme-stack-card span { font-size: 0.82rem; color: var(--text-muted); }
+.theme-stack-card:hover { border-color: var(--primary); }
+.theme-stack-card.active { border-color: var(--primary); background: var(--primary-soft); }
+.theme-stack-card.active i { color: var(--primary); }
+
+.storage-card-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.storage-meta { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 10px; }
+.data-action-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+
+.contact-wrap, .settings-wrap { max-width: 680px; }
+.contact-info-box { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); }
+.contact-info-box i { font-size: 1.5rem; color: var(--primary); }
+.contact-info-box span { display: block; font-size: 0.82rem; color: var(--text-muted); }
+.legal-body { display: flex; flex-direction: column; gap: 14px; color: var(--text-muted); font-size: 0.94rem; line-height: 1.7; }
+.legal-body h3 { color: var(--text); font-size: 1.05rem; margin-top: 8px; }
+
+.uploader-profile-header, .my-profile-header { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; flex-wrap: wrap; }
+.pub-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
+.pub-stats { display: flex; gap: 16px; margin-top: 6px; font-size: 0.9rem; color: var(--text-muted); }
+.pub-tabs-bar { border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+.pub-single-tab { display: inline-block; font-size: 0.94rem; font-weight: 800; color: var(--primary); padding-bottom: 8px; border-bottom: 3px solid var(--primary); }
+
+/* ===== AUTH PAGE ===== */
+.auth-page-view.active { display: flex; min-height: calc(100dvh - var(--nav-h)); padding: 28px 16px; }
+.auth-card { width: 100%; max-width: 860px; margin: auto; background: var(--surface); border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14); display: grid; grid-template-columns: 1fr 1.15fr; overflow: hidden; }
+.auth-welcome-panel { background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%); color: #000000; padding: 40px 28px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.welcome-content h2 { font-size: 1.85rem; font-weight: 800; margin-bottom: 8px; }
+.welcome-content p { opacity: 0.85; margin-bottom: 20px; font-weight: 600; }
+.btn-outline-white { padding: 9px 28px; border-radius: 8px; border: 2px solid #000000; color: #000000; font-weight: 700; }
+.btn-outline-white:hover { background: #000000; color: #ffffff; }
+.auth-form-panel { padding: 38px 36px; display: flex; align-items: center; justify-content: center; }
+.auth-form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 14px; }
+.auth-form h1 { font-size: 1.7rem; font-weight: 800; text-align: center; }
+.auth-input-group { position: relative; }
+.auth-input-group input { width: 100%; padding: 12px 42px 12px 14px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--surface-2); font-size: 0.94rem; outline: none; }
+.auth-input-group input:focus { border-color: var(--primary); background: var(--surface); }
+.input-icon-right { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+.toggle-password-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; display: grid; place-items: center; color: var(--text-muted); border-radius: 6px; }
+.auth-forgot-link { align-self: center; font-size: 0.85rem; color: var(--text-muted); }
+.btn-auth-submit { width: 100%; padding: 12px; border-radius: 8px; background: var(--primary); color: #000000; font-weight: 700; font-size: 0.96rem; }
+.auth-divider-text { text-align: center; font-size: 0.84rem; color: var(--text-muted); }
+.auth-social-row { display: flex; justify-content: center; gap: 12px; }
+.social-auth-btn { width: 44px; height: 44px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--surface); font-size: 1.1rem; display: grid; place-items: center; }
+
+/* ===== FOOTER ===== */
+.site-footer { background: var(--footer-bg); border-top: 1px solid var(--footer-border); padding: 42px 0 20px; margin-top: auto; }
+.footer-grid { display: grid; grid-template-columns: 1.8fr 1fr 1fr 1fr; gap: 32px; padding-bottom: 28px; border-bottom: 1px solid var(--footer-border); }
+.footer-brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.2rem; margin-bottom: 10px; }
+.footer-desc { font-size: 0.88rem; color: var(--text-muted); max-width: 340px; margin-bottom: 14px; }
+.footer-socials { display: flex; gap: 14px; font-size: 1.25rem; color: var(--text-muted); }
+.footer-col h4 { font-size: 0.86rem; font-weight: 800; margin-bottom: 12px; }
+.footer-col a { display: block; font-size: 0.88rem; color: var(--text-muted); margin-bottom: 8px; }
+.footer-bottom { padding-top: 16px; text-align: center; font-size: 0.83rem; color: var(--text-muted); }
+
+/* ===== MODALS, CROP & TOAST ===== */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 900; }
+.modal-card { width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; box-shadow: var(--shadow-md); }
+.modal-card.modal-lg { max-width: 520px; }
+.modal-card p { color: var(--text-muted); font-size: 0.92rem; margin: 10px 0 18px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.crop-stage { margin: 14px 0; max-height: 320px; overflow: hidden; border-radius: 8px; background: var(--bg); }
+.crop-stage img { max-width: 100%; display: block; }
+
+.toast-container { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 1000; pointer-events: none; }
+.toast { background: #1e2126; color: #e6edf3; border: 1px solid #2f343d; padding: 10px 20px; border-radius: 8px; box-shadow: var(--shadow-md); font-size: 0.9rem; font-weight: 600; text-align: center; white-space: nowrap; }
+.toast.error { background: var(--danger); color: #fff; border-color: var(--danger); }
+.empty-state { text-align: center; padding: 50px 20px; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.empty-state i { font-size: 2.6rem; opacity: 0.5; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .detail-layout, .upload-showcase-card, .skel-detail-layout { grid-template-columns: 1fr; gap: 24px; }
+  .skel-stage { height: 260px; }
+  .skel-nav-link { display: none; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 780px) {
+  .container { padding: 0 16px; }
+  .settings-layout { grid-template-columns: 1fr; gap: 14px; }
+  .settings-tabs { display: none; }
+  .settings-panel.hidden { display: block !important; }
+  .modrinth-sec-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+  #stab-account .form-group input,
+  #stab-account .form-group textarea { max-width: 100%; }
+  .input-action-row { flex-direction: column; width: 100%; }
+}
+
+@media (max-width: 720px) {
+  .navbar-inner { padding: 0 14px; gap: 8px; }
+  .brand-logo { font-size: 1.24rem; gap: 8px; }
+  .logo-img { width: 32px; height: 32px; }
+  .navbar-right { gap: 10px; }
+  .nav-links { display: none; }
+  .mobile-menu-btn { display: inline-flex; }
+  .pc-theme-switch { display: none; }
+  .btn-signin { padding: 6px 12px; font-size: 0.84rem; }
+  .png-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .png-card-stage { padding: 5px; }
+  .png-card-body { padding: 6px 7px; }
+  .png-card-title { font-size: 0.78rem; }
+  .detail-preview-stage { min-height: 260px; padding: 18px; }
+  .form-row-2 { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .auth-card { grid-template-columns: 1fr; max-width: 420px; }
+  .auth-form-panel { padding: 26px 20px; }
+  .back-to-top-btn { right: 16px; bottom: 18px; width: 42px; height: 42px; }
+  .toast { white-space: normal; max-width: 90vw; }
+}
+
+/* ===== MODRINTH PROFILE HEADER & INSTAGRAM-STYLE INFO MODAL ===== */
+.m-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 22px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.m-prof-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+}
+.m-prof-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.m-prof-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.m-prof-name-row h1 {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.m-prof-info-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.76rem;
+}
+.m-prof-info-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.m-prof-stats-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+.m-prof-stats-row i {
+  font-size: 0.85rem;
+  margin-right: 2px;
+}
+.m-prof-stats-row strong {
+  color: var(--text);
+  font-weight: 700;
+}
+.m-dot {
+  opacity: 0.5;
+}
+
+/* Profile Info Modal Card */
+.profile-info-card {
+  max-width: 390px;
+  padding: 20px;
+  border-radius: 16px;
+}
+.prof-info-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.prof-info-modal-head h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.icon-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+}
+.icon-close-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.prof-info-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+.pi-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--primary);
+  margin-bottom: 10px;
+}
+.pi-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.pi-handle {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+.prof-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pi-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pi-row i {
+  width: 24px;
+  text-align: center;
+  font-size: 1.05rem;
+  color: var(--text-muted);
+}
+.pi-row span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.pi-row strong {
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .m-profile-header { gap: 14px; }
+  .m-prof-avatar { width: 68px; height: 68px; }
+  .m-prof-name-row h1 { font-size: 1.35rem; }
+}
+
+/* ===== MODRINTH PROFILE EDIT + 3-DOTS + MINI SEARCH BAR ===== */
+.m-profile-header {
+  justify-content: space-between;
+}
+.m-prof-left-group {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+  flex: 1;
+}
+.m-prof-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+#myEditProfileBtn {
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 14px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  gap: 9px;
+  background: #31353c;
+  border: 1px solid #41464f;
+  color: #ecf0f1;
+}
+#myEditProfileBtn:hover {
+  background: #3a3f47;
+  border-color: #4f5561;
+}
+[data-theme="light"] #myEditProfileBtn {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+.m-prof-menu-wrap {
+  position: relative;
+}
+.m-prof-dots-btn {
+  width: 36px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  font-size: 1.15rem;
+}
+.m-prof-dots-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.m-prof-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 215px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  padding: 8px;
+  z-index: 260;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.m-prof-dropdown .mpd-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 2px 4px;
+}
+.m-prof-dropdown .mpd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  background: transparent;
+  text-align: left;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.m-prof-dropdown .mpd-item i {
+  width: 16px;
+  text-align: center;
+  color: var(--text-muted);
+}
+.m-prof-dropdown .mpd-item:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.m-prof-dropdown .mpd-item:hover i {
+  color: var(--primary);
+}
+/* Solid Red Log out Button with Black Text */
+.m-prof-dropdown .mpd-item.mpd-danger {
+  justify-content: center;
+  background: #ef4444;
+  color: #000000;
+  font-weight: 700;
+}
+.m-prof-dropdown .mpd-item.mpd-danger i {
+  color: #000000;
+}
+.m-prof-dropdown .mpd-item.mpd-danger:hover {
+  background: #dc2626;
+  color: #000000;
+}
+
+.prof-tabs-with-search {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.prof-tab-group {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.prof-tab-group .pub-single-tab {
+  background: transparent;
+  color: var(--text-muted);
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+.prof-tab-group .pub-single-tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+/* Profile Mini Search Bar (Modrinth Radius + Glass & Clear) */
+.prof-mini-search-wrap {
+  position: relative;
+  width: 280px;
+  max-width: 100%;
+  margin-bottom: 8px;
+}
+.prof-mini-search-box {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  height: 40px;
+  overflow: hidden;
+  padding-left: 12px;
+}
+.prof-mini-search-box:focus-within {
+  border-color: var(--primary);
+}
+.prof-mini-search-box input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+.prof-search-clear {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  border-radius: 6px;
+}
+.prof-search-clear:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.prof-search-glass {
+  width: 40px;
+  height: 100%;
+  background: var(--primary);
+  color: #000000;
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+.prof-search-glass:hover {
+  background: var(--primary-hover);
+}
+.prof-search-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  list-style: none;
+  z-index: 250;
+  overflow: hidden;
+}
+
+@media (max-width: 720px) {
+  .m-prof-left-group { gap: 12px; }
+  .m-prof-actions { width: 100%; justify-content: flex-end; }
+  .prof-mini-search-wrap { width: 100%; }
+}
+
+/* Hide browser default blue 'X' inside search inputs (keep only custom X) */
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  display: none;
+}
+
+/* ===== UNSAVED CHANGES MODAL (PC & Mobile Safe, Centered) ===== */
+.unsaved-modal-card {
+  width: calc(100% - 28px);
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+.unsaved-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.unsaved-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.16);
+  color: #f59e0b;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+.unsaved-head h3 {
+  font-size: 1.08rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.unsaved-head p {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+.unsaved-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.unsaved-right-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.unsaved-actions .btn-primary {
+  background: #2ecc71;
+  color: #000000;
+  font-weight: 700;
+}
+@media (max-width: 480px) {
+  .unsaved-modal-card {
+    padding: 16px;
+  }
+  .unsaved-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .unsaved-right-btns {
+    width: 100%;
+    margin-left: 0;
+  }
+  .unsaved-right-btns button,
+  #unsavedDiscardBtn {
+    flex: 1;
+    justify-content: center;
+  }
+}
