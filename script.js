@@ -310,7 +310,7 @@ function showView(viewName, hashOverride = null, push = true) {
     $(`view-${viewName}`)?.classList.add("active");
     updateActiveNav(viewName);
     if (hashOverride && window.location.hash !== hashOverride) window.history[push ? "pushState" : "replaceState"](null, "", hashOverride);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" });
     $("profileDropdown")?.classList.add("hidden");
     $("loggedInActions")?.classList.remove("dropdown-open");
     closeMobileDrawer();
