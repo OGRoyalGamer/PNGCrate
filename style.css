@@ -402,19 +402,51 @@ html.skel-route-settings .skel-settings-layout { display: grid; grid-template-co
   min-width: 0;
 }
 .nav-links {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 24px;
-  font-family: var(--font-nav);
+  gap: 6px;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+/* Sliding Modrinth-style Highlighter Pill */
+.nav-links::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: var(--nav-hl-left, 0px);
+  width: var(--nav-hl-width, 0px);
+  height: 36px;
+  transform: translateY(-50%);
+  border-radius: 10px;
+  background: rgba(46, 204, 113, 0.16);
+  border: 1px solid rgba(46, 204, 113, 0.28);
+  transition:
+    left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+  opacity: var(--nav-hl-opacity, 0);
+  pointer-events: none;
+  z-index: 0;
 }
 .nav-link {
-  font-size: 0.98rem;
-  font-weight: 600;
+  position: relative;
+  z-index: 1;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--text-muted);
   white-space: nowrap;
-  transition: color 0.15s;
+  transition: color 0.2s ease;
 }
-.nav-link:hover, .nav-link.active { color: var(--primary); }
+.nav-link:hover {
+  color: var(--text);
+}
+.nav-link.active {
+  color: #2ecc71;
+}
 
 .mobile-menu-btn {
   display: none;
@@ -530,41 +562,98 @@ html.skel-route-settings .skel-settings-layout { display: grid; grid-template-co
   }
 }
 
-/* ===== PROFILE CLICK DROPDOWN (ONLY 3 Options: Profile, Settings, Logout) ===== */
+/* ===== PROFILE CLICK DROPDOWN (Compact, Modrinth Font, Solid Red Logout Button) ===== */
 .profile-dropdown {
   position: absolute;
-  top: calc(100% + 10px);
+  top: calc(100% + 12px);
   right: 0;
-  width: 190px;
+  width: 180px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: var(--shadow-md);
+  border-radius: 12px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
   padding: 6px;
   z-index: 350;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  transform-origin: top right;
+  animation: dropPopIn 0.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-.dropdown-divider { height: 1px; background: var(--border); margin: 4px 6px; }
+@keyframes dropPopIn {
+  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.profile-dropdown::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: 13px;
+  width: 10px;
+  height: 10px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+.dropdown-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 3px 6px;
+  opacity: 0.7;
+}
 .dropdown-item {
+  position: relative;
+  z-index: 1;
   width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 12px;
+  padding: 8px 11px;
   border-radius: 8px;
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   text-align: left;
   color: var(--text);
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.dropdown-item i { width: 16px; text-align: center; color: var(--text-muted); }
-.dropdown-item:hover { background: var(--surface-2); color: var(--primary); }
-.dropdown-item:hover i { color: var(--primary); }
-.dropdown-item.logout-red { color: var(--danger); }
-.dropdown-item.logout-red i { color: var(--danger); }
-.dropdown-item.logout-red:hover { background: rgba(239, 68, 68, 0.14); color: var(--danger); }
+.dropdown-item:active {
+  transform: scale(0.95);
+}
+.dropdown-item i {
+  width: 18px;
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+}
+.dropdown-item:hover {
+  background: rgba(46, 204, 113, 0.12);
+  color: #2ecc71;
+}
+.dropdown-item:hover i {
+  color: #2ecc71;
+}
+/* Solid Red Logout Button + White Text & Icon */
+.dropdown-item.logout-red {
+  justify-content: center;
+  background: #ef4444;
+  color: #ffffff;
+  margin-top: 2px;
+}
+.dropdown-item.logout-red i {
+  color: #ffffff;
+}
+.dropdown-item.logout-red:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+.dropdown-item.logout-red:hover i {
+  color: #ffffff;
+}
 
 /* ===== MOBILE SLIDE-IN DRAWER ===== */
 .drawer-backdrop {
@@ -864,7 +953,7 @@ body.drawer-open {
 .swatch-checker { background: repeating-conic-gradient(#cbd5e1 0% 25%, #fff 0% 50%) 50% / 8px 8px; }
 .swatch-dark { background: #16181c; }
 .swatch-light { background: #f8fafc; border: 1px solid #cbd5e1; }
-.detail-right { display: flex; flex-direction: column; gap: 18px; }
+.detail-right { display: flex; flex-direction: column; gap: 12px; }
 .detail-title { font-size: 1.65rem; font-weight: 800; line-height: 1.25; }
 .detail-description { color: var(--text-muted); font-size: 0.96rem; }
 .btn-download-green {
@@ -1506,19 +1595,33 @@ body.drawer-open {
   flex-wrap: wrap;
 }
 .prof-tab-group {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 18px;
+}
+.prof-tab-group::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: var(--tab-ind-left, 0px);
+  width: var(--tab-ind-width, 0px);
+  height: 3px;
+  background: var(--primary);
+  border-radius: 3px 3px 0 0;
+  transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
 .prof-tab-group .pub-single-tab {
   background: transparent;
   color: var(--text-muted);
   border-bottom: 3px solid transparent;
   cursor: pointer;
+  transition: color 0.2s ease;
 }
 .prof-tab-group .pub-single-tab.active {
   color: var(--primary);
-  border-bottom-color: var(--primary);
+  border-bottom-color: transparent;
 }
 
 /* Profile Mini Search Bar (Modrinth Radius + Glass & Clear) */
