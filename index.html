@@ -39,7 +39,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
-  <link rel="stylesheet" href="style.css?v=20261234" />
+  <link rel="stylesheet" href="style.css?v=20261236" />
 </head>
 <body>
 
@@ -500,23 +500,37 @@
         <button type="button" class="back-btn m-press-anim" id="uploaderBackBtn">
           <i class="fa-solid fa-arrow-left"></i> Back
         </button>
-        <div class="uploader-profile-header">
-          <img id="pubUploaderAvatar" src="" alt="Creator" class="pub-avatar" />
-          <div class="pub-info">
-            <div class="pub-name-row">
-              <h1 id="pubUploaderName">Creator</h1>
-              <span id="pubUploaderBadge" class="verified-tick hidden"><i class="fa-solid fa-circle-check"></i></span>
-            </div>
-            <p id="pubUploaderHandle" class="pub-handle">@username</p>
-            <div class="pub-stats">
-              <span><strong id="pubStatUploads">0</strong> Uploads</span>
-              <span><strong id="pubStatDownloads">0</strong> Downloads</span>
-              <span><strong id="pubStatFollowers">0</strong> Followers</span>
+        <div class="m-profile-header">
+          <div class="m-prof-left-group">
+            <img id="pubUploaderAvatar" src="" alt="Creator" class="m-prof-avatar" />
+            <div class="m-prof-info">
+              <div class="m-prof-name-row">
+                <h1 id="pubUploaderName">Creator</h1>
+                <span id="pubUploaderBadge" class="verified-tick hidden"><i class="fa-solid fa-circle-check"></i></span>
+                <button type="button" id="pubInfoBtn" class="m-prof-info-btn m-press-anim" aria-label="Account info" title="About this account">
+                  <i class="fa-solid fa-info"></i>
+                </button>
+              </div>
+              <p id="pubUploaderHandle" class="pub-handle">@username</p>
+              <div class="m-prof-stats-row">
+                <span><i class="fa-solid fa-cube"></i> <strong id="pubStatUploads">0</strong> uploads</span>
+                <span class="m-dot">•</span>
+                <span><i class="fa-solid fa-download"></i> <strong id="pubStatDownloads">0</strong> downloads</span>
+              </div>
             </div>
           </div>
         </div>
-        <div class="pub-tabs-bar">
+        <div class="pub-tabs-bar prof-tabs-with-search">
           <div class="pub-single-tab active">PNGs (<span id="pubTabCount">0</span>)</div>
+
+          <div class="prof-mini-search-wrap" id="pubProfSearchWrap">
+            <div class="prof-mini-search-box">
+              <input type="search" id="pubProfSearchInput" placeholder="Search uploaded PNGs..." autocomplete="off" />
+              <button type="button" id="pubProfSearchClear" class="prof-search-clear hidden" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
+              <button type="button" id="pubProfSearchBtn" class="prof-search-glass" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+            <ul id="pubProfSearchSuggestions" class="prof-search-suggestions hidden"></ul>
+          </div>
         </div>
         <div id="pubUploaderGrid" class="png-grid"></div>
         <div id="pubEmptyState" class="empty-state hidden"><p>No uploads yet.</p></div>
@@ -529,17 +543,70 @@
         <button type="button" class="back-btn m-press-anim" id="profileBackBtn">
           <i class="fa-solid fa-arrow-left"></i> Back to Home
         </button>
-        <div class="my-profile-header">
-          <img id="myProfileAvatar" src="" alt="My Profile" class="pub-avatar" />
-          <div>
-            <h1 id="myProfileName">My Name</h1>
-            <p id="myProfileHandle" class="pub-handle">@username</p>
+        <div class="m-profile-header">
+          <div class="m-prof-left-group">
+            <img id="myProfileAvatar" src="" alt="My Profile" class="m-prof-avatar" />
+            <div class="m-prof-info">
+              <div class="m-prof-name-row">
+                <h1 id="myProfileName">My Name</h1>
+                <button type="button" id="myInfoBtn" class="m-prof-info-btn m-press-anim" aria-label="Account info" title="About this account">
+                  <i class="fa-solid fa-info"></i>
+                </button>
+              </div>
+              <p id="myProfileHandle" class="pub-handle">@username</p>
+              <div class="m-prof-stats-row">
+                <span><i class="fa-solid fa-cube"></i> <strong id="myStatUploads">0</strong> uploads</span>
+                <span class="m-dot">•</span>
+                <span><i class="fa-solid fa-download"></i> <strong id="myStatDownloads">0</strong> downloads</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="m-prof-actions">
+            <button type="button" id="myEditProfileBtn" class="btn btn-ghost btn-sm m-press-anim">
+              <i class="fa-regular fa-pen-to-square"></i> Edit
+            </button>
+            <div class="m-prof-menu-wrap">
+              <button type="button" id="myProfDotsBtn" class="m-prof-dots-btn m-press-anim" aria-label="Profile options">
+                <i class="fa-solid fa-ellipsis-vertical"></i>
+              </button>
+              <div id="myProfDotsMenu" class="m-prof-dropdown hidden">
+                <button type="button" id="myCopyLinkBtn" class="mpd-item m-press-anim">
+                  <i class="fa-solid fa-link"></i> Copy account link
+                </button>
+                <div class="mpd-divider"></div>
+                <button type="button" id="myProfLogoutBtn" class="mpd-item mpd-danger m-press-anim">
+                  <i class="fa-solid fa-right-from-bracket"></i> Log out
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="pub-tabs-bar">
-          <div class="pub-single-tab active">Saved PNGs (<span id="savedTabCount">0</span>)</div>
+
+        <div class="pub-tabs-bar prof-tabs-with-search">
+          <div class="prof-tab-group">
+            <button type="button" class="pub-single-tab active" data-my-ptab="uploads">Uploads (<span id="myUploadsTabCount">0</span>)</button>
+            <button type="button" class="pub-single-tab" data-my-ptab="saved">Saved (<span id="savedTabCount">0</span>)</button>
+          </div>
+
+          <div class="prof-mini-search-wrap" id="myProfSearchWrap">
+            <div class="prof-mini-search-box">
+              <input type="search" id="myProfSearchInput" placeholder="Search uploaded PNGs..." autocomplete="off" />
+              <button type="button" id="myProfSearchClear" class="prof-search-clear hidden" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
+              <button type="button" id="myProfSearchBtn" class="prof-search-glass" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+            <ul id="myProfSearchSuggestions" class="prof-search-suggestions hidden"></ul>
+          </div>
         </div>
-        <div id="savedPngGrid" class="png-grid"></div>
+
+        <div id="myUploadsGrid" class="png-grid"></div>
+        <div id="myUploadsEmptyState" class="empty-state hidden">
+          <i class="fa-regular fa-image"></i>
+          <h3>No uploaded PNGs yet</h3>
+          <p>PNGs you upload will appear here.</p>
+        </div>
+
+        <div id="savedPngGrid" class="png-grid hidden"></div>
         <div id="savedEmptyState" class="empty-state hidden">
           <i class="fa-regular fa-bookmark"></i>
           <h3>No saved PNGs yet</h3>
@@ -888,6 +955,53 @@
     </div>
   </div>
 
+  <!-- ===== PROFILE INFO MODAL (Modrinth Slate + Instagram Style) ===== -->
+  <div id="profileInfoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card profile-info-card">
+      <div class="prof-info-modal-head">
+        <h3>About this account</h3>
+        <button type="button" id="profInfoCloseBtn" class="icon-close-btn m-press-anim" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="prof-info-top">
+        <img id="piAvatar" src="" alt="Avatar" class="pi-avatar" />
+        <div id="piName" class="pi-name">Name</div>
+        <div id="piHandle" class="pi-handle">@username</div>
+      </div>
+      <div class="prof-info-list">
+        <div class="pi-row">
+          <i class="fa-regular fa-calendar"></i>
+          <div>
+            <span>Date joined</span>
+            <strong id="piJoined">—</strong>
+          </div>
+        </div>
+        <div class="pi-row">
+          <i class="fa-solid fa-cube"></i>
+          <div>
+            <span>Total uploads</span>
+            <strong id="piUploads">0</strong>
+          </div>
+        </div>
+        <div class="pi-row">
+          <i class="fa-solid fa-download"></i>
+          <div>
+            <span>Total downloads</span>
+            <strong id="piDownloads">0</strong>
+          </div>
+        </div>
+        <div class="pi-row">
+          <i class="fa-regular fa-user"></i>
+          <div>
+            <span>Followers</span>
+            <strong id="piFollowers">0</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== BOTTOM-LEFT LIGHT GREEN BACK-TO-TOP ARROW ===== -->
   <button type="button" id="backToTopBtn" class="back-to-top-btn m-press-anim" aria-label="Back to top">
     <i class="fa-solid fa-arrow-up"></i>
@@ -896,6 +1010,6 @@
   <!-- BOTTOM-CENTER SINGLE TOAST CONTAINER -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <script type="module" src="script.js?v=20261230"></script>
+  <script type="module" src="script.js?v=20261239"></script>
 </body>
 </html>
