@@ -47,8 +47,75 @@ const LEGAL_CONTENT = {
     body: `<p>Your privacy matters to us.</p><h3>1. Information We Collect</h3><p>We store your display name, unique username, email, and profile photo via Firebase Authentication and Firestore.</p><h3>2. Contact</h3><p>For data removal requests, email us at info@pngcrate.com.</p>`
   },
   license: {
-    title: "License Terms",
-    body: `<p>PNGCrate assets are free for creators, gamers, and designers.</p><h3>Allowed</h3><p>You may use downloaded PNGs in YouTube thumbnails, videos, reels, streams, and personal designs.</p><h3>Not Allowed</h3><p>You may not resell or redistribute unmodified PNG packs as your own marketplace.</p>`
+    title: "License Terms & Fan Content Disclaimer",
+    body: `
+      <div class="wiki-header-meta">
+        <span class="wiki-badge"><i class="fa-solid fa-circle-info"></i> Unofficial Showcase</span>
+        <span>Last updated: December 2026</span>
+      </div>
+      <div class="wiki-layout">
+        <aside class="wiki-toc">
+          <h4>Contents</h4>
+          <a href="#lic-ownership">1. Ownership & Credits</a>
+          <a href="#lic-purpose">2. Purpose of This Site</a>
+          <a href="#lic-freeuse">3. Free Use & No Selling</a>
+          <a href="#lic-trademark">4. Official Rights</a>
+          <a href="#lic-contact">5. Copyright Contact</a>
+        </aside>
+        <div class="wiki-content">
+          <div class="wiki-cards-row">
+            <div class="wiki-info-card">
+              <div class="wiki-info-icon"><i class="fa-solid fa-ban"></i></div>
+              <h4>No Buying or Selling</h4>
+              <p>We never sell, monetize as packs, or charge for these PNGs.</p>
+            </div>
+            <div class="wiki-info-card">
+              <div class="wiki-info-icon"><i class="fa-solid fa-cube"></i></div>
+              <h4>Credits to Mojang</h4>
+              <p>All official Minecraft assets and designs belong to Mojang Studios.</p>
+            </div>
+            <div class="wiki-info-card">
+              <div class="wiki-info-icon"><i class="fa-solid fa-users"></i></div>
+              <h4>For Creators & Players</h4>
+              <p>Collected in one place so players can browse and use them freely.</p>
+            </div>
+          </div>
+
+          <section id="lic-ownership" class="wiki-section">
+            <h3>1. Ownership & Credits</h3>
+            <p>PNGCrate does not own the Minecraft items, textures, or game assets showcased on this website. All original Minecraft artwork, names, and assets belong to <strong>Mojang Studios</strong> and <strong>Microsoft</strong>, and full credit goes to them.</p>
+          </section>
+
+          <section id="lic-purpose" class="wiki-section">
+            <h3>2. Purpose of This Site</h3>
+            <p>This website is built purely as a free, organized showcase so Minecraft creators, YouTubers, editors, and players can view and download transparent PNGs in one place for thumbnails, videos, and personal projects.</p>
+          </section>
+
+          <section id="lic-freeuse" class="wiki-section">
+            <h3>3. Free Use & No Selling</h3>
+            <p>We do not buy, sell, or claim ownership over any Minecraft PNG shown here. Visitors may not resell unmodified PNG files or claim them as their own official product.</p>
+          </section>
+
+          <section id="lic-trademark" class="wiki-section">
+            <h3>4. Trademarks & Official Rights</h3>
+            <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. All trademarks remain the property of their respective owners.</p>
+          </section>
+
+          <section id="lic-contact" class="wiki-section" style="border-bottom:none;margin-bottom:0;padding-bottom:0;">
+            <h3>5. Takedown / Copyright Contact</h3>
+            <div class="wiki-contact-box">
+              <div>
+                <strong>Have a copyright concern or removal request?</strong>
+                <p>If any image should be credited differently or removed, email us and we will respond promptly: <b>info@pngcrate.com</b></p>
+              </div>
+              <a class="wiki-mail-btn m-press-anim" href="mailto:info@pngcrate.com?subject=PNGCrate%20Copyright%20or%20Credit%20Request">
+                <i class="fa-regular fa-envelope"></i> Contact Email
+              </a>
+            </div>
+          </section>
+        </div>
+      </div>
+    `
   }
 };
 
@@ -108,7 +175,8 @@ function tryHideSkeleton() {
       "is-loading-route",
       "skel-route-detail",
       "skel-route-profile",
-      "skel-route-settings"
+      "skel-route-settings",
+      "skel-route-license"
     );
     $("skeletonOverlay")?.classList.add("hidden");
     if (bar) {
@@ -228,14 +296,6 @@ function openUnsavedModal(onProceed) {
   pendingNavAction = onProceed;
   $("unsavedChangesModal")?.classList.remove("hidden");
 }
-function guardUnsavedChanges(action) {
-  if (isSettingsDirty && $("view-settings")?.classList.contains("active")) {
-    openUnsavedModal(action);
-    return false;
-  }
-  action();
-  return true;
-}
 
 function showView(viewName, hashOverride = null, push = true) {
   if (push && viewName !== "settings" && isSettingsDirty && $("view-settings")?.classList.contains("active")) {
@@ -263,8 +323,36 @@ function showView(viewName, hashOverride = null, push = true) {
   }
 }
 
+let licenseLoaderTimer = null;
 function openLegalPage(type) {
   const d = LEGAL_CONTENT[type] || LEGAL_CONTENT.terms;
+  if (type === "license") {
+    if (licenseLoaderTimer) clearTimeout(licenseLoaderTimer);
+    document.documentElement.classList.add("is-loading-route", "skel-route-license");
+    $("skeletonOverlay")?.classList.remove("hidden");
+    const bar = $("topProgressBar");
+    if (bar) {
+      bar.style.transition = "none";
+      bar.style.width = "0%";
+      bar.classList.add("active");
+      requestAnimationFrame(() => {
+        bar.style.transition = "width 1.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease";
+        bar.style.width = "96%";
+      });
+    }
+    licenseLoaderTimer = setTimeout(() => {
+      $("legalTitle").textContent = d.title;
+      $("legalBody").innerHTML = d.body;
+      showView("legal", "#license", true);
+      if (bar) bar.style.width = "100%";
+      setTimeout(() => {
+        document.documentElement.classList.remove("is-loading-route", "skel-route-license");
+        $("skeletonOverlay")?.classList.add("hidden");
+        if (bar) { bar.classList.remove("active"); bar.style.width = "0%"; }
+      }, 100);
+    }, 2000);
+    return;
+  }
   $("legalTitle").textContent = d.title;
   $("legalBody").innerHTML = d.body;
   showView("legal", `#${type}`, true);
@@ -324,6 +412,86 @@ async function loadPngs() {
   tryHideSkeleton();
 }
 
+// ===== PC 3-SECOND HOVER MINI PREVIEW CARD (SELF-CONTAINED) =====
+let hoverPreviewTimer = null;
+let hoverHideTimer = null;
+let hoverPreviewPng = null;
+
+function ensureHoverCardEl() {
+  let hc = document.getElementById("pngHoverCard");
+  if (!hc) {
+    hc = document.createElement("div");
+    hc.id = "pngHoverCard";
+    hc.className = "png-hover-card hidden";
+    hc.innerHTML = `
+      <div class="phc-stage"><img id="phcImg" src="" alt="Preview" /></div>
+      <div class="phc-title" id="phcTitle">Title</div>
+      <div class="phc-meta">
+        <div><span>Size</span><strong id="phcSize">—</strong></div>
+        <div><span>Resolution</span><strong id="phcRes">—</strong></div>
+        <div><span>License</span><strong id="phcLic">—</strong></div>
+        <div><span>Downloads</span><strong id="phcDl">0</strong></div>
+      </div>
+      <button type="button" id="phcDownloadBtn" class="phc-dl-btn m-press-anim">
+        <i class="fa-solid fa-download"></i> Download
+      </button>
+    `;
+    document.body.appendChild(hc);
+    hc.addEventListener("mouseenter", cancelHideHoverCard);
+    hc.addEventListener("mouseleave", scheduleHideHoverCard);
+    hc.querySelector("#phcDownloadBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (hoverPreviewPng) downloadSpecificPng(hoverPreviewPng);
+    });
+  }
+  return hc;
+}
+
+function openPngHoverCard(png, cardEl) {
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  const hc = ensureHoverCardEl();
+  hoverPreviewPng = png;
+
+  hc.querySelector("#phcImg").src = png.imageUrl;
+  hc.querySelector("#phcTitle").textContent = png.title || "Untitled";
+  hc.querySelector("#phcSize").textContent = png.sizeText || formatBytes(png.fileSize || 0);
+  hc.querySelector("#phcRes").textContent = png.resolution || `${png.width || 0}×${png.height || 0}`;
+  hc.querySelector("#phcLic").textContent = png.license || "Free";
+  hc.querySelector("#phcDl").textContent = png.downloads || 0;
+
+  hc.classList.remove("hidden");
+  hc.style.animation = "none";
+  void hc.offsetWidth;
+  hc.style.animation = "";
+
+  const rect = cardEl.getBoundingClientRect();
+  const cardW = 248;
+  const cardH = hc.offsetHeight || 290;
+  let left = rect.right + 10;
+  if (left + cardW > window.innerWidth - 10) left = rect.left - cardW - 10;
+  if (left < 10) left = Math.max(10, Math.min(rect.left, window.innerWidth - cardW - 10));
+  const top = Math.min(Math.max(10, rect.top), window.innerHeight - cardH - 10);
+
+  hc.style.left = `${left}px`;
+  hc.style.top = `${top}px`;
+}
+
+function scheduleHideHoverCard() {
+  if (hoverHideTimer) clearTimeout(hoverHideTimer);
+  hoverHideTimer = setTimeout(() => {
+    document.getElementById("pngHoverCard")?.classList.add("hidden");
+    hoverPreviewPng = null;
+  }, 180);
+}
+
+function cancelHideHoverCard() {
+  if (hoverHideTimer) {
+    clearTimeout(hoverHideTimer);
+    hoverHideTimer = null;
+  }
+}
+
+// ===== PNG RIGHT-CLICK / LONG-PRESS QUICK ACTION MENU =====
 let ctxActivePng = null;
 let longPressTimer = null;
 let longPressTriggered = false;
@@ -333,13 +501,11 @@ function openPngContextMenu(png, clientX, clientY) {
   if (!menu) return;
   ctxActivePng = png;
 
-  // Reset animation for smooth replay
   menu.classList.remove("hidden");
   menu.style.animation = "none";
   void menu.offsetWidth;
   menu.style.animation = "";
 
-  // Clamp inside viewport so it never clips off right/bottom edges
   const menuW = 184;
   const menuH = 108;
   const x = Math.min(Math.max(8, clientX), window.innerWidth - menuW);
@@ -419,7 +585,7 @@ function createPngCard(png) {
   card.innerHTML = `<div class="png-card-stage"><img src="${escapeHtml(png.imageUrl)}" alt="${escapeHtml(png.title)}" decoding="async" /><button type="button" class="card-save-btn ${isSaved ? "saved" : ""}"><i class="fa-${isSaved ? "solid" : "regular"} fa-bookmark"></i></button></div><div class="png-card-body"><h3 class="png-card-title">${escapeHtml(png.title)}</h3></div>`;
   card.querySelector(".card-save-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleSavePng(png.id); });
 
-  // PC: Right-click anywhere on card (center, left corner, right bottom corner)
+  // PC: Right-click anywhere on card
   card.addEventListener("contextmenu", (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -439,8 +605,25 @@ function createPngCard(png) {
   card.addEventListener("touchend", () => clearTimeout(longPressTimer));
   card.addEventListener("touchmove", () => clearTimeout(longPressTimer));
 
+  // PC: 1.5-second hover anywhere on card opens mini detail preview card
+  card.addEventListener("mouseenter", () => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    cancelHideHoverCard();
+    if (hoverPreviewTimer) clearTimeout(hoverPreviewTimer);
+    hoverPreviewTimer = setTimeout(() => openPngHoverCard(png, card), 1500);
+  });
+  card.addEventListener("mouseleave", () => {
+    if (hoverPreviewTimer) {
+      clearTimeout(hoverPreviewTimer);
+      hoverPreviewTimer = null;
+    }
+    scheduleHideHoverCard();
+  });
+
   card.addEventListener("click", () => {
     if (longPressTriggered) { longPressTriggered = false; return; }
+    if (hoverPreviewTimer) clearTimeout(hoverPreviewTimer);
+    document.getElementById("pngHoverCard")?.classList.add("hidden");
     closePngContextMenu();
     openDetailPage(png, true);
   });
@@ -462,7 +645,6 @@ function buildSkeletonCardsHtml(count) {
   `).join("");
 }
 
-// Show instant grey skeleton cards immediately on Home refresh (PC & Mobile)
 if (!isNonHomeInitial && $("pngGrid")) {
   const isMob = window.innerWidth <= 720;
   $("homeEmptyState")?.classList.add("hidden");
@@ -473,7 +655,6 @@ function renderHomeGrid(showSearchSkeleton = false) {
   const q = state.searchQuery.trim().toLowerCase();
   const list = state.pngs.filter((p) => !q || (p.title || "").toLowerCase().includes(q) || (p.category || "").toLowerCase().includes(q) || (p.tags || []).some((t) => t.toLowerCase().includes(q)));
 
-  // PC: 8 cols x 6 rows = 48 | Mobile: 3 cols x 10 rows = 30
   const isMobile = window.innerWidth <= 720;
   const perPage = isMobile ? 30 : 48;
 
@@ -485,13 +666,11 @@ function renderHomeGrid(showSearchSkeleton = false) {
   const empty = $("homeEmptyState");
   const bar = $("paginationBar");
 
-  // Clear previous pending search timer
   if (searchSkelTimer) {
     clearTimeout(searchSkelTimer);
     searchSkelTimer = null;
   }
 
-  // Keep grey skeleton cards on Home page refresh for full 2 seconds (PC & Mobile)
   if (homeRefreshSkelActive && !q) {
     const elapsed = Date.now() - homeRefreshSkelStart;
     const remaining = Math.max(0, 2000 - elapsed);
@@ -510,7 +689,6 @@ function renderHomeGrid(showSearchSkeleton = false) {
     homeRefreshSkelActive = false;
   }
 
-  // Show 2-second grey skeleton cards covering full card on search
   if (showSearchSkeleton && q) {
     const skelCount = items.length > 0 ? items.length : (isMobile ? 6 : 8);
     empty.classList.add("hidden");
@@ -560,7 +738,12 @@ function renderHomeGrid(showSearchSkeleton = false) {
     b.addEventListener("click", () => {
       state.currentPage = Number(b.dataset.page);
       renderHomeGrid();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const target = $("pngGrid");
+      if (target) {
+        const navOffset = 72; // navbar height + thoda clean gap
+        const y = target.getBoundingClientRect().top + window.scrollY - navOffset;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      }
     });
   });
 }
@@ -652,42 +835,10 @@ async function toggleFollowCreator(uploaderId) {
   } catch (e) { showToast("Could not update follow status.", "error"); }
 }
 
-// Direct Force PNG Download (Blob + Cloudinary fl_attachment fallback)
 async function downloadCurrentPng() {
   const png = state.activePng;
   if (!png) return;
-  const filename = `${png.slug || "pngcrate-image"}.png`;
-  showToast("Downloading PNG...");
-  trackEvent("png_download", { png_title: png.title, category: png.category || "General" });
-
-  try {
-    const res = await fetch(png.imageUrl);
-    if (!res.ok) throw new Error("Fetch failed");
-    const blob = await res.blob();
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = blobUrl;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-  } catch (err) {
-    const fallbackUrl = png.imageUrl.includes("res.cloudinary.com") && png.imageUrl.includes("/upload/")
-      ? png.imageUrl.replace("/upload/", "/upload/fl_attachment/")
-      : png.imageUrl;
-    const a = document.createElement("a");
-    a.href = fallbackUrl;
-    a.setAttribute("download", filename);
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  }
-
-  await updateDoc(doc(db, "pngs", png.id), { downloads: increment(1) }).catch(() => {});
-  png.downloads = (png.downloads || 0) + 1;
-  $("detailDownloads").textContent = png.downloads;
-  showToast("Download started!");
+  await downloadSpecificPng(png);
 }
 
 async function toggleLikePng() {
@@ -742,7 +893,6 @@ async function openUploaderPage(uid, fb = null, push = true) {
   }
 
   const items = state.pngs.filter((p) => String(p.uploaderId || "admin") === String(uid));
-  console.log("Uploader page UID:", uid, "Matched PNGs:", items.length, "UserData:", userData);
   const totalDl = items.reduce((s, p) => s + (Number(p.downloads) || 0), 0);
   const firstPng = items[0] || null;
 
@@ -949,20 +1099,20 @@ function initEvents() {
   window.addEventListener("hashchange", handleHashRoute);
   $("brandLogo").addEventListener("click", (e) => { e.preventDefault(); showView("home", "#home", true); });
 
-  // Back-to-top arrow visibility & click
   window.addEventListener("scroll", () => {
     $("backToTopBtn")?.classList.toggle("show", window.scrollY > 320);
-  });
+    if (hoverPreviewTimer) clearTimeout(hoverPreviewTimer);
+    document.getElementById("pngHoverCard")?.classList.add("hidden");
+    closePngContextMenu();
+  }, { passive: true });
   $("backToTopBtn")?.addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  // Mobile Menu Drawer events
   $("mobileMenuBtn")?.addEventListener("click", openMobileDrawer);
   $("closeDrawerBtn")?.addEventListener("click", closeMobileDrawer);
   $("mobileDrawerBackdrop")?.addEventListener("click", closeMobileDrawer);
 
-  // Sun / Moon Dark Mode Switches (PC + Mobile)
   $("navThemeToggle")?.addEventListener("click", toggleDarkModeSwitch);
   $("mobileThemeToggle")?.addEventListener("click", toggleDarkModeSwitch);
 
@@ -979,7 +1129,7 @@ function initEvents() {
 
   document.querySelectorAll("[data-legal]").forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); openLegalPage(el.dataset.legal); }));
   $("detailBackBtn").addEventListener("click", () => window.history.back());
-  // PNG Context Menu buttons (Copy PNG + Download) & Auto-close
+
   $("ctxCopyPngBtn")?.addEventListener("click", () => {
     const p = ctxActivePng;
     closePngContextMenu();
@@ -993,21 +1143,22 @@ function initEvents() {
   document.addEventListener("click", (e) => {
     if (!e.target.closest("#pngContextMenu")) closePngContextMenu();
   });
-  window.addEventListener("scroll", closePngContextMenu, { passive: true });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closePngContextMenu();
+    if (e.key === "Escape") {
+      closePngContextMenu();
+      $("profileInfoModal")?.classList.add("hidden");
+      document.getElementById("pngHoverCard")?.classList.add("hidden");
+    }
   });
 
-  // Unsaved Changes: watch all settings inputs
+  // Unsaved Changes
   const settingsView = $("view-settings");
   if (settingsView) {
     settingsView.querySelectorAll('input[type="text"], input[type="email"], input[type="password"], textarea').forEach((inp) => {
       inp.addEventListener("input", markSettingsDirty);
     });
     settingsView.querySelectorAll('button[type="submit"], [id*="save" i], [id*="update" i]').forEach((btn) => {
-      btn.addEventListener("click", () => {
-        clearSettingsDirty();
-      });
+      btn.addEventListener("click", () => clearSettingsDirty());
     });
     settingsView.querySelectorAll(".settings-tab").forEach((tab) => {
       tab.addEventListener("click", (e) => {
@@ -1021,7 +1172,6 @@ function initEvents() {
     });
   }
 
-  // Unsaved Changes Modal Buttons
   $("unsavedCancelBtn")?.addEventListener("click", () => {
     pendingNavAction = null;
     $("unsavedChangesModal")?.classList.add("hidden");
@@ -1038,11 +1188,8 @@ function initEvents() {
     const activePanel = document.querySelector("#view-settings .settings-panel.active, #view-settings .settings-panel:not(.hidden)");
     const saveBtn = activePanel?.querySelector('button[type="submit"], .btn-primary');
     clearSettingsDirty();
-    if (saveBtn) {
-      saveBtn.click();
-    } else {
-      showToast("Changes updated!");
-    }
+    if (saveBtn) saveBtn.click();
+    else showToast("Changes updated!");
     pendingNavAction = null;
   });
   $("unsavedChangesModal")?.addEventListener("click", (e) => {
@@ -1052,7 +1199,7 @@ function initEvents() {
     }
   });
 
-  // Profile Info Modal ("i" button next to name)
+  // Profile Info Modal
   $("myInfoBtn")?.addEventListener("click", () => {
     if (!state.user || !state.userDoc) return;
     const myUploads = state.pngs.filter((p) => p.uploaderId === state.user.uid);
@@ -1068,15 +1215,16 @@ function initEvents() {
   });
   $("pubInfoBtn")?.addEventListener("click", () => openProfileInfoModal(activeProfileInfo));
   $("profInfoCloseBtn")?.addEventListener("click", () => $("profileInfoModal")?.classList.add("hidden"));
+  $("profileInfoModal")?.addEventListener("click", (e) => {
+    if (e.target === $("profileInfoModal")) $("profileInfoModal")?.classList.add("hidden");
+  });
 
-  // My Profile: Edit Button -> Settings > Profile
+  // My Profile Edit & 3-Dots
   $("myEditProfileBtn")?.addEventListener("click", () => {
     populateSettings();
     showView("settings", "#settings", true);
     document.querySelector('.settings-tab[data-stab="account"]')?.click();
   });
-
-  // My Profile: 3-Dots Menu (Copy account link & Log out)
   $("myProfDotsBtn")?.addEventListener("click", (e) => {
     e.stopPropagation();
     $("myProfDotsMenu")?.classList.toggle("hidden");
@@ -1089,8 +1237,7 @@ function initEvents() {
   $("myCopyLinkBtn")?.addEventListener("click", () => {
     $("myProfDotsMenu")?.classList.add("hidden");
     if (!state.user) return;
-    const url = `${location.origin}${location.pathname}#uploader/${state.user.uid}`;
-    navigator.clipboard.writeText(url);
+    navigator.clipboard.writeText(`${location.origin}${location.pathname}#uploader/${state.user.uid}`);
     showToast("Account link copied!");
   });
 
@@ -1101,14 +1248,10 @@ function initEvents() {
       showView("home", "#home", true);
     }
   };
-  $("myProfLogoutBtn")?.addEventListener("click", () => {
-    $("myProfDotsMenu")?.classList.add("hidden");
-    handleLogoutConfirm();
-  });
+  $("myProfLogoutBtn")?.addEventListener("click", () => { $("myProfDotsMenu")?.classList.add("hidden"); handleLogoutConfirm(); });
   $("navLogoutBtn")?.addEventListener("click", handleLogoutConfirm);
   $("settingsLogoutBtn")?.addEventListener("click", handleLogoutConfirm);
 
-  // My Profile Tabs (Uploads / Saved)
   document.querySelectorAll("[data-my-ptab]").forEach((tab) => {
     tab.addEventListener("click", () => {
       document.querySelectorAll("[data-my-ptab]").forEach((t) => t.classList.remove("active"));
@@ -1121,30 +1264,17 @@ function initEvents() {
     });
   });
 
-  // Profile Mini Search Bars (only searches that profile's uploaded PNGs)
   wireProfileMiniSearch(
-    "myProfSearchInput",
-    "myProfSearchClear",
-    "myProfSearchBtn",
-    "myProfSearchSuggestions",
+    "myProfSearchInput", "myProfSearchClear", "myProfSearchBtn", "myProfSearchSuggestions",
     () => (state.user ? state.pngs.filter((p) => p.uploaderId === state.user.uid) : []),
     (q) => { myProfSearchQuery = q; renderMyUploadsGrid(); }
   );
   wireProfileMiniSearch(
-    "pubProfSearchInput",
-    "pubProfSearchClear",
-    "pubProfSearchBtn",
-    "pubProfSearchSuggestions",
+    "pubProfSearchInput", "pubProfSearchClear", "pubProfSearchBtn", "pubProfSearchSuggestions",
     () => (activePubUid ? state.pngs.filter((p) => (p.uploaderId || "admin") === activePubUid) : []),
     (q) => { pubProfSearchQuery = q; renderPubUploadsGrid(); }
   );
 
-  $("profileInfoModal")?.addEventListener("click", (e) => {
-    if (e.target === $("profileInfoModal")) $("profileInfoModal")?.classList.add("hidden");
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") $("profileInfoModal")?.classList.add("hidden");
-  });
   $("uploaderBackBtn").addEventListener("click", () => window.history.back());
   $("profileBackBtn").addEventListener("click", () => showView("home", "#home", true));
   $("settingsBackBtn").addEventListener("click", () => showView("home", "#home", true));
@@ -1158,7 +1288,6 @@ function initEvents() {
     b.innerHTML = h ? `<i class="fa-regular fa-eye-slash"></i>` : `<i class="fa-regular fa-eye"></i>`;
   }));
 
-  // Settings Tabs
   document.querySelectorAll(".settings-tab").forEach((tab) => tab.addEventListener("click", () => {
     document.querySelectorAll(".settings-tab").forEach((t) => t.classList.remove("active"));
     document.querySelectorAll(".settings-panel").forEach((p) => p.classList.add("hidden"));
@@ -1172,7 +1301,6 @@ function initEvents() {
     showToast(`Theme: ${btn.dataset.themeChoice}`);
   }));
 
-  // Profile Photo Crop & Remove
   $("setAvatarFile")?.addEventListener("change", (e) => {
     const file = e.target.files[0]; if (!file) return;
     const reader = new FileReader();
@@ -1202,7 +1330,6 @@ function initEvents() {
     showToast("Photo removed.");
   });
 
-  // Account Save
   $("settingsAccountForm").addEventListener("submit", async (e) => {
     e.preventDefault(); if (!state.user) return;
     const username = normalizeUsername($("setUsername").value);
@@ -1221,7 +1348,6 @@ function initEvents() {
     try { await updatePassword(state.user, pw); $("setNewPassword").value = ""; showToast("Password updated!"); } catch (e) { showToast(e.message, "error"); }
   });
 
-  // 2-Step Delete Account & ZIP Download
   $("startDeleteAccountBtn")?.addEventListener("click", async () => {
     if (!(await customConfirm("Delete Account", "Are you sure you want to delete your account?", "Delete"))) return;
     $("delEmail").value = state.user?.email || ""; $("delPassword").value = "";
@@ -1250,7 +1376,6 @@ function initEvents() {
     showToast("ZIP downloaded!");
   });
 
-  // Profile Dropdown
   $("profileMenuBtn").addEventListener("click", (e) => {
     e.stopPropagation();
     const isHidden = $("profileDropdown").classList.toggle("hidden");
@@ -1276,7 +1401,6 @@ function initEvents() {
     showView(target, `#${target}`, true);
   }));
 
-  // Search Bar + 4 Suggestions Dropdown + 2s Grey Skeleton on Search Submit
   const sInput = $("globalSearchInput");
   const sClear = $("globalSearchClear");
   const sSugg = $("globalSearchSuggestions");
@@ -1314,7 +1438,6 @@ function initEvents() {
   sClear.addEventListener("click", () => { sInput.value = ""; state.searchQuery = ""; sClear.classList.add("hidden"); sSugg.classList.add("hidden"); renderHomeGrid(); });
   $("resetFiltersBtn")?.addEventListener("click", () => { sInput.value = ""; state.searchQuery = ""; sClear.classList.add("hidden"); sSugg.classList.add("hidden"); renderHomeGrid(); });
 
-  // Detail Actions
   $("detailLikeBtn").addEventListener("click", toggleLikePng);
   $("detailSaveBtn").addEventListener("click", () => state.activePng && toggleSavePng(state.activePng.id));
   $("detailCopyBtn").addEventListener("click", () => { if (state.activePng) { navigator.clipboard.writeText(`${location.origin}${location.pathname}#png/${state.activePng.slug || state.activePng.id}`); showToast("Link copied!"); } });
@@ -1325,7 +1448,6 @@ function initEvents() {
     $("detailPreviewBg").className = `detail-preview-stage ${btn.dataset.bg}`;
   }));
 
-  // Auth
   $("switchToRegisterBtn").addEventListener("click", () => { $("loginForm").classList.add("hidden"); $("registerForm").classList.remove("hidden"); $("welcomeToLogin").classList.add("hidden"); $("welcomeToRegister").classList.remove("hidden"); });
   $("switchToLoginBtn").addEventListener("click", () => { $("loginForm").classList.remove("hidden"); $("registerForm").classList.add("hidden"); $("welcomeToLogin").classList.remove("hidden"); $("welcomeToRegister").classList.add("hidden"); });
   $("loginForm").addEventListener("submit", async (e) => {
@@ -1350,7 +1472,6 @@ function initEvents() {
   $("googleSignInBtn").addEventListener("click", () => signInWithPopup(auth, googleProvider).then(() => { trackEvent("login", { method: "google" }); showView("home", "#home", true); }).catch((e) => showToast(e.message, "error")));
   $("microsoftSignInBtn").addEventListener("click", () => signInWithPopup(auth, microsoftProvider).then(() => { trackEvent("login", { method: "microsoft" }); showView("home", "#home", true); }).catch((e) => showToast(e.message, "error")));
 
-  // Upload
   $("userUploadFile").addEventListener("change", (e) => { const f = e.target.files[0]; if (!f) return; state.uploadFile = f; $("userUploadPreview").src = URL.createObjectURL(f); $("userUploadPreview").classList.remove("hidden"); $("userDropPlaceholder").classList.add("hidden"); });
   $("userUploadForm").addEventListener("submit", async (e) => {
     e.preventDefault(); const ext = $("uExternalUrl").value.trim(); if (!state.uploadFile && !ext) return showToast("Select PNG or URL.", "error");
