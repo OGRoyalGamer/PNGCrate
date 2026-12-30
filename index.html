@@ -39,7 +39,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
-  <link rel="stylesheet" href="style.css?v=20261240" />
+  <link rel="stylesheet" href="style.css?v=20261241" />
 </head>
 <body>
 
@@ -1020,6 +1020,16 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- ===== PNG RIGHT-CLICK / LONG-PRESS QUICK ACTION MENU (Modrinth Style) ===== -->
+  <div id="pngContextMenu" class="png-ctx-menu hidden" role="menu">
+    <button type="button" id="ctxCopyPngBtn" class="ctx-btn ctx-copy m-press-anim" role="menuitem">
+      <i class="fa-regular fa-copy"></i> Copy PNG
+    </button>
+    <button type="button" id="ctxDownloadPngBtn" class="ctx-btn ctx-download m-press-anim" role="menuitem">
+      <i class="fa-solid fa-download"></i> Download
+    </button>
   </div>
 
   <!-- ===== BOTTOM-LEFT LIGHT GREEN BACK-TO-TOP ARROW ===== -->
