@@ -1,1933 +1,1487 @@
-/* ===== SECTION: RESET & SOLID LIGHT GREEN THEME (MODRINTH STYLE) ===== */
-:root {
-  --font-main: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-nav: 'Inter', system-ui, -apple-system, sans-serif;
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+import {
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  signInWithPopup, GoogleAuthProvider, OAuthProvider, sendPasswordResetEmail, signOut,
+  updateProfile, updateEmail, updatePassword, reauthenticateWithCredential,
+  EmailAuthProvider, deleteUser
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
+  query, where, increment, arrayUnion, arrayRemove, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  /* Light Mode (Default) */
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --border: #e2e8f0;
-  --text: #0f172a;
-  --text-muted: #64748b;
+const firebaseConfig = {
+  apiKey: "AIzaSyA2z2VDMUVUD6MokpeHM6HHqYWTGv8zIaw",
+  authDomain: "pngcrate-5db1e.firebaseapp.com",
+  projectId: "pngcrate-5db1e",
+  storageBucket: "pngcrate-5db1e.firebasestorage.app",
+  messagingSenderId: "428514112762",
+  appId: "1:428514112762:web:2b4170d3b0c45b9e70c543",
+  measurementId: "G-6CG6BC58GH"
+};
 
-  /* Solid Light Green */
-  --primary: #2ecc71;
-  --primary-hover: #27ae60;
-  --primary-soft: rgba(46, 204, 113, 0.14);
-  --danger: #ef4444;
-  --danger-hover: #dc2626;
-  --verified: #1d9bf0;
+const CLOUDINARY_CLOUD_NAME = "vqdrm0pq";
+const CLOUDINARY_UPLOAD_PRESET = "PNGCrate";
+const ADMIN_EMAIL = "mirzarehanbaig18122006@gmail.com";
+const USER_STORAGE_LIMIT = 100 * 1024 * 1024; // 100 MB
 
-  /* Light Green Footer */
-  --footer-bg: #eefbf3;
-  --footer-border: #c6f0d6;
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const googleProvider = new GoogleAuthProvider();
+const microsoftProvider = new OAuthProvider("microsoft.com");
 
-  /* Checkerboard */
-  --checker-a: #f1f5f9;
-  --checker-b: #e2e8f0;
-
-  /* Skeleton Shimmer Colors (Light) */
-  --skel-base: #e2e8f0;
-  --skel-shine: #f8fafc;
-
-  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.1);
-  --radius: 12px;
-  --radius-sm: 8px;
-  --nav-h: 56px;
-}
-
-/* Modrinth Dark Slate Theme (Exact BG, Cards & 16px Radius) */
-[data-theme="dark"] {
-  --bg: #16181c;
-  --surface: #26292e;
-  --surface-2: #31353c;
-  --border: #3a3f47;
-  --text: #ecf0f1;
-  --text-muted: #9ba3b0;
-  --primary-soft: rgba(46, 204, 113, 0.18);
-  --footer-bg: #121417;
-  --footer-border: #26292e;
-  --checker-a: #1d2025;
-  --checker-b: #282c33;
-  --skel-base: #26292e;
-  --skel-shine: #31353c;
-  --radius: 16px;
-  --radius-sm: 10px;
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.32);
-  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
+function trackEvent(eventName, params = {}) {
+  try { logEvent(analytics, eventName, params); } catch (e) {}
 }
 
-/* ===== FULL MODRINTH DARK THEME OVERRIDES (ALL SECTIONS & OPTIONS) ===== */
-[data-theme="dark"] .navbar {
-  background: #1e2126;
-  border-bottom: 1px solid #2f343d;
-}
-[data-theme="dark"] #view-home .hero-section {
-  background: linear-gradient(180deg, #1a1d22 0%, #16181c 100%);
-  border-bottom: 1px solid #262a31;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-}
-[data-theme="dark"] .hero-search-box,
-[data-theme="dark"] .search-suggestions,
-[data-theme="dark"] .panel-card,
-[data-theme="dark"] .png-card,
-[data-theme="dark"] .upload-showcase-card,
-[data-theme="dark"] .settings-tabs,
-[data-theme="dark"] .modal-card,
-[data-theme="dark"] .profile-dropdown,
-[data-theme="dark"] .profile-hover-card,
-[data-theme="dark"] .mobile-drawer,
-[data-theme="dark"] .auth-card,
-[data-theme="dark"] .maintenance-card {
-  background: #26292e;
-  border-color: #3a3f47;
-  border-radius: 16px;
-}
-[data-theme="dark"] .contact-info-box,
-[data-theme="dark"] .storage-card-box,
-[data-theme="dark"] .auto-specs-card,
-[data-theme="dark"] .drop-zone,
-[data-theme="dark"] .theme-stack-card,
-[data-theme="dark"] .tag-input-wrap,
-[data-theme="dark"] .form-group input,
-[data-theme="dark"] .form-group select,
-[data-theme="dark"] .form-group textarea,
-[data-theme="dark"] .input-action-row input,
-[data-theme="dark"] .auth-input-group input {
-  background: #16181c;
-  border-color: #2f343d;
-  color: #e6edf3;
-}
-[data-theme="dark"] .suggestion-item:hover,
-[data-theme="dark"] .dropdown-item:hover,
-[data-theme="dark"] .settings-tab:hover,
-[data-theme="dark"] .drawer-link:hover,
-[data-theme="dark"] .flat-action-btn:hover,
-[data-theme="dark"] .btn-ghost:hover {
-  background: #262a31;
-}
-[data-theme="dark"] .flat-action-btn,
-[data-theme="dark"] .btn-ghost,
-[data-theme="dark"] .btn-follow,
-[data-theme="dark"] .social-auth-btn,
-[data-theme="dark"] .tag-pill {
-  background: #262a31;
-  border-color: #2f343d;
-  color: #e6edf3;
-}
-[data-theme="dark"] .auth-form-panel {
-  background: #1e2126;
-}
-[data-theme="dark"] .site-footer {
-  background: #121417;
-  border-top: 1px solid #262a31;
-}
-[data-theme="dark"] .footer-grid {
-  border-bottom-color: #262a31;
-}
-[data-theme="dark"] .site-footer a:hover {
-  color: #2ecc71;
-}
-[data-theme="dark"] .card-save-btn {
-  background: rgba(22, 24, 28, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+const LEGAL_CONTENT = {
+  terms: {
+    title: "Terms of Service",
+    body: `<p>Welcome to PNGCrate. By accessing or using our website, you agree to these Terms of Service.</p><h3>1. Free Usage</h3><p>All PNG resources on PNGCrate are provided for personal and creator projects unless otherwise specified.</p><h3>2. User Uploads</h3><p>You must own the rights to any PNG or URL you upload.</p>`
+  },
+  privacy: {
+    title: "Privacy Policy",
+    body: `<p>Your privacy matters to us.</p><h3>1. Information We Collect</h3><p>We store your display name, unique username, email, and profile photo via Firebase Authentication and Firestore.</p><h3>2. Contact</h3><p>For data removal requests, email us at info@pngcrate.com.</p>`
+  },
+  license: {
+    title: "License Terms & Fan Content Disclaimer",
+    body: `
+      <div class="wiki-header-meta">
+        <span class="wiki-badge"><i class="fa-solid fa-circle-info"></i> Unofficial Showcase</span>
+        <span>Last updated: December 2026</span>
+      </div>
+      <div class="wiki-layout">
+        <aside class="wiki-toc">
+          <h4>Contents</h4>
+          <a href="#lic-ownership">1. Ownership & Credits</a>
+          <a href="#lic-purpose">2. Purpose of This Site</a>
+          <a href="#lic-freeuse">3. Free Use & No Selling</a>
+          <a href="#lic-trademark">4. Official Rights</a>
+          <a href="#lic-contact">5. Copyright Contact</a>
+        </aside>
+        <div class="wiki-content">
+          <div class="wiki-cards-row">
+            <div class="wiki-info-card">
+              <div class="wiki-info-icon"><i class="fa-solid fa-ban"></i></div>
+              <h4>No Buying or Selling</h4>
+              <p>We never sell, monetize as packs, or charge for these PNGs.</p>
+            </div>
+            <div class="wiki-info-card">
+              <div class="wiki-info-icon"><i class="fa-solid fa-cube"></i></div>
+              <h4>Credits to Mojang</h4>
+              <p>All official Minecraft assets and designs belong to Mojang Studios.</p>
+            </div>
+            <div class="wiki-info-card">
+              <div class="wiki-info-icon"><i class="fa-solid fa-users"></i></div>
+              <h4>For Creators & Players</h4>
+              <p>Collected in one place so players can browse and use them freely.</p>
+            </div>
+          </div>
+
+          <section id="lic-ownership" class="wiki-section">
+            <h3>1. Ownership & Credits</h3>
+            <p>PNGCrate does not own the Minecraft items, textures, or game assets showcased on this website. All original Minecraft artwork, names, and assets belong to <strong>Mojang Studios</strong> and <strong>Microsoft</strong>, and full credit goes to them.</p>
+          </section>
+
+          <section id="lic-purpose" class="wiki-section">
+            <h3>2. Purpose of This Site</h3>
+            <p>This website is built purely as a free, organized showcase so Minecraft creators, YouTubers, editors, and players can view and download transparent PNGs in one place for thumbnails, videos, and personal projects.</p>
+          </section>
+
+          <section id="lic-freeuse" class="wiki-section">
+            <h3>3. Free Use & No Selling</h3>
+            <p>We do not buy, sell, or claim ownership over any Minecraft PNG shown here. Visitors may not resell unmodified PNG files or claim them as their own official product.</p>
+          </section>
+
+          <section id="lic-trademark" class="wiki-section">
+            <h3>4. Trademarks & Official Rights</h3>
+            <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. All trademarks remain the property of their respective owners.</p>
+          </section>
+
+          <section id="lic-contact" class="wiki-section" style="border-bottom:none;margin-bottom:0;padding-bottom:0;">
+            <h3>5. Takedown / Copyright Contact</h3>
+            <div class="wiki-contact-box">
+              <div>
+                <strong>Have a copyright concern or removal request?</strong>
+                <p>If any image should be credited differently or removed, email us and we will respond promptly: <b>info@pngcrate.com</b></p>
+              </div>
+              <a class="wiki-mail-btn m-press-anim" href="mailto:info@pngcrate.com?subject=PNGCrate%20Copyright%20or%20Credit%20Request">
+                <i class="fa-regular fa-envelope"></i> Contact Email
+              </a>
+            </div>
+          </section>
+        </div>
+      </div>
+    `
+  }
+};
+
+async function uploadToCloudinary(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`);
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100)); };
+    xhr.onload = () => xhr.status === 200 ? resolve(JSON.parse(xhr.responseText).secure_url) : reject(new Error("Upload failed."));
+    xhr.onerror = () => reject(new Error("Network error."));
+    xhr.send(formData);
+  });
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  -webkit-tap-highlight-color: transparent;
+const state = {
+  user: null, userDoc: null, authReady: false, dataReady: false, pngs: [],
+  categories: ["Minecraft", "Gaming", "Arrows", "Effects", "UI & Icons", "Templates"],
+  siteConfig: {
+    perPage: 20, maintenanceMode: false, announcementEnabled: false, announcementText: "",
+    copyright: "© 2026 PNGCrate – All Rights Reserved. Contact Email: info@pngcrate.com",
+    contactEmail: "info@pngcrate.com",
+    socials: { youtube: "https://youtube.com/@RoyalGamerRG06", instagram: "https://instagram.com", facebook: "https://facebook.com", x: "https://x.com", pinterest: "https://pinterest.com" }
+  },
+  searchQuery: "", currentPage: 1, activePng: null, uploadTags: [], uploadFile: null,
+  uploadSpecs: { width: 0, height: 0, sizeText: "", format: "PNG" }
+};
+let cropperInstance = null;
+const $ = (id) => document.getElementById(id);
+const escapeHtml = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({
+  "&": "&",
+  "<": "<",
+  ">": ">",
+  '"': "",
+  "": ""
+}[m]));
+const normalizeUsername = (r = "") => r.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+const formatBytes = (b) => (!b ? "0 KB" : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(2)} MB`);
+
+// ===== FAST SKELETON SHIMMER (ALL NON-HOME REFRESHES) =====
+const initialHash = (window.location.hash || "#home").toLowerCase();
+const isNonHomeInitial = initialHash && initialHash !== "#home" && initialHash !== "#";
+if (isNonHomeInitial) {
+  $("skeletonOverlay")?.classList.remove("hidden");
+}
+function tryHideSkeleton() {
+  if (!state.authReady || !state.dataReady) return;
+  const bar = $("topProgressBar");
+  if (bar) {
+    bar.style.transition = "width 0.18s ease, opacity 0.18s ease";
+    bar.style.width = "100%";
+  }
+  setTimeout(() => {
+    document.documentElement.classList.remove(
+      "is-loading-route",
+      "skel-route-detail",
+      "skel-route-profile",
+      "skel-route-settings",
+      "skel-route-license"
+    );
+    $("skeletonOverlay")?.classList.add("hidden");
+    if (bar) {
+      bar.classList.remove("active");
+      bar.style.width = "0%";
+    }
+  }, 120);
 }
 
-html { scroll-behavior: smooth; font-size: 16px; }
-
-body {
-  font-family: var(--font-main);
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  line-height: 1.5;
-  overflow-x: hidden;
-  transition: background 0.2s ease, color 0.2s ease;
+// ===== INSTANT TOP BLUE LOADING BAR (No Lag, Smooth Slide) =====
+let barTimer = null;
+function runTopBlueLoader(callback) {
+  const bar = $("topProgressBar");
+  callback?.();
+  if (!bar) return;
+  if (barTimer) clearTimeout(barTimer);
+  bar.style.transition = "none";
+  bar.style.width = "0%";
+  bar.classList.add("active");
+  requestAnimationFrame(() => {
+    bar.style.transition = "width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease";
+    bar.style.width = "100%";
+  });
+  barTimer = setTimeout(() => {
+    bar.classList.remove("active");
+    bar.style.width = "0%";
+  }, 400);
 }
 
-a { color: inherit; text-decoration: none; }
-button, input, select, textarea { font-family: inherit; color: inherit; }
-button { cursor: pointer; border: none; background: none; outline: none; }
-img { max-width: 100%; display: block; }
-.hidden { display: none !important; }
-
-.container {
-  width: 100%;
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 0 20px;
+let toastTimer = null;
+function showToast(msg, type = "success") {
+  const wrap = $("toastContainer");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  if (toastTimer) clearTimeout(toastTimer);
+  const el = document.createElement("div");
+  el.className = `toast ${type === "error" ? "error" : ""}`;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  toastTimer = setTimeout(() => el.remove(), 3000);
 }
 
-/* ===== MODRINTH CLICK PRESS ANIMATION ===== */
-.m-press-anim {
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-}
-.m-press-anim:active {
-  transform: scale(0.94);
-}
-
-/* ===== TOP BLUE LOADING BAR (Profile Navigation) ===== */
-.top-progress-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  width: 0%;
-  background: #1d9bf0;
-  z-index: 9999;
-  opacity: 0;
-  pointer-events: none;
-  transition: width 0.35s ease, opacity 0.2s ease;
-}
-.top-progress-bar.active {
-  opacity: 1;
+function customConfirm(title, message, okText = "Confirm") {
+  return new Promise((resolve) => {
+    $("confirmModalTitle").textContent = title;
+    $("confirmModalMessage").textContent = message;
+    $("confirmOkBtn").textContent = okText;
+    $("confirmModal").classList.remove("hidden");
+    const done = (v) => { $("confirmModal").classList.add("hidden"); resolve(v); };
+    $("confirmOkBtn").onclick = () => done(true);
+    $("confirmCancelBtn").onclick = () => done(false);
+  });
 }
 
-/* Instant route reload: show skeleton & block Home flash before JS loads */
-html.is-loading-route .skeleton-overlay {
-  display: flex !important;
-}
-html.is-loading-route #topProgressBar {
-  opacity: 1;
-  width: 65%;
-  transition: width 0.45s ease;
-}
-
-/* Show ONLY the matching skeleton layout for the refreshed route */
-.skel-detail-layout,
-.skel-profile-layout,
-.skel-settings-layout {
-  display: none;
-}
-html.skel-route-detail .skel-detail-layout { display: grid; }
-html.skel-route-profile .skel-profile-layout { display: block; padding-top: 34px; padding-bottom: 48px; }
-html.skel-route-settings .skel-settings-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; padding-top: 34px; padding-bottom: 48px; max-width: 1020px; }
-
-/* Profile Skeleton Parts */
-.skel-prof-header { display: flex; align-items: center; gap: 18px; margin-bottom: 24px; }
-.skel-prof-avatar { width: 72px; height: 72px; border-radius: 50%; flex-shrink: 0; }
-.skel-prof-lines { display: flex; flex-direction: column; gap: 10px; flex: 1; }
-.skel-prof-name { width: 190px; height: 24px; border-radius: 6px; }
-.skel-prof-handle { width: 120px; height: 16px; border-radius: 6px; }
-.skel-prof-tab { width: 130px; height: 26px; border-radius: 6px; margin-bottom: 20px; }
-.skel-png-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
-.skel-png-card { aspect-ratio: 1 / 1; border-radius: 12px; }
-
-/* Settings Skeleton Parts */
-.skel-set-sidebar { height: 240px; border-radius: 16px; }
-.skel-set-panel { height: 340px; border-radius: 16px; }
-
-@media (max-width: 780px) {
-  html.skel-route-settings .skel-settings-layout { grid-template-columns: 1fr; }
-  .skel-set-sidebar { display: none; }
-}
-@media (max-width: 720px) {
-  .skel-png-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+function applyTheme(pref = "dark") {
+  const resolved = pref === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : pref;
+  document.documentElement.setAttribute("data-theme", resolved);
+  localStorage.setItem("pngcrate-theme-last", pref);
+  document.querySelectorAll("[data-theme-choice]").forEach((b) => b.classList.toggle("active", b.dataset.themeChoice === pref));
+  const isDark = resolved === "dark";
+  document.querySelectorAll(".theme-switch").forEach((sw) => sw.setAttribute("aria-checked", String(isDark)));
 }
 
-/* ===== YOUTUBE-STYLE SHIMMER SKELETON OVERLAY ===== */
-.skeleton-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 5000;
-  background: var(--bg);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
+function toggleDarkModeSwitch() {
+  const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  const next = current === "dark" ? "light" : "dark";
+  applyTheme(next);
+  if (state.user) localStorage.setItem(`pngcrate-theme-${state.user.uid}`, next);
+  showToast(next === "dark" ? "Dark Mode On" : "Light Mode On");
 }
-.skel-navbar {
-  height: var(--nav-h);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-}
-.skel-nav-inner {
-  width: 100%;
-  max-width: 1420px;
-  height: 100%;
-  margin: 0 auto;
-  padding: 0 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.skel-nav-right {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-.skel-box {
-  background: linear-gradient(90deg, var(--skel-base) 25%, var(--skel-shine) 50%, var(--skel-base) 75%);
-  background-size: 200% 100%;
-  animation: skelShimmer 1.4s infinite linear;
-  border-radius: 6px;
-}
-@keyframes skelShimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-.skel-logo { width: 120px; height: 28px; }
-.skel-nav-link { width: 62px; height: 18px; }
-.skel-avatar-sm { width: 34px; height: 34px; border-radius: 50%; }
-.skel-avatar-md { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; }
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  if (state.user && (localStorage.getItem(`pngcrate-theme-${state.user.uid}`) || "dark") === "system") applyTheme("system");
+});
 
-.skel-detail-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 40px;
-  padding-top: 38px;
-  padding-bottom: 48px;
-}
-.skel-left { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.skel-stage { width: 100%; height: 380px; border-radius: var(--radius); }
-.skel-swatches { display: flex; gap: 10px; }
-.skel-dot { width: 28px; height: 28px; border-radius: 50%; }
-
-.skel-right { display: flex; flex-direction: column; gap: 16px; }
-.skel-title { width: 72%; height: 30px; }
-.skel-line { width: 100%; height: 16px; }
-.skel-line.short { width: 58%; }
-.skel-btn-lg { width: 100%; height: 48px; margin-top: 4px; }
-.skel-row { display: flex; gap: 10px; }
-.skel-pill { width: 92px; height: 36px; }
-.skel-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 12px 0; }
-.skel-info { width: 100%; height: 44px; }
-.skel-creator { display: flex; align-items: center; gap: 12px; padding-top: 8px; }
-.skel-creator-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-
-/* ===== BOTTOM-RIGHT BACK-TO-TOP ARROW ===== */
-.back-to-top-btn {
-  position: fixed;
-  right: 20px;
-  bottom: 24px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--primary);
-  color: #000000;
-  font-size: 1.05rem;
-  display: none;
-  place-items: center;
-  box-shadow: var(--shadow-md);
-  z-index: 320;
-}
-.back-to-top-btn.show {
-  display: grid;
-}
-.back-to-top-btn:hover { background: var(--primary-hover); }
-
-/* ===== ANNOUNCEMENT & MAINTENANCE ===== */
-.announcement-bar {
-  background: var(--primary);
-  color: #000000;
-  font-size: 0.88rem;
-  font-weight: 600;
-  padding: 8px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-}
-.icon-btn-lite { color: #000000; font-size: 1rem; }
-
-.maintenance-overlay {
-  position: fixed;
-  inset: 0;
-  background: var(--bg);
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-.maintenance-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 40px 28px;
-  max-width: 460px;
-  text-align: center;
-  box-shadow: var(--shadow-md);
-}
-.maintenance-icon { font-size: 2.8rem; color: var(--primary); margin-bottom: 14px; }
-
-/* ===== NAVBAR (PC: Tabs | Mobile: Menu Icon Left of Profile) ===== */
-.navbar {
-  position: sticky;
-  top: 0;
-  z-index: 200;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-.navbar-inner {
-  width: 100%;
-  max-width: 1420px;
-  height: var(--nav-h);
-  margin: 0 auto;
-  padding: 0 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+async function isUsernameTaken(username, excludeUid = null) {
+  const clean = normalizeUsername(username);
+  if (!clean) return true;
+  const snap = await getDocs(query(collection(db, "users"), where("username", "==", clean)));
+  return !snap.empty && snap.docs.some((d) => d.id !== excludeUid);
 }
 
-.brand-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 800;
-  font-size: 1.48rem;
-  line-height: 1;
-  flex-shrink: 0;
+// ===== MOBILE DRAWER OPEN / CLOSE =====
+function openMobileDrawer() {
+  document.body.classList.add("drawer-open");
+  $("mobileDrawerBackdrop")?.classList.remove("hidden");
+  requestAnimationFrame(() => {
+    $("mobileDrawerBackdrop")?.classList.add("open");
+    $("mobileDrawer")?.classList.add("open");
+  });
 }
-.logo-img { width: 38px; height: 38px; border-radius: 8px; object-fit: contain; flex-shrink: 0; }
-.logo-text span { color: var(--primary); }
-
-.navbar-right {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  min-width: 0;
-}
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  font-family: var(--font-nav);
-}
-.nav-link {
-  font-size: 0.98rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  white-space: nowrap;
-  transition: color 0.15s;
-}
-.nav-link:hover, .nav-link.active { color: var(--primary); }
-
-.mobile-menu-btn {
-  display: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  font-size: 1.2rem;
-  color: var(--text);
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s, color 0.15s;
-}
-.mobile-menu-btn:active { background: var(--primary-soft); color: var(--primary); }
-
-.btn-signin {
-  padding: 8px 22px;
-  border-radius: 8px;
-  background: var(--primary);
-  color: #000000;
-  font-family: var(--font-nav);
-  font-weight: 700;
-  font-size: 0.94rem;
-  white-space: nowrap;
-  transition: background 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
-}
-.btn-signin:hover {
-  background: var(--primary-hover);
-  color: #000000;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+function closeMobileDrawer() {
+  document.body.classList.remove("drawer-open");
+  $("mobileDrawerBackdrop")?.classList.remove("open");
+  $("mobileDrawer")?.classList.remove("open");
+  setTimeout(() => $("mobileDrawerBackdrop")?.classList.add("hidden"), 280);
 }
 
-.profile-dropdown-wrap { position: relative; flex-shrink: 0; }
-.profile-avatar-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 2px solid var(--border);
-  display: block;
-}
-.profile-avatar-btn:hover { border-color: var(--primary); }
-.profile-avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
-
-/* ===== PC HOVER PROFILE MINI CARD (ONLY Profile + Followers + Uploads) ===== */
-.profile-hover-card {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  width: 210px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: var(--shadow-md);
-  padding: 16px 14px 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  z-index: 340;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(-4px);
-  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
-}
-.hover-card-avatar {
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--primary);
-  margin-bottom: 8px;
-}
-.hover-card-handle {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 12px;
-  word-break: break-all;
-}
-.hover-card-stats {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-}
-.hover-stat-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-.hover-stat-label {
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-.hover-stat-value {
-  font-size: 1rem;
-  font-weight: 800;
-  color: var(--text);
+function updateActiveNav(viewName) {
+  document.querySelectorAll(".nav-link, .drawer-link").forEach((el) => {
+    el.classList.toggle("active", el.dataset.nav === viewName);
+  });
 }
 
-/* Hover card only on PC, hidden when dropdown is open */
-@media (hover: hover) and (pointer: fine) {
-  .profile-dropdown-wrap:hover:not(.dropdown-open) .profile-hover-card {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
+// ===== UNSAVED SETTINGS CHANGES GUARD =====
+let isSettingsDirty = false;
+let pendingNavAction = null;
+
+function markSettingsDirty() {
+  if ($("view-settings")?.classList.contains("active")) {
+    isSettingsDirty = true;
+  }
+}
+function clearSettingsDirty() {
+  isSettingsDirty = false;
+}
+function openUnsavedModal(onProceed) {
+  pendingNavAction = onProceed;
+  $("unsavedChangesModal")?.classList.remove("hidden");
+}
+
+function showView(viewName, hashOverride = null, push = true) {
+  if (push && viewName !== "settings" && isSettingsDirty && $("view-settings")?.classList.contains("active")) {
+    openUnsavedModal(() => {
+      clearSettingsDirty();
+      showView(viewName, hashOverride, push);
+    });
+    return;
+  }
+  const apply = () => {
+    document.querySelectorAll(".page-view").forEach((v) => v.classList.remove("active"));
+    $(`view-${viewName}`)?.classList.add("active");
+    updateActiveNav(viewName);
+    if (hashOverride && window.location.hash !== hashOverride) window.history[push ? "pushState" : "replaceState"](null, "", hashOverride);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    $("profileDropdown")?.classList.add("hidden");
+    $("loggedInActions")?.classList.remove("dropdown-open");
+    closeMobileDrawer();
+    trackEvent("page_view", { page_title: viewName, page_location: window.location.href });
+  };
+  if (!push) {
+    apply();
+  } else {
+    runTopBlueLoader(apply);
   }
 }
 
-/* ===== PROFILE CLICK DROPDOWN (ONLY 3 Options: Profile, Settings, Logout) ===== */
-.profile-dropdown {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  width: 190px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: var(--shadow-md);
-  padding: 6px;
-  z-index: 350;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.dropdown-divider { height: 1px; background: var(--border); margin: 4px 6px; }
-.dropdown-item {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-align: left;
-  color: var(--text);
-}
-.dropdown-item i { width: 16px; text-align: center; color: var(--text-muted); }
-.dropdown-item:hover { background: var(--surface-2); color: var(--primary); }
-.dropdown-item:hover i { color: var(--primary); }
-.dropdown-item.logout-red { color: var(--danger); }
-.dropdown-item.logout-red i { color: var(--danger); }
-.dropdown-item.logout-red:hover { background: rgba(239, 68, 68, 0.14); color: var(--danger); }
-
-/* ===== MOBILE SLIDE-IN DRAWER ===== */
-.drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-  z-index: 400;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.28s ease;
-}
-.drawer-backdrop.open { opacity: 1; pointer-events: auto; }
-
-body.drawer-open {
-  overflow: hidden;
-  touch-action: none;
-}
-
-.mobile-drawer {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 100vh;
-  height: 100dvh;
-  width: 268px;
-  max-width: 82vw;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
-  z-index: 450;
-  display: flex;
-  flex-direction: column;
-  box-shadow: var(--shadow-md);
-  transform: translateX(-100%);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.mobile-drawer.open { transform: translateX(0); }
-
-.drawer-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
-}
-.drawer-close-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  font-size: 1.15rem;
-  color: var(--text-muted);
-  display: grid;
-  place-items: center;
-}
-.drawer-close-btn:active { background: var(--surface-2); }
-
-.drawer-nav { display: flex; flex-direction: column; padding: 12px; gap: 6px; }
-.drawer-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  font-size: 0.96rem;
-  font-weight: 600;
-  color: var(--text);
-  text-align: left;
-}
-.drawer-link i { width: 20px; text-align: center; font-size: 1.05rem; }
-.drawer-link:active, .drawer-link.active { background: var(--primary-soft); color: var(--primary); }
-
-/* ===== SUN / MOON DARK MODE TOGGLE SWITCH ===== */
-.theme-switch {
-  position: relative;
-  width: 54px;
-  height: 28px;
-  border-radius: 999px;
-  background: #e2e8f0;
-  border: 1.5px solid #cbd5e1;
-  padding: 2px;
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: background 0.22s ease, border-color 0.22s ease;
-}
-[data-theme="dark"] .theme-switch {
-  background: #262a31;
-  border-color: #3a404b;
-}
-.theme-switch-thumb {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
-  display: grid;
-  place-items: center;
-  font-size: 0.78rem;
-  transform: translateX(0);
-  transition: transform 0.22s ease, background 0.22s ease;
-}
-[data-theme="dark"] .theme-switch-thumb {
-  transform: translateX(25px);
-  background: #16181c;
-}
-.theme-switch .icon-sun { color: #f59e0b; display: block; }
-.theme-switch .icon-moon { color: #93c5fd; display: none; }
-[data-theme="dark"] .theme-switch .icon-sun { display: none; }
-[data-theme="dark"] .theme-switch .icon-moon { display: block; }
-
-.drawer-theme-section {
-  margin-top: auto;
-  padding: 0 14px 18px;
-}
-.drawer-divider {
-  height: 1px;
-  background: var(--border);
-  margin-bottom: 14px;
-}
-.drawer-theme-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 4px 2px;
-}
-.drawer-theme-label {
-  font-size: 0.94rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
-/* ===== HOME HERO GRADIENT ===== */
-#view-home .hero-section {
-  position: relative;
-  background: linear-gradient(180deg, #dcfce7 0%, #f0fdf4 55%, var(--bg) 100%);
-  padding: 54px 0 38px;
-  border-bottom-left-radius: 50% 24px;
-  border-bottom-right-radius: 50% 24px;
-  text-align: center;
-}
-[data-theme="dark"] #view-home .hero-section {
-  background: linear-gradient(180deg, #12261c 0%, #141d19 55%, var(--bg) 100%);
-}
-.hero-inner { max-width: 860px; display: flex; flex-direction: column; align-items: center; }
-.hero-title { font-size: clamp(1.55rem, 3.2vw, 2.35rem); font-weight: 800; line-height: 1.25; margin-bottom: 10px; }
-.hero-subtitle { color: var(--text-muted); font-size: clamp(0.9rem, 1.6vw, 1.04rem); margin-bottom: 24px; }
-
-.hero-search-wrap { position: relative; width: 100%; max-width: 680px; }
-.hero-search-box {
-  display: flex;
-  align-items: center;
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: 10px;
-  height: 50px;
-  overflow: hidden;
-  padding-left: 16px;
-  box-shadow: var(--shadow-sm);
-}
-.hero-search-box:focus-within { border-color: var(--primary); }
-.hero-search-input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  background: transparent;
-  outline: none;
-  font-size: 0.96rem;
-}
-.search-clear-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 6px;
-  display: grid;
-  place-items: center;
-  color: var(--text-muted);
-  margin-right: 4px;
-  flex-shrink: 0;
-}
-.search-clear-btn:hover { background: var(--surface-2); color: var(--text); }
-.hero-search-btn {
-  height: 100%;
-  width: 58px;
-  background: var(--primary);
-  color: #000000;
-  font-size: 1.05rem;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-.hero-search-btn:hover { background: var(--primary-hover); }
-
-.search-suggestions {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: var(--shadow-md);
-  list-style: none;
-  z-index: 250;
-  text-align: left;
-  overflow: hidden;
-}
-.suggestion-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 14px;
-  cursor: pointer;
-  font-size: 0.92rem;
-}
-.suggestion-item:hover { background: var(--surface-2); }
-.suggestion-item i { color: var(--text-muted); font-size: 0.85rem; }
-
-/* ===== MAIN VIEWS & PNG GRID ===== */
-.app-main { flex: 1; display: flex; flex-direction: column; }
-.page-view { display: none; flex: 1; padding-bottom: 48px; }
-.page-view.active { display: block; }
-.page-view:not(#view-home) { padding-top: 28px; }
-.gallery-section { padding-top: 22px; }
-
-.png-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
-.png-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: pointer; display: flex; flex-direction: column; transition: transform 0.16s, border-color 0.18s; }
-.png-card:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: var(--shadow-md); }
-.png-card-stage { position: relative; aspect-ratio: 1 / 1; padding: 6px; display: flex; align-items: center; justify-content: center; background-color: var(--checker-a); background-image: linear-gradient(45deg, var(--checker-b) 25%, transparent 25%), linear-gradient(-45deg, var(--checker-b) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--checker-b) 75%), linear-gradient(-45deg, transparent 75%, var(--checker-b) 75%); background-size: 14px 14px; background-position: 0 0, 0 7px, 7px -7px, -7px 0; }
-.png-card-stage img { width: 100%; height: 100%; object-fit: contain; }
-.card-save-btn { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 6px; background: rgba(22, 24, 28, 0.78); color: #fff; display: grid; place-items: center; font-size: 0.82rem; }
-.card-save-btn:hover, .card-save-btn.saved { background: var(--primary); color: #000000; }
-.png-card-body { padding: 9px 10px; }
-.png-card-title { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-/* ===== PAGINATION (Modrinth Style — Light Green & Black Text) ===== */
-.pagination-bar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 32px;
-  flex-wrap: wrap;
-}
-.page-btn {
-  min-width: 36px;
-  height: 36px;
-  padding: 0 10px;
-  border-radius: 999px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  background: transparent;
-  display: inline-grid;
-  place-items: center;
-  transition: background 0.14s ease, color 0.14s ease, transform 0.12s ease;
-}
-.page-btn:hover:not(:disabled) {
-  background: var(--surface-2);
-  color: var(--text);
-}
-.page-btn:active:not(:disabled) {
-  transform: scale(0.92);
-}
-.page-btn.active {
-  background: var(--primary);
-  color: #000000;
-}
-.page-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-.page-ellipsis {
-  color: var(--text-muted);
-  padding: 0 4px;
-  font-weight: 700;
-}
-.coming-soon-wrap { display: flex; align-items: center; justify-content: center; min-height: 55vh; }
-.coming-soon-box { max-width: 520px; text-align: center; padding: 20px; }
-.coming-soon-icon { width: 72px; height: 72px; border-radius: 16px; background: var(--primary-soft); color: var(--primary); font-size: 2rem; display: grid; place-items: center; margin: 0 auto 18px; }
-.coming-soon-badge { display: inline-block; padding: 4px 14px; border-radius: 6px; background: var(--primary); color: #000000; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; margin-bottom: 12px; }
-.coming-soon-box h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 10px; }
-.coming-soon-box p { color: var(--text-muted); font-size: 0.96rem; margin-bottom: 22px; }
-
-/* ===== DETAIL PAGE ===== */
-.detail-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: start; }
-.detail-left { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.detail-preview-stage { width: 100%; min-height: 360px; padding: 30px; border-radius: var(--radius); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
-.detail-preview-stage img { max-height: 440px; object-fit: contain; }
-.bg-checker { background-color: var(--checker-a); background-image: linear-gradient(45deg, var(--checker-b) 25%, transparent 25%), linear-gradient(-45deg, var(--checker-b) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--checker-b) 75%), linear-gradient(-45deg, transparent 75%, var(--checker-b) 75%); background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0; }
-.bg-dark { background: #16181c; }
-.bg-light { background: #ffffff; }
-.bg-toggle-row { display: flex; gap: 10px; }
-.bg-toggle { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); padding: 2px; }
-.bg-toggle.active { border-color: var(--primary); }
-.swatch { display: block; width: 100%; height: 100%; border-radius: 50%; }
-.swatch-checker { background: repeating-conic-gradient(#cbd5e1 0% 25%, #fff 0% 50%) 50% / 8px 8px; }
-.swatch-dark { background: #16181c; }
-.swatch-light { background: #f8fafc; border: 1px solid #cbd5e1; }
-.detail-right { display: flex; flex-direction: column; gap: 18px; }
-.detail-title { font-size: 1.65rem; font-weight: 800; line-height: 1.25; }
-.detail-description { color: var(--text-muted); font-size: 0.96rem; }
-.btn-download-green { width: 100%; height: 48px; border-radius: 8px; background: var(--primary); color: #000000; font-size: 1rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; }
-.btn-download-green:hover { background: var(--primary-hover); color: #000000; }
-.detail-action-row { display: flex; gap: 10px; flex-wrap: wrap; }
-.flat-action-btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-size: 0.88rem; font-weight: 600; }
-.flat-action-btn:hover { border-color: var(--primary); color: var(--primary); }
-.flat-action-btn.liked { border-color: var(--danger); color: var(--danger); }
-.flat-action-btn.liked i { color: var(--danger); }
-.flat-action-btn.saved { background: var(--primary); color: #000000; border-color: var(--primary); }
-.flat-info-section { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 16px 0; }
-.flat-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 18px; }
-.flat-info-item { display: flex; flex-direction: column; font-size: 0.88rem; }
-.flat-info-item span { color: var(--text-muted); font-size: 0.8rem; }
-.detail-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.tag-pill { padding: 4px 12px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.8rem; font-weight: 500; }
-.flat-creator-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 6px; }
-.creator-click-area { display: flex; align-items: center; gap: 12px; cursor: pointer; min-width: 0; }
-.creator-click-area.non-clickable { cursor: default; }
-.creator-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
-.creator-name-row, .pub-name-row { display: flex; align-items: center; gap: 6px; }
-.verified-tick { color: var(--verified); font-size: 0.95rem; }
-.creator-handle, .pub-handle { font-size: 0.84rem; color: var(--text-muted); }
-.btn-follow { padding: 8px 20px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.86rem; font-weight: 700; color: var(--text); }
-.btn-follow.following { background: var(--primary); color: #000000; border-color: var(--primary); }
-.related-section { margin-top: 48px; }
-.section-heading { font-size: 1.2rem; font-weight: 800; margin-bottom: 16px; }
-
-/* ===== UPLOAD SHOWCASE ===== */
-.upload-showcase-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; box-shadow: var(--shadow-md); }
-.upload-showcase-left { display: flex; flex-direction: column; gap: 14px; text-align: center; }
-.upload-brand-icon { width: 54px; height: 54px; border-radius: 14px; background: var(--primary-soft); color: var(--primary); font-size: 1.6rem; display: grid; place-items: center; margin: 0 auto; }
-.upload-showcase-left h2 { font-size: 1.35rem; font-weight: 800; }
-.upload-showcase-left p { font-size: 0.88rem; color: var(--text-muted); }
-.upload-showcase-right { display: flex; flex-direction: column; gap: 14px; }
-.drop-zone { display: flex; align-items: center; justify-content: center; min-height: 250px; border: 2px dashed var(--border); border-radius: var(--radius); background: var(--bg); padding: 20px; cursor: pointer; text-align: center; }
-.drop-zone:hover { border-color: var(--primary); }
-.drop-placeholder i { font-size: 2.4rem; color: var(--primary); margin-bottom: 8px; }
-.drop-preview { max-height: 230px; object-fit: contain; }
-.auto-specs-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-size: 0.84rem; }
-.auto-specs-card span { display: block; color: var(--text-muted); }
-.tag-input-wrap { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg); }
-.tags-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.tag-chip-edit { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; background: var(--primary); color: #000000; font-size: 0.8rem; font-weight: 700; }
-.tag-chip-edit button { color: #000000; }
-.tag-input-wrap input { border: none; background: transparent; padding: 4px; flex: 1; min-width: 120px; }
-.upload-progress { display: flex; align-items: center; gap: 10px; font-size: 0.86rem; font-weight: 600; }
-.progress-track { flex: 1; height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
-.progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s; }
-
-/* ===== BUTTONS (Light Green w/ BLACK text, Red for Delete/Logout) ===== */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
-.btn-sm { padding: 8px 14px; font-size: 0.85rem; }
-.btn-lg { padding: 12px 22px; font-size: 0.96rem; }
-.btn-primary { background: var(--primary); color: #000000; }
-.btn-primary:hover { background: var(--primary-hover); color: #000000; }
-.btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-.btn-ghost:hover { background: var(--border); }
-.btn-danger { background: var(--danger); color: #ffffff; }
-.btn-danger:hover { background: var(--danger-hover); color: #ffffff; }
-.back-btn { display: inline-flex; align-items: center; gap: 8px; font-size: 0.92rem; font-weight: 600; color: var(--text-muted); margin-bottom: 18px; }
-.back-btn:hover { color: var(--text); }
-
-/* ===== FORMS & MODRINTH SETTINGS LAYOUT ===== */
-.panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; box-shadow: var(--shadow-sm); }
-.panel-desc { color: var(--text-muted); font-size: 0.92rem; margin: 4px 0 12px; }
-.form-group { display: flex; flex-direction: column; gap: 6px; }
-.form-group label { font-size: 0.88rem; font-weight: 600; }
-.form-group input, .form-group select, .form-group textarea { padding: 10px 12px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--bg); outline: none; font-size: 0.92rem; }
-.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
-.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.stack-form { display: flex; flex-direction: column; gap: 14px; }
-.field-hint { font-size: 0.8rem; color: var(--text-muted); }
-
-.settings-container { max-width: 1020px; }
-.settings-page-title { font-size: 1.85rem; font-weight: 800; margin-bottom: 18px; }
-.settings-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start; }
-.settings-tabs {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 14px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.sidebar-group-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 8px 12px 6px;
-}
-.settings-tab {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  font-size: 0.94rem;
-  font-weight: 700;
-  color: var(--text);
-  text-align: left;
-  white-space: nowrap;
-}
-.settings-tab i {
-  width: 18px;
-  text-align: center;
-  font-size: 0.98rem;
-  color: var(--text-muted);
-}
-.settings-tab:hover {
-  background: var(--surface-2);
-}
-.settings-tab.active {
-  background: rgba(46, 204, 113, 0.18);
-  color: #2ecc71;
-}
-.settings-tab.active i {
-  color: #2ecc71;
-}
-.settings-panels { display: flex; flex-direction: column; gap: 18px; }
-.settings-divider { height: 1px; background: var(--border); margin: 20px 0; }
-.settings-sub { font-size: 0.84rem; color: var(--text-muted); margin-top: 2px; }
-
-/* Profile Photo Editor + Compact Input Widths (Modrinth Style) */
-.profile-photo-editor { display: flex; align-items: center; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
-.set-avatar-img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
-.profile-photo-actions { display: flex; flex-direction: column; gap: 8px; min-width: 170px; }
-#stab-account .form-group input,
-#stab-account .form-group textarea {
-  max-width: 460px;
-  width: 100%;
-}
-
-/* Modrinth Account Security Rows */
-.modrinth-sec-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--border);
-}
-.modrinth-sec-info { flex: 1; min-width: 0; }
-.modrinth-sec-info strong { font-size: 1rem; font-weight: 700; display: block; margin-bottom: 3px; }
-.sec-sub { font-size: 0.82rem; color: var(--text-muted); }
-
-.input-action-row { display: flex; gap: 8px; }
-.input-action-row input {
-  flex: 1;
-  min-width: 0;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1.5px solid var(--border);
-  background: var(--bg);
-  outline: none;
-  font-size: 0.9rem;
-}
-.input-action-row input:focus { border-color: var(--primary); }
-
-.theme-stack { display: flex; flex-direction: column; gap: 10px; }
-.theme-stack-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--bg); text-align: left; }
-.theme-stack-card i { font-size: 1.25rem; color: var(--text-muted); width: 24px; text-align: center; }
-.theme-stack-card strong { display: block; font-size: 0.94rem; }
-.theme-stack-card span { font-size: 0.82rem; color: var(--text-muted); }
-.theme-stack-card:hover { border-color: var(--primary); }
-.theme-stack-card.active { border-color: var(--primary); background: var(--primary-soft); }
-.theme-stack-card.active i { color: var(--primary); }
-
-.storage-card-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-.storage-meta { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 10px; }
-.data-action-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-
-.contact-wrap, .settings-wrap { max-width: 680px; }
-.contact-info-box { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); }
-.contact-info-box i { font-size: 1.5rem; color: var(--primary); }
-.contact-info-box span { display: block; font-size: 0.82rem; color: var(--text-muted); }
-.legal-body { display: flex; flex-direction: column; gap: 14px; color: var(--text-muted); font-size: 0.94rem; line-height: 1.7; }
-.legal-body h3 { color: var(--text); font-size: 1.05rem; margin-top: 8px; }
-
-.uploader-profile-header, .my-profile-header { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; flex-wrap: wrap; }
-.pub-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
-.pub-stats { display: flex; gap: 16px; margin-top: 6px; font-size: 0.9rem; color: var(--text-muted); }
-.pub-tabs-bar { border-bottom: 1px solid var(--border); margin-bottom: 20px; }
-.pub-single-tab { display: inline-block; font-size: 0.94rem; font-weight: 800; color: var(--primary); padding-bottom: 8px; border-bottom: 3px solid var(--primary); }
-
-/* ===== AUTH PAGE ===== */
-.auth-page-view.active { display: flex; min-height: calc(100dvh - var(--nav-h)); padding: 28px 16px; }
-.auth-card { width: 100%; max-width: 860px; margin: auto; background: var(--surface); border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14); display: grid; grid-template-columns: 1fr 1.15fr; overflow: hidden; }
-.auth-welcome-panel { background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%); color: #000000; padding: 40px 28px; display: flex; align-items: center; justify-content: center; text-align: center; }
-.welcome-content h2 { font-size: 1.85rem; font-weight: 800; margin-bottom: 8px; }
-.welcome-content p { opacity: 0.85; margin-bottom: 20px; font-weight: 600; }
-.btn-outline-white { padding: 9px 28px; border-radius: 8px; border: 2px solid #000000; color: #000000; font-weight: 700; }
-.btn-outline-white:hover { background: #000000; color: #ffffff; }
-.auth-form-panel { padding: 38px 36px; display: flex; align-items: center; justify-content: center; }
-.auth-form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 14px; }
-.auth-form h1 { font-size: 1.7rem; font-weight: 800; text-align: center; }
-.auth-input-group { position: relative; }
-.auth-input-group input { width: 100%; padding: 12px 42px 12px 14px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--surface-2); font-size: 0.94rem; outline: none; }
-.auth-input-group input:focus { border-color: var(--primary); background: var(--surface); }
-.input-icon-right { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
-.toggle-password-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; display: grid; place-items: center; color: var(--text-muted); border-radius: 6px; }
-.auth-forgot-link { align-self: center; font-size: 0.85rem; color: var(--text-muted); }
-.btn-auth-submit { width: 100%; padding: 12px; border-radius: 8px; background: var(--primary); color: #000000; font-weight: 700; font-size: 0.96rem; }
-.auth-divider-text { text-align: center; font-size: 0.84rem; color: var(--text-muted); }
-.auth-social-row { display: flex; justify-content: center; gap: 12px; }
-.social-auth-btn { width: 44px; height: 44px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--surface); font-size: 1.1rem; display: grid; place-items: center; }
-
-/* ===== FOOTER ===== */
-.site-footer { background: var(--footer-bg); border-top: 1px solid var(--footer-border); padding: 42px 0 20px; margin-top: auto; }
-.footer-grid { display: grid; grid-template-columns: 1.8fr 1fr 1fr 1fr; gap: 32px; padding-bottom: 28px; border-bottom: 1px solid var(--footer-border); }
-.footer-brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.2rem; margin-bottom: 10px; }
-.footer-desc { font-size: 0.88rem; color: var(--text-muted); max-width: 340px; margin-bottom: 14px; }
-.footer-socials { display: flex; gap: 14px; font-size: 1.25rem; color: var(--text-muted); }
-.footer-col h4 { font-size: 0.86rem; font-weight: 800; margin-bottom: 12px; }
-.footer-col a { display: block; font-size: 0.88rem; color: var(--text-muted); margin-bottom: 8px; }
-.footer-bottom { padding-top: 16px; text-align: center; font-size: 0.83rem; color: var(--text-muted); }
-
-/* ===== MODALS, CROP & TOAST ===== */
-.modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 900; }
-.modal-card { width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; box-shadow: var(--shadow-md); }
-.modal-card.modal-lg { max-width: 520px; }
-.modal-card p { color: var(--text-muted); font-size: 0.92rem; margin: 10px 0 18px; }
-.modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
-.crop-stage { margin: 14px 0; max-height: 320px; overflow: hidden; border-radius: 8px; background: var(--bg); }
-.crop-stage img { max-width: 100%; display: block; }
-
-.toast-container { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; z-index: 1000; pointer-events: none; }
-.toast { background: #1e2126; color: #e6edf3; border: 1px solid #2f343d; padding: 10px 20px; border-radius: 8px; box-shadow: var(--shadow-md); font-size: 0.9rem; font-weight: 600; text-align: center; white-space: nowrap; }
-.toast.error { background: var(--danger); color: #fff; border-color: var(--danger); }
-.empty-state { text-align: center; padding: 50px 20px; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.empty-state i { font-size: 2.6rem; opacity: 0.5; }
-
-/* ===== RESPONSIVE ===== */
-@media (max-width: 900px) {
-  .detail-layout, .upload-showcase-card, .skel-detail-layout { grid-template-columns: 1fr; gap: 24px; }
-  .skel-stage { height: 260px; }
-  .skel-nav-link { display: none; }
-  .footer-grid { grid-template-columns: 1fr 1fr; }
-}
-
-@media (max-width: 780px) {
-  .container { padding: 0 16px; }
-  .settings-layout { grid-template-columns: 1fr; gap: 14px; }
-  .settings-tabs { display: none; }
-  .settings-panel.hidden { display: block !important; }
-  .modrinth-sec-row { flex-direction: column; align-items: flex-start; gap: 10px; }
-  #stab-account .form-group input,
-  #stab-account .form-group textarea { max-width: 100%; }
-  .input-action-row { flex-direction: column; width: 100%; }
-}
-
-@media (max-width: 720px) {
-  .navbar-inner { padding: 0 14px; gap: 8px; }
-  .gallery-section { padding-top: 24px; }
-  .brand-logo { font-size: 1.24rem; gap: 8px; }
-  .logo-img { width: 32px; height: 32px; }
-  .navbar-right { gap: 10px; }
-  .nav-links { display: none; }
-  .mobile-menu-btn { display: inline-flex; }
-  .pc-theme-switch { display: none; }
-  .btn-signin { padding: 6px 12px; font-size: 0.84rem; }
-  .png-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .png-card-stage { padding: 5px; }
-  .png-card-body { padding: 6px 7px; }
-  .png-card-title { font-size: 0.78rem; }
-  .detail-preview-stage { min-height: 260px; padding: 18px; }
-  .form-row-2 { grid-template-columns: 1fr; }
-  .footer-grid { grid-template-columns: 1fr; }
-  .auth-card { grid-template-columns: 1fr; max-width: 420px; }
-  .auth-form-panel { padding: 26px 20px; }
-  .back-to-top-btn { right: 16px; bottom: 18px; width: 42px; height: 42px; }
-  .toast { white-space: normal; max-width: 90vw; }
-}
-
-/* ===== MODRINTH PROFILE HEADER & INSTAGRAM-STYLE INFO MODAL ===== */
-.m-profile-header {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding-bottom: 22px;
-  margin-bottom: 18px;
-  border-bottom: 1px solid var(--border);
-  flex-wrap: wrap;
-}
-.m-prof-avatar {
-  width: 84px;
-  height: 84px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--border);
-  flex-shrink: 0;
-}
-.m-prof-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-.m-prof-name-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.m-prof-name-row h1 {
-  font-size: 1.65rem;
-  font-weight: 800;
-  line-height: 1.2;
-}
-.m-prof-info-btn {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--text-muted);
-  display: inline-grid;
-  place-items: center;
-  font-size: 0.76rem;
-}
-.m-prof-info-btn:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-.m-prof-stats-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 6px;
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  flex-wrap: wrap;
-}
-.m-prof-stats-row i {
-  font-size: 0.85rem;
-  margin-right: 2px;
-}
-.m-prof-stats-row strong {
-  color: var(--text);
-  font-weight: 700;
-}
-.m-dot {
-  opacity: 0.5;
-}
-
-/* Profile Info Modal Card */
-.profile-info-card {
-  max-width: 390px;
-  padding: 20px;
-  border-radius: 16px;
-}
-.prof-info-modal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-.prof-info-modal-head h3 {
-  font-size: 1.05rem;
-  font-weight: 800;
-}
-.icon-close-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  color: var(--text-muted);
-  font-size: 1.05rem;
-}
-.icon-close-btn:hover {
-  background: var(--surface-2);
-  color: var(--text);
-}
-.prof-info-top {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 14px;
-}
-.pi-avatar {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--primary);
-  margin-bottom: 10px;
-}
-.pi-name {
-  font-size: 1.15rem;
-  font-weight: 800;
-}
-.pi-handle {
-  font-size: 0.88rem;
-  color: var(--text-muted);
-}
-.prof-info-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.pi-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.pi-row i {
-  width: 24px;
-  text-align: center;
-  font-size: 1.05rem;
-  color: var(--text-muted);
-}
-.pi-row span {
-  display: block;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
-.pi-row strong {
-  font-size: 0.94rem;
-  font-weight: 700;
-}
-
-@media (max-width: 720px) {
-  .m-profile-header { gap: 14px; }
-  .m-prof-avatar { width: 68px; height: 68px; }
-  .m-prof-name-row h1 { font-size: 1.35rem; }
-}
-
-/* ===== MODRINTH PROFILE EDIT + 3-DOTS + MINI SEARCH BAR ===== */
-.m-profile-header {
-  justify-content: space-between;
-}
-.m-prof-left-group {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  min-width: 0;
-  flex: 1;
-}
-.m-prof-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-#myEditProfileBtn {
-  height: 44px;
-  padding: 0 20px;
-  border-radius: 14px;
-  font-size: 0.96rem;
-  font-weight: 700;
-  gap: 9px;
-  background: #31353c;
-  border: 1px solid #41464f;
-  color: #ecf0f1;
-}
-#myEditProfileBtn:hover {
-  background: #3a3f47;
-  border-color: #4f5561;
-}
-[data-theme="light"] #myEditProfileBtn {
-  background: var(--surface-2);
-  border-color: var(--border);
-  color: var(--text);
-}
-.m-prof-menu-wrap {
-  position: relative;
-}
-.m-prof-dots-btn {
-  width: 36px;
-  height: 44px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  color: var(--text-muted);
-  background: transparent;
-  border: none;
-  font-size: 1.15rem;
-}
-.m-prof-dots-btn:hover {
-  background: var(--surface-2);
-  color: var(--text);
-}
-.m-prof-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  width: 215px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: var(--shadow-md);
-  padding: 8px;
-  z-index: 260;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.m-prof-dropdown .mpd-divider {
-  height: 1px;
-  background: var(--border);
-  margin: 2px 4px;
-}
-.m-prof-dropdown .mpd-item {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--text);
-  background: transparent;
-  text-align: left;
-  transition: background 0.15s ease, transform 0.12s ease;
-}
-.m-prof-dropdown .mpd-item i {
-  width: 16px;
-  text-align: center;
-  color: var(--text-muted);
-}
-.m-prof-dropdown .mpd-item:hover {
-  background: var(--surface-2);
-  color: var(--text);
-}
-.m-prof-dropdown .mpd-item:hover i {
-  color: var(--primary);
-}
-/* Solid Red Log out Button with Black Text */
-.m-prof-dropdown .mpd-item.mpd-danger {
-  justify-content: center;
-  background: #ef4444;
-  color: #000000;
-  font-weight: 700;
-}
-.m-prof-dropdown .mpd-item.mpd-danger i {
-  color: #000000;
-}
-.m-prof-dropdown .mpd-item.mpd-danger:hover {
-  background: #dc2626;
-  color: #000000;
-}
-
-.prof-tabs-with-search {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-.prof-tab-group {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-.prof-tab-group .pub-single-tab {
-  background: transparent;
-  color: var(--text-muted);
-  border-bottom: 3px solid transparent;
-  cursor: pointer;
-}
-.prof-tab-group .pub-single-tab.active {
-  color: var(--primary);
-  border-bottom-color: var(--primary);
-}
-
-/* Profile Mini Search Bar (Modrinth Radius + Glass & Clear) */
-.prof-mini-search-wrap {
-  position: relative;
-  width: 280px;
-  max-width: 100%;
-  margin-bottom: 8px;
-}
-.prof-mini-search-box {
-  display: flex;
-  align-items: center;
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: 12px;
-  height: 40px;
-  overflow: hidden;
-  padding-left: 12px;
-}
-.prof-mini-search-box:focus-within {
-  border-color: var(--primary);
-}
-.prof-mini-search-box input {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  background: transparent;
-  outline: none;
-  font-size: 0.88rem;
-  color: var(--text);
-}
-.prof-search-clear {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  color: var(--text-muted);
-  border-radius: 6px;
-}
-.prof-search-clear:hover {
-  background: var(--surface-2);
-  color: var(--text);
-}
-.prof-search-glass {
-  width: 40px;
-  height: 100%;
-  background: var(--primary);
-  color: #000000;
-  display: grid;
-  place-items: center;
-  font-size: 0.9rem;
-  flex-shrink: 0;
-}
-.prof-search-glass:hover {
-  background: var(--primary-hover);
-}
-.prof-search-suggestions {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: var(--shadow-md);
-  list-style: none;
-  z-index: 250;
-  overflow: hidden;
-}
-
-@media (max-width: 720px) {
-  .m-prof-left-group { gap: 12px; }
-  .m-prof-actions { width: 100%; justify-content: flex-end; }
-  .prof-mini-search-wrap { width: 100%; }
-}
-
-/* Hide browser default blue 'X' inside search inputs (keep only custom X) */
-input[type="search"]::-webkit-search-decoration,
-input[type="search"]::-webkit-search-cancel-button,
-input[type="search"]::-webkit-search-results-button,
-input[type="search"]::-webkit-search-results-decoration {
-  -webkit-appearance: none;
-  display: none;
-}
-
-/* ===== UNSAVED CHANGES MODAL (PC & Mobile Safe, Centered) ===== */
-.unsaved-modal-card {
-  width: calc(100% - 28px);
-  max-width: 420px;
-  margin: 0 auto;
-  padding: 20px;
-  border-radius: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-md);
-}
-.unsaved-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  margin-bottom: 18px;
-}
-.unsaved-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: rgba(245, 158, 11, 0.16);
-  color: #f59e0b;
-  display: grid;
-  place-items: center;
-  font-size: 1.05rem;
-  flex-shrink: 0;
-}
-.unsaved-head h3 {
-  font-size: 1.08rem;
-  font-weight: 800;
-  margin-bottom: 4px;
-}
-.unsaved-head p {
-  font-size: 0.88rem;
-  color: var(--text-muted);
-  line-height: 1.45;
-}
-.unsaved-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.unsaved-right-btns {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-.unsaved-actions .btn-primary {
-  background: #2ecc71;
-  color: #000000;
-  font-weight: 700;
-}
-@media (max-width: 480px) {
-  .unsaved-modal-card {
-    padding: 16px;
+let licenseLoaderTimer = null;
+function openLegalPage(type) {
+  const d = LEGAL_CONTENT[type] || LEGAL_CONTENT.terms;
+  if (type === "license") {
+    if (licenseLoaderTimer) clearTimeout(licenseLoaderTimer);
+    document.documentElement.classList.add("is-loading-route", "skel-route-license");
+    $("skeletonOverlay")?.classList.remove("hidden");
+    const bar = $("topProgressBar");
+    if (bar) {
+      bar.style.transition = "none";
+      bar.style.width = "0%";
+      bar.classList.add("active");
+      requestAnimationFrame(() => {
+        bar.style.transition = "width 1.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease";
+        bar.style.width = "96%";
+      });
+    }
+    licenseLoaderTimer = setTimeout(() => {
+      $("legalTitle").textContent = d.title;
+      $("legalBody").innerHTML = d.body;
+      showView("legal", "#license", true);
+      if (bar) bar.style.width = "100%";
+      setTimeout(() => {
+        document.documentElement.classList.remove("is-loading-route", "skel-route-license");
+        $("skeletonOverlay")?.classList.add("hidden");
+        if (bar) { bar.classList.remove("active"); bar.style.width = "0%"; }
+      }, 100);
+    }, 2000);
+    return;
   }
-  .unsaved-actions {
-    flex-direction: column-reverse;
-    align-items: stretch;
+  $("legalTitle").textContent = d.title;
+  $("legalBody").innerHTML = d.body;
+  showView("legal", `#${type}`, true);
+}
+
+function handleHashRoute() {
+  const h = (window.location.hash || "#home").replace(/^#/, "");
+  if (["terms", "privacy", "license"].includes(h)) return openLegalPage(h);
+  if (h.startsWith("png/")) {
+    const f = state.pngs.find((p) => p.id === h.slice(4) || p.slug === h.slice(4));
+    if (f) return openDetailPage(f, false);
   }
-  .unsaved-right-btns {
-    width: 100%;
-    margin-left: 0;
+  if (h.startsWith("uploader/")) {
+    if (!state.dataReady) return;
+    return openUploaderPage(h.slice(9), null, false);
   }
-  .unsaved-right-btns button,
-  #unsavedDiscardBtn {
-    flex: 1;
-    justify-content: center;
+  if (h === "affiliate" || h === "contact") return showView(h, `#${h}`, false);
+  if (h === "upload") return state.authReady && !state.user ? showView("auth", "#auth", false) : showView("upload", "#upload", false);
+  if (h === "my-profile") { if (state.authReady && !state.user) return showView("auth", "#auth", false); renderSavedGrid(); return showView("my-profile", "#my-profile", false); }
+  if (h === "settings") { if (state.authReady && !state.user) return showView("auth", "#auth", false); populateSettings(); return showView("settings", "#settings", false); }
+  if (h === "auth") return state.user ? showView("home", "#home", false) : showView("auth", "#auth", false);
+  showView("home", "#home", false);
+}
+
+async function loadSiteConfig() {
+  try {
+    const snap = await getDoc(doc(db, "settings", "siteConfig"));
+    if (snap.exists()) state.siteConfig = { ...state.siteConfig, ...snap.data(), socials: { ...state.siteConfig.socials, ...(snap.data().socials || {}) } };
+  } catch (e) {}
+  $("footerCopyright").textContent = state.siteConfig.copyright;
+  $("contactPageEmail").textContent = state.siteConfig.contactEmail;
+  const icons = { youtube: "fa-brands fa-youtube", instagram: "fa-brands fa-instagram", facebook: "fa-brands fa-facebook", x: "fa-brands fa-x-twitter", pinterest: "fa-brands fa-pinterest" };
+  const html = Object.entries(icons).map(([k, cls]) => `<a href="${escapeHtml(state.siteConfig.socials[k] || "#")}" target="_blank" rel="noopener noreferrer"><i class="${cls}"></i></a>`).join("");
+  if ($("footerSocialLinks")) $("footerSocialLinks").innerHTML = html;
+  if ($("contactSocialLinks")) $("contactSocialLinks").innerHTML = html;
+}
+
+async function loadCategories() {
+  try {
+    const snap = await getDocs(collection(db, "categories"));
+    if (!snap.empty) state.categories = snap.docs.map((d) => d.data().name).filter(Boolean);
+  } catch (e) {}
+  $("uCategory").innerHTML = state.categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+}
+
+async function loadPngs() {
+  try {
+    const snap = await getDocs(collection(db, "pngs"));
+    state.pngs = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+      .filter((p) => p.status !== "pending" && p.status !== "rejected")
+      .sort((a, b) => ((b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)));
+  } catch (e) { showToast("Could not load PNGs.", "error"); }
+  state.dataReady = true;
+  renderHomeGrid();
+  updateProfileHoverCard();
+  handleHashRoute();
+  tryHideSkeleton();
+}
+
+// ===== PC 3-SECOND HOVER MINI PREVIEW CARD (SELF-CONTAINED) =====
+let hoverPreviewTimer = null;
+let hoverHideTimer = null;
+let hoverPreviewPng = null;
+
+function ensureHoverCardEl() {
+  let hc = document.getElementById("pngHoverCard");
+  if (!hc) {
+    hc = document.createElement("div");
+    hc.id = "pngHoverCard";
+    hc.className = "png-hover-card hidden";
+    hc.innerHTML = `
+      <div class="phc-stage"><img id="phcImg" src="" alt="Preview" /></div>
+      <div class="phc-title" id="phcTitle">Title</div>
+      <div class="phc-meta">
+        <div><span>Size</span><strong id="phcSize">—</strong></div>
+        <div><span>Resolution</span><strong id="phcRes">—</strong></div>
+        <div><span>License</span><strong id="phcLic">—</strong></div>
+        <div><span>Downloads</span><strong id="phcDl">0</strong></div>
+      </div>
+      <button type="button" id="phcDownloadBtn" class="phc-dl-btn m-press-anim">
+        <i class="fa-solid fa-download"></i> Download
+      </button>
+    `;
+    document.body.appendChild(hc);
+    hc.addEventListener("mouseenter", cancelHideHoverCard);
+    hc.addEventListener("mouseleave", scheduleHideHoverCard);
+    hc.querySelector("#phcDownloadBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (hoverPreviewPng) downloadSpecificPng(hoverPreviewPng);
+    });
+  }
+  return hc;
+}
+
+function openPngHoverCard(png, cardEl) {
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  const hc = ensureHoverCardEl();
+  hoverPreviewPng = png;
+
+  hc.querySelector("#phcImg").src = png.imageUrl;
+  hc.querySelector("#phcTitle").textContent = png.title || "Untitled";
+  hc.querySelector("#phcSize").textContent = png.sizeText || formatBytes(png.fileSize || 0);
+  hc.querySelector("#phcRes").textContent = png.resolution || `${png.width || 0}×${png.height || 0}`;
+  hc.querySelector("#phcLic").textContent = png.license || "Free";
+  hc.querySelector("#phcDl").textContent = png.downloads || 0;
+
+  hc.classList.remove("hidden");
+  hc.style.animation = "none";
+  void hc.offsetWidth;
+  hc.style.animation = "";
+
+  const rect = cardEl.getBoundingClientRect();
+  const cardW = 248;
+  const cardH = hc.offsetHeight || 290;
+  let left = rect.right + 10;
+  if (left + cardW > window.innerWidth - 10) left = rect.left - cardW - 10;
+  if (left < 10) left = Math.max(10, Math.min(rect.left, window.innerWidth - cardW - 10));
+  const top = Math.min(Math.max(10, rect.top), window.innerHeight - cardH - 10);
+
+  hc.style.left = `${left}px`;
+  hc.style.top = `${top}px`;
+}
+
+function scheduleHideHoverCard() {
+  if (hoverHideTimer) clearTimeout(hoverHideTimer);
+  hoverHideTimer = setTimeout(() => {
+    document.getElementById("pngHoverCard")?.classList.add("hidden");
+    hoverPreviewPng = null;
+  }, 180);
+}
+
+function cancelHideHoverCard() {
+  if (hoverHideTimer) {
+    clearTimeout(hoverHideTimer);
+    hoverHideTimer = null;
   }
 }
 
-/* ===== 2-SECOND SEARCH RESULTS GREY SKELETON CARDS (PC & Mobile) ===== */
-.png-card.is-skel-card {
-  pointer-events: none;
-  cursor: default;
-}
-.png-card.is-skel-card .skel-card-stage {
-  aspect-ratio: 1 / 1;
-  width: 100%;
-  border-radius: 0;
-}
-.png-card.is-skel-card .skel-card-title {
-  height: 13px;
-  width: 72%;
-  border-radius: 5px;
-  margin: 2px 0;
+// ===== PNG RIGHT-CLICK / LONG-PRESS QUICK ACTION MENU =====
+let ctxActivePng = null;
+let longPressTimer = null;
+let longPressTriggered = false;
+
+function openPngContextMenu(png, clientX, clientY) {
+  const menu = $("pngContextMenu");
+  if (!menu) return;
+  ctxActivePng = png;
+
+  menu.classList.remove("hidden");
+  menu.style.animation = "none";
+  void menu.offsetWidth;
+  menu.style.animation = "";
+
+  const menuW = 184;
+  const menuH = 108;
+  const x = Math.min(Math.max(8, clientX), window.innerWidth - menuW);
+  const y = Math.min(Math.max(8, clientY), window.innerHeight - menuH);
+  menu.style.left = `${x}px`;
+  menu.style.top = `${y}px`;
 }
 
-/* ===== PNG RIGHT-CLICK / LONG-PRESS MINI CARD (MODRINTH STYLE) ===== */
-.png-card {
-  -webkit-touch-callout: none;
-  user-select: none;
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease;
-}
-.png-card:active {
-  transform: scale(0.96);
+function closePngContextMenu() {
+  $("pngContextMenu")?.classList.add("hidden");
+  ctxActivePng = null;
 }
 
-.png-ctx-menu {
-  position: fixed;
-  z-index: 6500;
-  width: 176px;
-  padding: 8px;
-  border-radius: 14px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-md);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  transform-origin: top left;
-  animation: ctxPopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-@keyframes ctxPopIn {
-  from { opacity: 0; transform: scale(0.88) translateY(4px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-.ctx-btn {
-  width: 100%;
-  height: 38px;
-  border-radius: 10px;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.12s ease, background 0.15s ease;
-}
-.ctx-btn:active {
-  transform: scale(0.94);
+async function copyPngToClipboard(png) {
+  if (!png) return;
+  try {
+    const res = await fetch(png.imageUrl);
+    const blob = await res.blob();
+    const pngBlob = blob.type === "image/png" ? blob : await new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        c.getContext("2d").drawImage(img, 0, 0);
+        c.toBlob(resolve, "image/png");
+      };
+      img.src = URL.createObjectURL(blob);
+    });
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]);
+    showToast("PNG copied to clipboard!");
+  } catch (e) {
+    await navigator.clipboard.writeText(png.imageUrl).catch(() => {});
+    showToast("Image link copied!");
+  }
 }
 
-/* Copy PNG: Blue bg + White text */
-.ctx-btn.ctx-copy {
-  background: #2563eb;
-  color: #ffffff;
-}
-.ctx-btn.ctx-copy:hover {
-  background: #1d4ed8;
-}
-
-/* Download: Modrinth Green bg + Black text */
-.ctx-btn.ctx-download {
-  background: #2ecc71;
-  color: #000000;
-}
-.ctx-btn.ctx-download:hover {
-  background: #27ae60;
-}
-
-/* ===== WIKIPEDIA + MODRINTH SLATE LICENSE PAGE & SKELETON ===== */
-.skel-license-layout { display: none; padding-top: 34px; padding-bottom: 48px; max-width: 1020px; }
-html.skel-route-license .skel-license-layout { display: block; }
-
-.skel-lic-title { width: 62%; height: 32px; border-radius: 8px; margin-bottom: 12px; }
-.skel-lic-meta { width: 240px; height: 16px; border-radius: 6px; margin-bottom: 24px; }
-.skel-lic-grid { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 22px; }
-.skel-lic-toc { height: 220px; border-radius: 16px; }
-.skel-lic-main { display: flex; flex-direction: column; gap: 14px; }
-.skel-lic-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 6px; }
-.skel-lic-card { height: 112px; border-radius: 14px; }
-.skel-lic-h { width: 42%; height: 22px; border-radius: 6px; margin-top: 8px; }
-.skel-lic-line { width: 100%; height: 14px; border-radius: 5px; }
-.skel-lic-line.med { width: 82%; }
-.skel-lic-line.short { width: 64%; }
-
-/* Real License Wiki Layout */
-.wiki-header-meta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-.wiki-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(46, 204, 113, 0.14);
-  color: #2ecc71;
-  font-weight: 700;
-  font-size: 0.78rem;
-}
-.wiki-layout {
-  display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 22px;
-  align-items: start;
-}
-.wiki-toc {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 16px;
-  position: sticky;
-  top: 84px;
-}
-.wiki-toc h4 {
-  font-size: 0.82rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
-  margin-bottom: 10px;
-}
-.wiki-toc a {
-  display: block;
-  padding: 6px 8px;
-  border-radius: 8px;
-  font-size: 0.86rem;
-  color: var(--text);
-  text-decoration: none;
-  margin-bottom: 2px;
-}
-.wiki-toc a:hover {
-  background: var(--surface-2);
-  color: var(--primary);
-}
-.wiki-cards-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 22px;
-}
-.wiki-info-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
-  text-align: center;
-}
-.wiki-info-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  margin: 0 auto 10px;
-  display: grid;
-  place-items: center;
-  font-size: 1.2rem;
-  background: var(--surface-2);
-  color: var(--primary);
-}
-.wiki-info-card h4 { font-size: 0.92rem; margin-bottom: 4px; }
-.wiki-info-card p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
-.wiki-section {
-  padding-bottom: 16px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--border);
-}
-.wiki-section h3 {
-  font-size: 1.12rem;
-  margin-bottom: 8px;
-  color: var(--text);
-}
-.wiki-section p {
-  font-size: 0.93rem;
-  line-height: 1.65;
-  color: var(--text-muted);
-}
-.wiki-contact-box {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-.wiki-contact-box strong { display: block; margin-bottom: 4px; }
-.wiki-contact-box p { font-size: 0.86rem; color: var(--text-muted); margin: 0; }
-.wiki-mail-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: 12px;
-  background: #2ecc71;
-  color: #000000;
-  font-weight: 700;
-  font-size: 0.88rem;
-  text-decoration: none;
-}
-.detail-fan-note {
-  margin-top: 10px;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-.detail-fan-note a { color: var(--primary); text-decoration: underline; }
-.footer-mojang-note {
-  margin-top: 6px;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  opacity: 0.85;
+async function downloadSpecificPng(png) {
+  if (!png) return;
+  const filename = `${png.slug || "pngcrate-image"}.png`;
+  showToast("Downloading PNG...");
+  trackEvent("png_download", { png_title: png.title, category: png.category || "General" });
+  try {
+    const res = await fetch(png.imageUrl);
+    if (!res.ok) throw new Error("Fetch failed");
+    const blob = await res.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+  } catch (err) {
+    const fallbackUrl = png.imageUrl.includes("res.cloudinary.com") && png.imageUrl.includes("/upload/")
+      ? png.imageUrl.replace("/upload/", "/upload/fl_attachment/")
+      : png.imageUrl;
+    const a = document.createElement("a");
+    a.href = fallbackUrl;
+    a.setAttribute("download", filename);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  await updateDoc(doc(db, "pngs", png.id), { downloads: increment(1) }).catch(() => {});
+  png.downloads = (png.downloads || 0) + 1;
+  if (state.activePng?.id === png.id && $("detailDownloads")) $("detailDownloads").textContent = png.downloads;
+  showToast("Download started!");
 }
 
-@media (max-width: 780px) {
-  .wiki-layout,
-  .skel-lic-grid { grid-template-columns: 1fr; }
-  .wiki-toc { position: static; }
-  .wiki-cards-row,
-  .skel-lic-cards { grid-template-columns: 1fr; }
+function createPngCard(png) {
+  const isSaved = (state.userDoc?.saved || []).includes(png.id);
+  const card = document.createElement("article");
+  card.className = "png-card";
+  card.innerHTML = `<div class="png-card-stage"><img src="${escapeHtml(png.imageUrl)}" alt="${escapeHtml(png.title)}" decoding="async" /><button type="button" class="card-save-btn ${isSaved ? "saved" : ""}"><i class="fa-${isSaved ? "solid" : "regular"} fa-bookmark"></i></button></div><div class="png-card-body"><h3 class="png-card-title">${escapeHtml(png.title)}</h3></div>`;
+  card.querySelector(".card-save-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleSavePng(png.id); });
+
+  // PC: Right-click anywhere on card
+  card.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openPngContextMenu(png, e.clientX, e.clientY);
+  });
+
+  // Mobile: Long-press (450ms) anywhere on card
+  card.addEventListener("touchstart", (e) => {
+    if (e.target.closest(".card-save-btn")) return;
+    longPressTriggered = false;
+    const t = e.touches[0];
+    longPressTimer = setTimeout(() => {
+      longPressTriggered = true;
+      openPngContextMenu(png, t.clientX, t.clientY);
+    }, 450);
+  }, { passive: true });
+  card.addEventListener("touchend", () => clearTimeout(longPressTimer));
+  card.addEventListener("touchmove", () => clearTimeout(longPressTimer));
+
+  // PC: 1.5-second hover anywhere on card opens mini detail preview card
+  card.addEventListener("mouseenter", () => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    cancelHideHoverCard();
+    if (hoverPreviewTimer) clearTimeout(hoverPreviewTimer);
+    hoverPreviewTimer = setTimeout(() => openPngHoverCard(png, card), 1500);
+  });
+  card.addEventListener("mouseleave", () => {
+    if (hoverPreviewTimer) {
+      clearTimeout(hoverPreviewTimer);
+      hoverPreviewTimer = null;
+    }
+    scheduleHideHoverCard();
+  });
+
+  card.addEventListener("click", () => {
+    if (longPressTriggered) { longPressTriggered = false; return; }
+    if (hoverPreviewTimer) clearTimeout(hoverPreviewTimer);
+    document.getElementById("pngHoverCard")?.classList.add("hidden");
+    closePngContextMenu();
+    openDetailPage(png, true);
+  });
+  return card;
 }
 
-/* ===== PC 3-SECOND HOVER MINI PREVIEW CARD (MODRINTH SLATE) ===== */
-.png-hover-card {
-  position: fixed;
-  z-index: 6400;
-  width: 248px;
-  padding: 12px;
-  border-radius: 14px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-md);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  animation: phcFadeIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-@keyframes phcFadeIn {
-  from { opacity: 0; transform: scale(0.94) translateY(4px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-.phc-stage {
-  width: 100%;
-  height: 126px;
-  border-radius: 10px;
-  background-color: var(--surface-2);
-  background-image:
-    linear-gradient(45deg, rgba(255,255,255,0.05) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(255,255,255,0.05) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.05) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.05) 75%);
-  background-size: 14px 14px;
-  background-position: 0 0, 0 7px, 7px -7px, -7px 0;
-  display: grid;
-  place-items: center;
-  padding: 8px;
-  overflow: hidden;
-}
-.phc-stage img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-}
-.phc-title {
-  font-size: 0.94rem;
-  font-weight: 800;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.phc-meta {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px 10px;
-  font-size: 0.76rem;
-}
-.phc-meta div {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-.phc-meta span {
-  color: var(--text-muted);
-  font-size: 0.7rem;
-}
-.phc-meta strong {
-  color: var(--text);
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.phc-dl-btn {
-  width: 100%;
-  height: 36px;
-  border-radius: 10px;
-  border: none;
-  background: #2ecc71;
-  color: #000000;
-  font-size: 0.86rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  cursor: pointer;
-}
-.phc-dl-btn:hover {
-  background: #27ae60;
+let searchSkelTimer = null;
+let homeRefreshSkelActive = true;
+const homeRefreshSkelStart = Date.now();
+
+function buildSkeletonCardsHtml(count) {
+  return Array.from({ length: count }, () => `
+    <article class="png-card is-skel-card" aria-hidden="true">
+      <div class="skel-box skel-card-stage"></div>
+      <div class="png-card-body">
+        <div class="skel-box skel-card-title"></div>
+      </div>
+    </article>
+  `).join("");
 }
 
-@media (max-width: 720px) {
-  .png-hover-card { display: none !important; }
+if (!isNonHomeInitial && $("pngGrid")) {
+  const isMob = window.innerWidth <= 720;
+  $("homeEmptyState")?.classList.add("hidden");
+  $("pngGrid").innerHTML = buildSkeletonCardsHtml(isMob ? 15 : 16);
 }
+
+function renderHomeGrid(showSearchSkeleton = false) {
+  const q = state.searchQuery.trim().toLowerCase();
+  const list = state.pngs.filter((p) => !q || (p.title || "").toLowerCase().includes(q) || (p.category || "").toLowerCase().includes(q) || (p.tags || []).some((t) => t.toLowerCase().includes(q)));
+
+  const isMobile = window.innerWidth <= 720;
+  const perPage = isMobile ? 30 : 48;
+
+  const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+  if (state.currentPage > totalPages) state.currentPage = totalPages;
+  const items = list.slice((state.currentPage - 1) * perPage, state.currentPage * perPage);
+
+  const grid = $("pngGrid");
+  const empty = $("homeEmptyState");
+  const bar = $("paginationBar");
+
+  if (searchSkelTimer) {
+    clearTimeout(searchSkelTimer);
+    searchSkelTimer = null;
+  }
+
+  if (homeRefreshSkelActive && !q) {
+    const elapsed = Date.now() - homeRefreshSkelStart;
+    const remaining = Math.max(0, 2000 - elapsed);
+    if (remaining > 0) {
+      const skelCount = state.dataReady && items.length > 0 ? items.length : (isMobile ? 15 : 16);
+      empty.classList.add("hidden");
+      if (bar) bar.innerHTML = "";
+      grid.innerHTML = buildSkeletonCardsHtml(skelCount);
+      searchSkelTimer = setTimeout(() => {
+        searchSkelTimer = null;
+        homeRefreshSkelActive = false;
+        renderHomeGrid(false);
+      }, remaining);
+      return;
+    }
+    homeRefreshSkelActive = false;
+  }
+
+  if (showSearchSkeleton && q) {
+    const skelCount = items.length > 0 ? items.length : (isMobile ? 6 : 8);
+    empty.classList.add("hidden");
+    if (bar) bar.innerHTML = "";
+    grid.innerHTML = buildSkeletonCardsHtml(skelCount);
+
+    searchSkelTimer = setTimeout(() => {
+      searchSkelTimer = null;
+      renderHomeGrid(false);
+    }, 2000);
+    return;
+  }
+
+  grid.innerHTML = "";
+  empty.classList.toggle("hidden", items.length > 0);
+  items.forEach((p) => grid.appendChild(createPngCard(p)));
+
+  if (!bar) return;
+  if (totalPages <= 1) return (bar.innerHTML = "");
+
+  const cur = state.currentPage;
+  const pages = [];
+  if (totalPages <= 7) {
+    for (let i = 1; i <= totalPages; i++) pages.push(i);
+  } else {
+    pages.push(1);
+    if (cur > 3) pages.push("...");
+    for (let i = Math.max(2, cur - 1); i <= Math.min(totalPages - 1, cur + 1); i++) pages.push(i);
+    if (cur < totalPages - 2) pages.push("...");
+    pages.push(totalPages);
+  }
+
+  bar.innerHTML = `
+    <button type="button" class="page-btn" data-page="${cur - 1}" ${cur === 1 ? "disabled" : ""} aria-label="Previous page">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+    ${pages.map((p) => p === "..."
+      ? `<span class="page-ellipsis">...</span>`
+      : `<button type="button" class="page-btn ${p === cur ? "active" : ""}" data-page="${p}">${p}</button>`
+    ).join("")}
+    <button type="button" class="page-btn" data-page="${cur + 1}" ${cur === totalPages ? "disabled" : ""} aria-label="Next page">
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
+  `;
+
+  bar.querySelectorAll("button[data-page]:not(:disabled)").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.currentPage = Number(b.dataset.page);
+      renderHomeGrid();
+      const target = $("pngGrid");
+      if (target) {
+        const navOffset = 72; // navbar height + thoda clean gap
+        const y = target.getBoundingClientRect().top + window.scrollY - navOffset;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      }
+    });
+  });
+}
+
+function openDetailPage(png, push = true) {
+  state.activePng = png;
+  $("detailImage").src = png.imageUrl;
+  $("detailTitle").textContent = png.title;
+  $("detailDescription").textContent = png.description || `Download ${png.title} transparent PNG for free.`;
+  $("detailResolution").textContent = png.resolution || `${png.width || 0} × ${png.height || 0} px`;
+  $("detailSize").textContent = png.sizeText || formatBytes(png.fileSize || 0);
+  $("detailFormat").textContent = png.format || "PNG";
+  $("detailCategory").textContent = png.category || "General";
+  $("detailDownloads").textContent = png.downloads || 0;
+  $("detailLicense").textContent = png.license || "Free for Creators";
+  $("detailTags").innerHTML = (png.tags || []).map((t) => `<span class="tag-pill">#${escapeHtml(t)}</span>`).join("");
+
+  const uploaderId = png.uploaderId || "admin";
+  const isAdminUpload =
+    Boolean(png.isAdminUpload) ||
+    Boolean(png.uploaderVerified) ||
+    (png.uploaderEmail || "").toLowerCase() === ADMIN_EMAIL.toLowerCase() ||
+    (png.uploaderUsername || "").toLowerCase() === "admin";
+
+  if (isAdminUpload) {
+    $("detailUploaderAvatar").src = "PNGCrate.jpg";
+    $("detailUploaderName").textContent = "PNGCrate Official";
+    $("detailUploaderHandle").textContent = "@admin";
+    $("detailUploaderBadge").classList.remove("hidden");
+  } else {
+    $("detailUploaderAvatar").src = png.uploaderAvatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(png.uploaderName || "U")}`;
+    $("detailUploaderName").textContent = png.uploaderName || "Creator";
+    $("detailUploaderHandle").textContent = `@${png.uploaderUsername || "creator"}`;
+    $("detailUploaderBadge").classList.add("hidden");
+  }
+
+  const linkEl = $("detailUploaderLink");
+  if (isAdminUpload) {
+    linkEl.classList.add("non-clickable");
+    linkEl.onclick = null;
+  } else {
+    linkEl.classList.remove("non-clickable");
+    linkEl.onclick = () => openUploaderPage(uploaderId, png, true);
+  }
+
+  updateFollowButton(uploaderId);
+  updateDetailButtons();
+
+  const rel = state.pngs.filter((p) => p.id !== png.id && p.category === png.category).slice(0, 6);
+  $("relatedPngGrid").innerHTML = "";
+  rel.forEach((p) => $("relatedPngGrid").appendChild(createPngCard(p)));
+  showView("detail", `#png/${png.slug || png.id}`, push);
+}
+
+function updateDetailButtons() {
+  const png = state.activePng;
+  if (!png) return;
+  const isSaved = (state.userDoc?.saved || []).includes(png.id);
+  const isLiked = (state.userDoc?.likes || []).includes(png.id);
+  $("detailLikeCount").textContent = png.likes || 0;
+  $("detailLikeBtn").classList.toggle("liked", isLiked);
+  $("detailLikeBtn").querySelector("i").className = `fa-${isLiked ? "solid" : "regular"} fa-heart`;
+  $("detailSaveBtn").classList.toggle("saved", isSaved);
+  $("detailSaveText").textContent = isSaved ? "Saved" : "Save";
+  $("detailSaveBtn").querySelector("i").className = `fa-${isSaved ? "solid" : "regular"} fa-bookmark`;
+}
+
+function updateFollowButton(uploaderId) {
+  const btn = $("detailFollowBtn");
+  if (!btn) return;
+  if (state.user && state.user.uid === uploaderId) return btn.classList.add("hidden");
+  btn.classList.remove("hidden");
+  const following = (state.userDoc?.following || []).includes(uploaderId);
+  btn.textContent = following ? "Following" : "Follow";
+  btn.classList.toggle("following", following);
+  btn.onclick = () => toggleFollowCreator(uploaderId);
+}
+
+async function toggleFollowCreator(uploaderId) {
+  if (!state.user) { showToast("Please log in first.", "error"); return showView("auth", "#auth", true); }
+  const following = state.userDoc?.following || [];
+  const exists = following.includes(uploaderId);
+  try {
+    await updateDoc(doc(db, "users", state.user.uid), { following: exists ? arrayRemove(uploaderId) : arrayUnion(uploaderId) });
+    await updateDoc(doc(db, "users", uploaderId), { followersCount: increment(exists ? -1 : 1) }).catch(() => {});
+    state.userDoc.following = exists ? following.filter((id) => id !== uploaderId) : [...following, uploaderId];
+    updateFollowButton(uploaderId);
+    showToast(exists ? "Unfollowed creator." : "Following creator!");
+  } catch (e) { showToast("Could not update follow status.", "error"); }
+}
+
+async function downloadCurrentPng() {
+  const png = state.activePng;
+  if (!png) return;
+  await downloadSpecificPng(png);
+}
+
+async function toggleLikePng() {
+  if (!state.user) { showToast("Please log in to like PNGs.", "error"); return showView("auth", "#auth", true); }
+  const png = state.activePng;
+  if (!png) return;
+  const likes = Array.isArray(state.userDoc?.likes) ? state.userDoc.likes : [];
+  if (likes.includes(png.id)) {
+    return showToast("You already liked this PNG.");
+  }
+  try {
+    await updateDoc(doc(db, "users", state.user.uid), { likes: arrayUnion(png.id) });
+    await updateDoc(doc(db, "pngs", png.id), { likes: increment(1) });
+    state.userDoc.likes = [...likes, png.id];
+    png.likes = (png.likes || 0) + 1;
+    updateDetailButtons();
+    showToast("Liked!");
+  } catch (err) {
+    showToast("Could not update like.", "error");
+  }
+}
+
+async function toggleSavePng(id) {
+  if (!state.user) { showToast("Please log in first.", "error"); return showView("auth", "#auth", true); }
+  const saved = state.userDoc?.saved || [];
+  const ex = saved.includes(id);
+  await updateDoc(doc(db, "users", state.user.uid), { saved: ex ? arrayRemove(id) : arrayUnion(id) });
+  state.userDoc.saved = ex ? saved.filter((x) => x !== id) : [...saved, id];
+  showToast(ex ? "Removed from saved." : "Saved!");
+  renderHomeGrid();
+  updateDetailButtons();
+}
+
+async function openUploaderPage(uid, fb = null, push = true) {
+  activePubUid = uid;
+  pubProfSearchQuery = "";
+  if ($("pubProfSearchInput")) $("pubProfSearchInput").value = "";
+  $("pubProfSearchClear")?.classList.add("hidden");
+
+  let userData = (state.user && state.user.uid === uid && state.userDoc) ? state.userDoc : null;
+  if (!userData && uid && uid !== "admin") {
+    try {
+      const uSnap = await getDoc(doc(db, "users", uid));
+      if (uSnap.exists()) {
+        userData = uSnap.data();
+      } else {
+        console.warn("User doc not found for UID:", uid);
+      }
+    } catch (e) {
+      console.error("Firestore user read error:", e);
+    }
+  }
+
+  const items = state.pngs.filter((p) => String(p.uploaderId || "admin") === String(uid));
+  const totalDl = items.reduce((s, p) => s + (Number(p.downloads) || 0), 0);
+  const firstPng = items[0] || null;
+
+  const isAdmin = uid === "admin" || (userData?.username || "").toLowerCase() === "admin";
+  const name = isAdmin ? "PNGCrate Official" : (userData?.name || fb?.uploaderName || firstPng?.uploaderName || "Creator");
+  const username = isAdmin ? "admin" : (userData?.username || fb?.uploaderUsername || firstPng?.uploaderUsername || "creator");
+  const avatar = isAdmin
+    ? "PNGCrate.jpg"
+    : (userData?.avatar || fb?.uploaderAvatar || firstPng?.uploaderAvatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(name)}`);
+  const followers = Number(userData?.followersCount) || 0;
+  const joined = isAdmin ? "Official Account" : formatJoinDate(userData?.createdAt);
+
+  $("pubUploaderAvatar").src = avatar;
+  $("pubUploaderName").textContent = name;
+  $("pubUploaderHandle").textContent = `@${username}`;
+  $("pubUploaderBadge")?.classList.toggle("hidden", !isAdmin);
+  $("pubStatUploads").textContent = items.length;
+  $("pubStatDownloads").textContent = totalDl;
+  $("pubTabCount").textContent = items.length;
+
+  renderProfilePngList("pubUploaderGrid", "pubEmptyState", items);
+
+  activeProfileInfo = {
+    avatar,
+    name,
+    username,
+    joined,
+    uploads: items.length,
+    downloads: totalDl,
+    followers
+  };
+  showView("uploader", `#uploader/${uid}`, push);
+}
+
+let activeProfileInfo = null;
+let activePubUid = null;
+let myProfSearchQuery = "";
+let pubProfSearchQuery = "";
+
+function renderProfilePngList(gridId, emptyId, items) {
+  const grid = $(gridId);
+  if (!grid) return;
+  grid.innerHTML = "";
+  $(emptyId)?.classList.toggle("hidden", items.length > 0);
+  items.forEach((p) => grid.appendChild(createPngCard(p)));
+}
+
+function renderMyUploadsGrid() {
+  if (!state.user) return;
+  const allMine = state.pngs.filter((p) => p.uploaderId === state.user.uid);
+  const q = myProfSearchQuery.trim().toLowerCase();
+  const filtered = q ? allMine.filter((p) => (p.title || "").toLowerCase().includes(q)) : allMine;
+  if ($("myUploadsTabCount")) $("myUploadsTabCount").textContent = allMine.length;
+  renderProfilePngList("myUploadsGrid", "myUploadsEmptyState", filtered);
+}
+
+function renderPubUploadsGrid() {
+  if (!activePubUid) return;
+  const allItems = state.pngs.filter((p) => (p.uploaderId || "admin") === activePubUid);
+  const q = pubProfSearchQuery.trim().toLowerCase();
+  const filtered = q ? allItems.filter((p) => (p.title || "").toLowerCase().includes(q)) : allItems;
+  if ($("pubTabCount")) $("pubTabCount").textContent = allItems.length;
+  renderProfilePngList("pubUploaderGrid", "pubEmptyState", filtered);
+}
+
+function wireProfileMiniSearch(inputId, clearId, btnId, suggId, getItems, onFilter) {
+  const inp = $(inputId);
+  const clr = $(clearId);
+  const btn = $(btnId);
+  const sugg = $(suggId);
+  if (!inp) return;
+
+  inp.addEventListener("input", () => {
+    const q = inp.value.trim().toLowerCase();
+    clr?.classList.toggle("hidden", !inp.value);
+    if (!q) {
+      sugg?.classList.add("hidden");
+      onFilter("");
+      return;
+    }
+    const matches = [...new Set(getItems().map((p) => p.title).filter((t) => (t || "").toLowerCase().includes(q)))].slice(0, 4);
+    if (!matches.length) {
+      sugg?.classList.add("hidden");
+      return;
+    }
+    sugg.innerHTML = matches.map((m) => `<li class="suggestion-item"><i class="fa-solid fa-magnifying-glass"></i> ${escapeHtml(m)}</li>`).join("");
+    sugg.classList.remove("hidden");
+    sugg.querySelectorAll(".suggestion-item").forEach((el, i) => {
+      el.addEventListener("click", () => {
+        inp.value = matches[i];
+        sugg.classList.add("hidden");
+        onFilter(matches[i]);
+      });
+    });
+  });
+  inp.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      sugg?.classList.add("hidden");
+      onFilter(inp.value);
+    }
+  });
+  btn?.addEventListener("click", () => {
+    sugg?.classList.add("hidden");
+    onFilter(inp.value);
+  });
+  clr?.addEventListener("click", () => {
+    inp.value = "";
+    clr.classList.add("hidden");
+    sugg?.classList.add("hidden");
+    onFilter("");
+  });
+}
+
+function formatJoinDate(ts) {
+  if (!ts) return "Member";
+  const ms = typeof ts.toMillis === "function" ? ts.toMillis() : (typeof ts === "number" ? ts : Date.parse(ts));
+  if (!ms || Number.isNaN(ms)) return "Member";
+  return new Date(ms).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+}
+
+function openProfileInfoModal(info) {
+  if (!info) return;
+  if ($("piAvatar")) $("piAvatar").src = info.avatar;
+  if ($("piName")) $("piName").textContent = info.name;
+  if ($("piHandle")) $("piHandle").textContent = `@${info.username}`;
+  if ($("piJoined")) $("piJoined").textContent = info.joined;
+  if ($("piUploads")) $("piUploads").textContent = info.uploads;
+  if ($("piDownloads")) $("piDownloads").textContent = info.downloads;
+  if ($("piFollowers")) $("piFollowers").textContent = info.followers;
+  $("profileInfoModal")?.classList.remove("hidden");
+}
+
+function renderSavedGrid() {
+  const items = state.pngs.filter((p) => (state.userDoc?.saved || []).includes(p.id));
+  const myUploads = state.user ? state.pngs.filter((p) => p.uploaderId === state.user.uid) : [];
+  const totalDl = myUploads.reduce((s, p) => s + (Number(p.downloads) || 0), 0);
+  if ($("myStatUploads")) $("myStatUploads").textContent = myUploads.length;
+  if ($("myStatDownloads")) $("myStatDownloads").textContent = totalDl;
+
+  $("savedTabCount").textContent = items.length;
+  renderProfilePngList("savedPngGrid", "savedEmptyState", items);
+  renderMyUploadsGrid();
+}
+
+function updateProfileHoverCard() {
+  if (!state.user || !state.userDoc) return;
+  const uploadsCount = state.pngs.filter((p) => p.uploaderId === state.user.uid).length;
+  const followersCount = Number(state.userDoc.followersCount) || 0;
+  if ($("hoverCardAvatar")) $("hoverCardAvatar").src = state.userDoc.avatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(state.userDoc.name || "U")}`;
+  if ($("hoverCardHandle")) $("hoverCardHandle").textContent = `@${state.userDoc.username || "creator"}`;
+  if ($("hoverCardFollowers")) $("hoverCardFollowers").textContent = followersCount;
+  if ($("hoverCardUploads")) $("hoverCardUploads").textContent = uploadsCount;
+}
+
+function populateSettings() {
+  if (!state.user || !state.userDoc) return;
+  $("setName").value = state.userDoc.name || "";
+  $("setUsername").value = state.userDoc.username || "";
+  $("setEmail").value = state.user.email || "";
+  $("setAvatarPreview").src = state.userDoc.avatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(state.userDoc.name || "U")}`;
+  const myPngs = state.pngs.filter((p) => p.uploaderId === state.user.uid);
+  const usedBytes = myPngs.reduce((s, p) => s + (Number(p.fileSize) || 0), 0);
+  $("userStorageUsed").textContent = formatBytes(usedBytes);
+  $("userStorageFill").style.width = `${Math.max(Math.min(100, Math.round((usedBytes / USER_STORAGE_LIMIT) * 100)), usedBytes > 0 ? 2 : 0)}%`;
+  applyTheme(localStorage.getItem(`pngcrate-theme-${state.user.uid}`) || "dark");
+}
+
+onAuthStateChanged(auth, async (user) => {
+  state.authReady = true;
+  state.user = user;
+  if (user) {
+    const snap = await getDoc(doc(db, "users", user.uid));
+    state.userDoc = snap.exists()
+      ? { saved: [], likes: [], following: [], ...snap.data() }
+      : { uid: user.uid, name: user.displayName || "Creator", username: "creator", avatar: user.photoURL || `https://api.dicebear.com/9.x/initials/svg?seed=U`, saved: [], likes: [], following: [] };
+    if (!snap.exists()) await setDoc(doc(db, "users", user.uid), state.userDoc);
+    applyTheme(localStorage.getItem(`pngcrate-theme-${user.uid}`) || "dark");
+    $("loggedOutActions").classList.add("hidden");
+    $("loggedInActions").classList.remove("hidden");
+    $("navUserAvatar").src = state.userDoc.avatar;
+    $("myProfileAvatar").src = state.userDoc.avatar;
+    $("myProfileName").textContent = state.userDoc.name;
+    $("myProfileHandle").textContent = `@${state.userDoc.username}`;
+    updateProfileHoverCard();
+    if (window.location.hash === "#auth") showView("home", "#home", false);
+  } else {
+    state.userDoc = null;
+    applyTheme(localStorage.getItem("pngcrate-theme-last") || "dark");
+    $("loggedOutActions").classList.remove("hidden");
+    $("loggedInActions").classList.add("hidden");
+  }
+  renderHomeGrid();
+  updateDetailButtons();
+  const activeHash = (window.location.hash || "").toLowerCase();
+  if (activeHash === "#my-profile") {
+    renderSavedGrid();
+  } else if (activeHash.startsWith("#uploader/")) {
+    openUploaderPage(activeHash.slice(10), null, false);
+  }
+  tryHideSkeleton();
+});
+
+function initEvents() {
+  window.addEventListener("hashchange", handleHashRoute);
+  $("brandLogo").addEventListener("click", (e) => { e.preventDefault(); showView("home", "#home", true); });
+
+  window.addEventListener("scroll", () => {
+    $("backToTopBtn")?.classList.toggle("show", window.scrollY > 320);
+    if (hoverPreviewTimer) clearTimeout(hoverPreviewTimer);
+    document.getElementById("pngHoverCard")?.classList.add("hidden");
+    closePngContextMenu();
+  }, { passive: true });
+  $("backToTopBtn")?.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  $("mobileMenuBtn")?.addEventListener("click", openMobileDrawer);
+  $("closeDrawerBtn")?.addEventListener("click", closeMobileDrawer);
+  $("mobileDrawerBackdrop")?.addEventListener("click", closeMobileDrawer);
+
+  $("navThemeToggle")?.addEventListener("click", toggleDarkModeSwitch);
+  $("mobileThemeToggle")?.addEventListener("click", toggleDarkModeSwitch);
+
+  document.querySelectorAll("[data-nav]").forEach((el) => {
+    if (el.closest(".profile-dropdown")) return;
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      const t = el.dataset.nav;
+      if ((t === "upload" || t === "my-profile") && !state.user) { showToast("Please log in first.", "error"); return showView("auth", "#auth", true); }
+      if (t === "my-profile") renderSavedGrid();
+      showView(t, `#${t}`, true);
+    });
+  });
+
+  document.querySelectorAll("[data-legal]").forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); openLegalPage(el.dataset.legal); }));
+  $("detailBackBtn").addEventListener("click", () => window.history.back());
+
+  $("ctxCopyPngBtn")?.addEventListener("click", () => {
+    const p = ctxActivePng;
+    closePngContextMenu();
+    copyPngToClipboard(p);
+  });
+  $("ctxDownloadPngBtn")?.addEventListener("click", () => {
+    const p = ctxActivePng;
+    closePngContextMenu();
+    downloadSpecificPng(p);
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#pngContextMenu")) closePngContextMenu();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closePngContextMenu();
+      $("profileInfoModal")?.classList.add("hidden");
+      document.getElementById("pngHoverCard")?.classList.add("hidden");
+    }
+  });
+
+  // Unsaved Changes
+  const settingsView = $("view-settings");
+  if (settingsView) {
+    settingsView.querySelectorAll('input[type="text"], input[type="email"], input[type="password"], textarea').forEach((inp) => {
+      inp.addEventListener("input", markSettingsDirty);
+    });
+    settingsView.querySelectorAll('button[type="submit"], [id*="save" i], [id*="update" i]').forEach((btn) => {
+      btn.addEventListener("click", () => clearSettingsDirty());
+    });
+    settingsView.querySelectorAll(".settings-tab").forEach((tab) => {
+      tab.addEventListener("click", (e) => {
+        if (!isSettingsDirty || tab.classList.contains("active")) return;
+        e.stopImmediatePropagation();
+        openUnsavedModal(() => {
+          clearSettingsDirty();
+          tab.click();
+        });
+      }, true);
+    });
+  }
+
+  $("unsavedCancelBtn")?.addEventListener("click", () => {
+    pendingNavAction = null;
+    $("unsavedChangesModal")?.classList.add("hidden");
+  });
+  $("unsavedDiscardBtn")?.addEventListener("click", () => {
+    $("unsavedChangesModal")?.classList.add("hidden");
+    const act = pendingNavAction;
+    pendingNavAction = null;
+    clearSettingsDirty();
+    if (act) act();
+  });
+  $("unsavedUpdateBtn")?.addEventListener("click", () => {
+    $("unsavedChangesModal")?.classList.add("hidden");
+    const activePanel = document.querySelector("#view-settings .settings-panel.active, #view-settings .settings-panel:not(.hidden)");
+    const saveBtn = activePanel?.querySelector('button[type="submit"], .btn-primary');
+    clearSettingsDirty();
+    if (saveBtn) saveBtn.click();
+    else showToast("Changes updated!");
+    pendingNavAction = null;
+  });
+  $("unsavedChangesModal")?.addEventListener("click", (e) => {
+    if (e.target === $("unsavedChangesModal")) {
+      pendingNavAction = null;
+      $("unsavedChangesModal")?.classList.add("hidden");
+    }
+  });
+
+  // Profile Info Modal
+  $("myInfoBtn")?.addEventListener("click", () => {
+    if (!state.user || !state.userDoc) return;
+    const myUploads = state.pngs.filter((p) => p.uploaderId === state.user.uid);
+    openProfileInfoModal({
+      avatar: state.userDoc.avatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(state.userDoc.name || "U")}`,
+      name: state.userDoc.name || "Creator",
+      username: state.userDoc.username || "creator",
+      joined: formatJoinDate(state.userDoc.createdAt || state.user.metadata?.creationTime),
+      uploads: myUploads.length,
+      downloads: myUploads.reduce((s, p) => s + (Number(p.downloads) || 0), 0),
+      followers: Number(state.userDoc.followersCount) || 0
+    });
+  });
+  $("pubInfoBtn")?.addEventListener("click", () => openProfileInfoModal(activeProfileInfo));
+  $("profInfoCloseBtn")?.addEventListener("click", () => $("profileInfoModal")?.classList.add("hidden"));
+  $("profileInfoModal")?.addEventListener("click", (e) => {
+    if (e.target === $("profileInfoModal")) $("profileInfoModal")?.classList.add("hidden");
+  });
+
+  // My Profile Edit & 3-Dots
+  $("myEditProfileBtn")?.addEventListener("click", () => {
+    populateSettings();
+    showView("settings", "#settings", true);
+    document.querySelector('.settings-tab[data-stab="account"]')?.click();
+  });
+  $("myProfDotsBtn")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    $("myProfDotsMenu")?.classList.toggle("hidden");
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".m-prof-menu-wrap")) $("myProfDotsMenu")?.classList.add("hidden");
+    if (!e.target.closest("#myProfSearchWrap")) $("myProfSearchSuggestions")?.classList.add("hidden");
+    if (!e.target.closest("#pubProfSearchWrap")) $("pubProfSearchSuggestions")?.classList.add("hidden");
+  });
+  $("myCopyLinkBtn")?.addEventListener("click", () => {
+    $("myProfDotsMenu")?.classList.add("hidden");
+    if (!state.user) return;
+    navigator.clipboard.writeText(`${location.origin}${location.pathname}#uploader/${state.user.uid}`);
+    showToast("Account link copied!");
+  });
+
+  const handleLogoutConfirm = async () => {
+    if (await customConfirm("Logout", "Are you sure you want to logout?", "Logout")) {
+      await signOut(auth);
+      showToast("Logged out.");
+      showView("home", "#home", true);
+    }
+  };
+  $("myProfLogoutBtn")?.addEventListener("click", () => { $("myProfDotsMenu")?.classList.add("hidden"); handleLogoutConfirm(); });
+  $("navLogoutBtn")?.addEventListener("click", handleLogoutConfirm);
+  $("settingsLogoutBtn")?.addEventListener("click", handleLogoutConfirm);
+
+  document.querySelectorAll("[data-my-ptab]").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll("[data-my-ptab]").forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      const showUploads = tab.dataset.myPtab === "uploads";
+      $("myUploadsGrid")?.classList.toggle("hidden", !showUploads);
+      $("myUploadsEmptyState")?.classList.toggle("hidden", !showUploads || $("myUploadsGrid").children.length > 0);
+      $("savedPngGrid")?.classList.toggle("hidden", showUploads);
+      $("savedEmptyState")?.classList.toggle("hidden", showUploads || $("savedPngGrid").children.length > 0);
+    });
+  });
+
+  wireProfileMiniSearch(
+    "myProfSearchInput", "myProfSearchClear", "myProfSearchBtn", "myProfSearchSuggestions",
+    () => (state.user ? state.pngs.filter((p) => p.uploaderId === state.user.uid) : []),
+    (q) => { myProfSearchQuery = q; renderMyUploadsGrid(); }
+  );
+  wireProfileMiniSearch(
+    "pubProfSearchInput", "pubProfSearchClear", "pubProfSearchBtn", "pubProfSearchSuggestions",
+    () => (activePubUid ? state.pngs.filter((p) => (p.uploaderId || "admin") === activePubUid) : []),
+    (q) => { pubProfSearchQuery = q; renderPubUploadsGrid(); }
+  );
+
+  $("uploaderBackBtn").addEventListener("click", () => window.history.back());
+  $("profileBackBtn").addEventListener("click", () => showView("home", "#home", true));
+  $("settingsBackBtn").addEventListener("click", () => showView("home", "#home", true));
+  $("legalBackBtn")?.addEventListener("click", () => showView("home", "#home", true));
+  $("affiliateBackHomeBtn")?.addEventListener("click", () => showView("home", "#home", true));
+  $("navSignInBtn").addEventListener("click", () => showView("auth", "#auth", true));
+
+  document.querySelectorAll(".toggle-password-btn").forEach((b) => b.addEventListener("click", () => {
+    const inp = $(b.dataset.target); const h = inp.type === "password";
+    inp.type = h ? "text" : "password";
+    b.innerHTML = h ? `<i class="fa-regular fa-eye-slash"></i>` : `<i class="fa-regular fa-eye"></i>`;
+  }));
+
+  document.querySelectorAll(".settings-tab").forEach((tab) => tab.addEventListener("click", () => {
+    document.querySelectorAll(".settings-tab").forEach((t) => t.classList.remove("active"));
+    document.querySelectorAll(".settings-panel").forEach((p) => p.classList.add("hidden"));
+    tab.classList.add("active");
+    $(`stab-${tab.dataset.stab}`)?.classList.remove("hidden");
+    trackEvent("settings_tab_view", { tab_name: tab.dataset.stab });
+  }));
+  document.querySelectorAll("[data-theme-choice]").forEach((btn) => btn.addEventListener("click", () => {
+    applyTheme(btn.dataset.themeChoice);
+    if (state.user) localStorage.setItem(`pngcrate-theme-${state.user.uid}`, btn.dataset.themeChoice);
+    showToast(`Theme: ${btn.dataset.themeChoice}`);
+  }));
+
+  $("setAvatarFile")?.addEventListener("change", (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = $("cropImageTarget"); img.src = ev.target.result;
+      $("cropModal").classList.remove("hidden");
+      if (cropperInstance) cropperInstance.destroy();
+      cropperInstance = new Cropper(img, { aspectRatio: 1, viewMode: 1 });
+    };
+    reader.readAsDataURL(file);
+  });
+  $("cropCancelBtn")?.addEventListener("click", () => { $("cropModal").classList.add("hidden"); cropperInstance?.destroy(); cropperInstance = null; });
+  $("cropSaveBtn")?.addEventListener("click", () => {
+    if (!cropperInstance || !state.user) return;
+    cropperInstance.getCroppedCanvas({ width: 320, height: 320 }).toBlob(async (blob) => {
+      const url = await uploadToCloudinary(new File([blob], "avatar.png", { type: "image/png" }));
+      await updateDoc(doc(db, "users", state.user.uid), { avatar: url });
+      state.userDoc.avatar = url; $("setAvatarPreview").src = url; $("navUserAvatar").src = url; $("myProfileAvatar").src = url;
+      showToast("Photo updated!"); $("cropModal").classList.add("hidden"); cropperInstance.destroy(); cropperInstance = null;
+    }, "image/png");
+  });
+  $("setRemoveAvatarBtn")?.addEventListener("click", async () => {
+    if (!state.user) return;
+    const fb = `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(state.userDoc.name || "U")}`;
+    await updateDoc(doc(db, "users", state.user.uid), { avatar: fb });
+    state.userDoc.avatar = fb; $("setAvatarPreview").src = fb; $("navUserAvatar").src = fb; $("myProfileAvatar").src = fb;
+    showToast("Photo removed.");
+  });
+
+  $("settingsAccountForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); if (!state.user) return;
+    const username = normalizeUsername($("setUsername").value);
+    if (await isUsernameTaken(username, state.user.uid)) return showToast("Username taken!", "error");
+    const name = $("setName").value.trim();
+    await updateDoc(doc(db, "users", state.user.uid), { name, username });
+    await updateProfile(state.user, { displayName: name });
+    state.userDoc.name = name; state.userDoc.username = username;
+    showToast("Name & username saved!");
+  });
+  $("updateEmailBtn")?.addEventListener("click", async () => {
+    try { await updateEmail(state.user, $("setEmail").value.trim()); showToast("Email updated!"); } catch (e) { showToast(e.message, "error"); }
+  });
+  $("updatePasswordBtn")?.addEventListener("click", async () => {
+    const pw = $("setNewPassword").value; if (pw.length < 6) return showToast("Min 6 chars.", "error");
+    try { await updatePassword(state.user, pw); $("setNewPassword").value = ""; showToast("Password updated!"); } catch (e) { showToast(e.message, "error"); }
+  });
+
+  $("startDeleteAccountBtn")?.addEventListener("click", async () => {
+    if (!(await customConfirm("Delete Account", "Are you sure you want to delete your account?", "Delete"))) return;
+    $("delEmail").value = state.user?.email || ""; $("delPassword").value = "";
+    $("deleteAuthModal").classList.remove("hidden");
+  });
+  $("delAuthCancelBtn")?.addEventListener("click", () => $("deleteAuthModal").classList.add("hidden"));
+  $("deleteAuthForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await reauthenticateWithCredential(state.user, EmailAuthProvider.credential($("delEmail").value.trim(), $("delPassword").value));
+      await deleteDoc(doc(db, "users", state.user.uid)); await deleteUser(state.user);
+      $("deleteAuthModal").classList.add("hidden"); showToast("Account deleted."); showView("home", "#home", true);
+    } catch (err) { showToast(err.message, "error"); }
+  });
+  $("downloadAllMyPngsBtn")?.addEventListener("click", async () => {
+    const mine = state.pngs.filter((p) => p.uploaderId === state.user?.uid);
+    if (!mine.length) return showToast("No uploads found.", "error");
+    const zip = new JSZip();
+    for (let i = 0; i < mine.length; i++) {
+      const blob = await (await fetch(mine[i].imageUrl)).blob();
+      zip.file(`${mine[i].slug || `png-${i + 1}`}.png`, blob);
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await zip.generateAsync({ type: "blob" }));
+    a.download = "PNGCrate-My-Uploads.zip"; a.click();
+    showToast("ZIP downloaded!");
+  });
+
+  $("profileMenuBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isHidden = $("profileDropdown").classList.toggle("hidden");
+    $("loggedInActions")?.classList.toggle("dropdown-open", !isHidden);
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".profile-dropdown-wrap")) {
+      $("profileDropdown").classList.add("hidden");
+      $("loggedInActions")?.classList.remove("dropdown-open");
+    }
+    if (!e.target.closest("#globalSearchWrapper")) $("globalSearchSuggestions").classList.add("hidden");
+  });
+  $("profileDropdown").querySelectorAll("[data-nav]").forEach((btn) => btn.addEventListener("click", () => {
+    const target = btn.dataset.nav;
+    $("profileDropdown").classList.add("hidden");
+    $("loggedInActions")?.classList.remove("dropdown-open");
+    if (target === "my-profile") {
+      renderSavedGrid();
+      showView("my-profile", "#my-profile", true);
+      return;
+    }
+    if (target === "settings") populateSettings();
+    showView(target, `#${target}`, true);
+  }));
+
+  const sInput = $("globalSearchInput");
+  const sClear = $("globalSearchClear");
+  const sSugg = $("globalSearchSuggestions");
+
+  sInput.addEventListener("input", () => {
+    const q = sInput.value.trim().toLowerCase();
+    sClear.classList.toggle("hidden", !sInput.value);
+
+    if (!q) {
+      sSugg.classList.add("hidden");
+      if (state.searchQuery) {
+        state.searchQuery = "";
+        state.currentPage = 1;
+        renderHomeGrid();
+      }
+      return;
+    }
+
+    const matches = [...new Set(state.pngs.map((p) => p.title).filter((t) => (t || "").toLowerCase().includes(q)))].slice(0, 4);
+    if (!matches.length) { sSugg.classList.add("hidden"); return; }
+    sSugg.innerHTML = matches.map((m) => `<li class="suggestion-item"><i class="fa-solid fa-magnifying-glass"></i> ${escapeHtml(m)}</li>`).join("");
+    sSugg.classList.remove("hidden");
+    sSugg.querySelectorAll(".suggestion-item").forEach((el, i) => {
+      el.addEventListener("click", () => {
+        sInput.value = matches[i];
+        state.searchQuery = matches[i];
+        state.currentPage = 1;
+        sSugg.classList.add("hidden");
+        renderHomeGrid(true);
+      });
+    });
+  });
+  $("globalSearchBtn").addEventListener("click", () => { state.searchQuery = sInput.value; state.currentPage = 1; sSugg.classList.add("hidden"); renderHomeGrid(true); });
+  sInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { state.searchQuery = sInput.value; state.currentPage = 1; sSugg.classList.add("hidden"); renderHomeGrid(true); } });
+  sClear.addEventListener("click", () => { sInput.value = ""; state.searchQuery = ""; sClear.classList.add("hidden"); sSugg.classList.add("hidden"); renderHomeGrid(); });
+  $("resetFiltersBtn")?.addEventListener("click", () => { sInput.value = ""; state.searchQuery = ""; sClear.classList.add("hidden"); sSugg.classList.add("hidden"); renderHomeGrid(); });
+
+  $("detailLikeBtn").addEventListener("click", toggleLikePng);
+  $("detailSaveBtn").addEventListener("click", () => state.activePng && toggleSavePng(state.activePng.id));
+  $("detailCopyBtn").addEventListener("click", () => { if (state.activePng) { navigator.clipboard.writeText(`${location.origin}${location.pathname}#png/${state.activePng.slug || state.activePng.id}`); showToast("Link copied!"); } });
+  $("detailDownloadBtn").addEventListener("click", downloadCurrentPng);
+  document.querySelectorAll(".bg-toggle").forEach((btn) => btn.addEventListener("click", () => {
+    document.querySelectorAll(".bg-toggle").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    $("detailPreviewBg").className = `detail-preview-stage ${btn.dataset.bg}`;
+  }));
+
+  $("switchToRegisterBtn").addEventListener("click", () => { $("loginForm").classList.add("hidden"); $("registerForm").classList.remove("hidden"); $("welcomeToLogin").classList.add("hidden"); $("welcomeToRegister").classList.remove("hidden"); });
+  $("switchToLoginBtn").addEventListener("click", () => { $("loginForm").classList.remove("hidden"); $("registerForm").classList.add("hidden"); $("welcomeToLogin").classList.remove("hidden"); $("welcomeToRegister").classList.add("hidden"); });
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPassword").value);
+      trackEvent("login", { method: "email" });
+      showToast("Welcome back!");
+      showView("home", "#home", true);
+    } catch (err) { showToast(err.message, "error"); }
+  });
+  $("registerForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const c = await createUserWithEmailAndPassword(auth, $("regEmail").value.trim(), $("regPassword").value);
+      await setDoc(doc(db, "users", c.user.uid), { uid: c.user.uid, name: $("regName").value.trim(), username: normalizeUsername($("regUsername").value), avatar: `https://api.dicebear.com/9.x/initials/svg?seed=U`, saved: [], likes: [], following: [] });
+      trackEvent("login", { method: "register" });
+      showToast("Account created!");
+      showView("home", "#home", true);
+    } catch (err) { showToast(err.message, "error"); }
+  });
+  $("googleSignInBtn").addEventListener("click", () => signInWithPopup(auth, googleProvider).then(() => { trackEvent("login", { method: "google" }); showView("home", "#home", true); }).catch((e) => showToast(e.message, "error")));
+  $("microsoftSignInBtn").addEventListener("click", () => signInWithPopup(auth, microsoftProvider).then(() => { trackEvent("login", { method: "microsoft" }); showView("home", "#home", true); }).catch((e) => showToast(e.message, "error")));
+
+  $("userUploadFile").addEventListener("change", (e) => { const f = e.target.files[0]; if (!f) return; state.uploadFile = f; $("userUploadPreview").src = URL.createObjectURL(f); $("userUploadPreview").classList.remove("hidden"); $("userDropPlaceholder").classList.add("hidden"); });
+  $("userUploadForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const ext = $("uExternalUrl").value.trim(); if (!state.uploadFile && !ext) return showToast("Select PNG or URL.", "error");
+    const url = state.uploadFile ? await uploadToCloudinary(state.uploadFile) : ext;
+    await addDoc(collection(db, "pngs"), { title: $("uTitle").value.trim(), slug: $("uTitle").value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4), category: $("uCategory").value, license: $("uLicense").value, description: $("uDescription").value.trim(), imageUrl: url, fileSize: state.uploadFile ? state.uploadFile.size : 0, status: "approved", downloads: 0, likes: 0, uploaderId: state.user.uid, uploaderName: state.userDoc.name, uploaderUsername: state.userDoc.username, uploaderAvatar: state.userDoc.avatar, createdAt: serverTimestamp() });
+    showToast("PNG published!"); await loadPngs(); showView("home", "#home", true);
+  });
+}
+
+initEvents();
+loadSiteConfig();
+loadCategories();
+loadPngs();
