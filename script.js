@@ -80,7 +80,13 @@ const state = {
 };
 let cropperInstance = null;
 const $ = (id) => document.getElementById(id);
-const escapeHtml = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({ "&": "&", "<": "<", ">": ">", '"': "", "": "" }[m]));
+const escapeHtml = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({
+  "&": "&",
+  "<": "<",
+  ">": ">",
+  '"': "",
+  "": ""
+}[m]));
 const normalizeUsername = (r = "") => r.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
 const formatBytes = (b) => (!b ? "0 KB" : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(2)} MB`);
 
@@ -99,7 +105,7 @@ function tryHideSkeleton() {
   }, remaining);
 }
 
-// ===== TOP BLUE LOADING BAR (1.5s Profile Transition) =====
+// ===== TOP BLUE LOADING BAR (1s Left-to-Right — ALL Views) =====
 let barTimer = null;
 function runTopBlueLoader(callback) {
   const bar = $("topProgressBar");
@@ -109,8 +115,8 @@ function runTopBlueLoader(callback) {
   bar.style.width = "0%";
   bar.classList.add("active");
   requestAnimationFrame(() => {
-    bar.style.transition = "width 1.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease";
-    bar.style.width = "88%";
+    bar.style.transition = "width 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease";
+    bar.style.width = "92%";
   });
   barTimer = setTimeout(() => {
     bar.style.width = "100%";
@@ -118,22 +124,8 @@ function runTopBlueLoader(callback) {
     setTimeout(() => {
       bar.classList.remove("active");
       bar.style.width = "0%";
-    }, 250);
-  }, 1350);
-}
-
-// ===== SMOOTH BACK-TO-TOP ARROW (2.5 sec scroll) =====
-function smoothScrollToTop(duration = 2500) {
-  const start = window.scrollY;
-  if (start <= 0) return;
-  const startTime = performance.now();
-  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
-  function step(now) {
-    const progress = Math.min((now - startTime) / duration, 1);
-    window.scrollTo(0, start * (1 - easeOutCubic(progress)));
-    if (progress < 1) requestAnimationFrame(step);
-  }
-  requestAnimationFrame(step);
+    }, 150);
+  }, 1000);
 }
 
 let toastTimer = null;
@@ -211,14 +203,18 @@ function updateActiveNav(viewName) {
 }
 
 function showView(viewName, hashOverride = null, push = true) {
-  document.querySelectorAll(".page-view").forEach((v) => v.classList.remove("active"));
-  $(`view-${viewName}`)?.classList.add("active");
-  updateActiveNav(viewName);
-  if (hashOverride && window.location.hash !== hashOverride) window.history[push ? "pushState" : "replaceState"](null, "", hashOverride);
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  $("profileDropdown")?.classList.add("hidden");
-  closeMobileDrawer();
-  trackEvent("page_view", { page_title: viewName, page_location: window.location.href });
+  const apply = () => {
+    document.querySelectorAll(".page-view").forEach((v) => v.classList.remove("active"));
+    $(`view-${viewName}`)?.classList.add("active");
+    updateActiveNav(viewName);
+    if (hashOverride && window.location.hash !== hashOverride) window.history[push ? "pushState" : "replaceState"](null, "", hashOverride);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    $("profileDropdown")?.classList.add("hidden");
+    $("loggedInActions")?.classList.remove("dropdown-open");
+    closeMobileDrawer();
+    trackEvent("page_view", { page_title: viewName, page_location: window.location.href });
+  };
+  runTopBlueLoader(apply);
 }
 
 function openLegalPage(type) {
@@ -319,11 +315,23 @@ function openDetailPage(png, push = true) {
   $("detailTags").innerHTML = (png.tags || []).map((t) => `<span class="tag-pill">#${escapeHtml(t)}</span>`).join("");
 
   const uploaderId = png.uploaderId || "admin";
-  const isAdminUpload = png.uploaderVerified || (png.uploaderEmail || "").toLowerCase() === ADMIN_EMAIL.toLowerCase() || (png.uploaderUsername || "").toLowerCase() === "admin";
-  $("detailUploaderAvatar").src = png.uploaderAvatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(png.uploaderName || "A")}`;
-  $("detailUploaderName").textContent = png.uploaderName || "PNGCrate Official";
-  $("detailUploaderHandle").textContent = `@${png.uploaderUsername || "admin"}`;
-  $("detailUploaderBadge").classList.toggle("hidden", !isAdminUpload);
+  const isAdminUpload =
+    Boolean(png.isAdminUpload) ||
+    Boolean(png.uploaderVerified) ||
+    (png.uploaderEmail || "").toLowerCase() === ADMIN_EMAIL.toLowerCase() ||
+    (png.uploaderUsername || "").toLowerCase() === "admin";
+
+  if (isAdminUpload) {
+    $("detailUploaderAvatar").src = "PNGCrate.jpg";
+    $("detailUploaderName").textContent = "PNGCrate Official";
+    $("detailUploaderHandle").textContent = "@admin";
+    $("detailUploaderBadge").classList.remove("hidden");
+  } else {
+    $("detailUploaderAvatar").src = png.uploaderAvatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(png.uploaderName || "U")}`;
+    $("detailUploaderName").textContent = png.uploaderName || "Creator";
+    $("detailUploaderHandle").textContent = `@${png.uploaderUsername || "creator"}`;
+    $("detailUploaderBadge").classList.add("hidden");
+  }
 
   const linkEl = $("detailUploaderLink");
   if (isAdminUpload) {
@@ -401,7 +409,6 @@ async function downloadCurrentPng() {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
   } catch (err) {
-    // Cloudinary fl_attachment fallback for direct download
     const fallbackUrl = png.imageUrl.includes("res.cloudinary.com") && png.imageUrl.includes("/upload/")
       ? png.imageUrl.replace("/upload/", "/upload/fl_attachment/")
       : png.imageUrl;
@@ -423,16 +430,20 @@ async function toggleLikePng() {
   if (!state.user) { showToast("Please log in to like PNGs.", "error"); return showView("auth", "#auth", true); }
   const png = state.activePng;
   if (!png) return;
-  const likes = state.userDoc?.likes || [];
-  const alreadyLiked = likes.includes(png.id);
+  const likes = Array.isArray(state.userDoc?.likes) ? state.userDoc.likes : [];
+  if (likes.includes(png.id)) {
+    return showToast("You already liked this PNG.");
+  }
   try {
-    await updateDoc(doc(db, "users", state.user.uid), { likes: alreadyLiked ? arrayRemove(png.id) : arrayUnion(png.id) });
-    await updateDoc(doc(db, "pngs", png.id), { likes: increment(alreadyLiked ? -1 : 1) });
-    state.userDoc.likes = alreadyLiked ? likes.filter((id) => id !== png.id) : [...likes, png.id];
-    png.likes = Math.max(0, (png.likes || 0) + (alreadyLiked ? -1 : 1));
+    await updateDoc(doc(db, "users", state.user.uid), { likes: arrayUnion(png.id) });
+    await updateDoc(doc(db, "pngs", png.id), { likes: increment(1) });
+    state.userDoc.likes = [...likes, png.id];
+    png.likes = (png.likes || 0) + 1;
     updateDetailButtons();
-    showToast(alreadyLiked ? "Like removed." : "Liked!");
-  } catch (err) { showToast("Could not update like.", "error"); }
+    showToast("Liked!");
+  } catch (err) {
+    showToast("Could not update like.", "error");
+  }
 }
 
 async function toggleSavePng(id) {
@@ -496,7 +507,9 @@ onAuthStateChanged(auth, async (user) => {
   state.user = user;
   if (user) {
     const snap = await getDoc(doc(db, "users", user.uid));
-    state.userDoc = snap.exists() ? snap.data() : { uid: user.uid, name: user.displayName || "Creator", username: "creator", avatar: user.photoURL || `https://api.dicebear.com/9.x/initials/svg?seed=U`, saved: [], likes: [], following: [] };
+    state.userDoc = snap.exists()
+      ? { saved: [], likes: [], following: [], ...snap.data() }
+      : { uid: user.uid, name: user.displayName || "Creator", username: "creator", avatar: user.photoURL || `https://api.dicebear.com/9.x/initials/svg?seed=U`, saved: [], likes: [], following: [] };
     if (!snap.exists()) await setDoc(doc(db, "users", user.uid), state.userDoc);
     applyTheme(localStorage.getItem(`pngcrate-theme-${user.uid}`) || "light");
     $("loggedOutActions").classList.add("hidden");
@@ -514,6 +527,7 @@ onAuthStateChanged(auth, async (user) => {
     $("loggedInActions").classList.add("hidden");
   }
   renderHomeGrid();
+  updateDetailButtons();
   tryHideSkeleton();
 });
 
@@ -526,8 +540,9 @@ function initEvents() {
     $("backToTopBtn")?.classList.toggle("show", window.scrollY > 320);
   });
   $("backToTopBtn")?.addEventListener("click", () => {
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
   // Mobile Menu Drawer events
   $("mobileMenuBtn")?.addEventListener("click", openMobileDrawer);
   $("closeDrawerBtn")?.addEventListener("click", closeMobileDrawer);
@@ -626,6 +641,17 @@ function initEvents() {
     try { await updatePassword(state.user, pw); $("setNewPassword").value = ""; showToast("Password updated!"); } catch (e) { showToast(e.message, "error"); }
   });
 
+  // Logout helper (used by Dropdown & Settings > Account and security)
+  const handleLogoutConfirm = async () => {
+    if (await customConfirm("Logout", "Are you sure you want to logout?", "Logout")) {
+      await signOut(auth);
+      showToast("Logged out.");
+      showView("home", "#home", true);
+    }
+  };
+  $("navLogoutBtn")?.addEventListener("click", handleLogoutConfirm);
+  $("settingsLogoutBtn")?.addEventListener("click", handleLogoutConfirm);
+
   // 2-Step Delete Account & ZIP Download
   $("startDeleteAccountBtn")?.addEventListener("click", async () => {
     if (!(await customConfirm("Delete Account", "Are you sure you want to delete your account?", "Delete"))) return;
@@ -671,6 +697,7 @@ function initEvents() {
   $("profileDropdown").querySelectorAll("[data-nav]").forEach((btn) => btn.addEventListener("click", () => {
     const target = btn.dataset.nav;
     $("profileDropdown").classList.add("hidden");
+    $("loggedInActions")?.classList.remove("dropdown-open");
     if (target === "my-profile") {
       runTopBlueLoader(() => {
         renderSavedGrid();
@@ -681,9 +708,6 @@ function initEvents() {
     if (target === "settings") populateSettings();
     showView(target, `#${target}`, true);
   }));
-  $("navLogoutBtn").addEventListener("click", async () => {
-    if (await customConfirm("Logout", "Are you sure you want to logout?", "Logout")) { await signOut(auth); showToast("Logged out."); showView("home", "#home", true); }
-  });
 
   // Search Bar + 4 Suggestions Dropdown (PC + Mobile)
   const sInput = $("globalSearchInput");
@@ -693,11 +717,17 @@ function initEvents() {
   sInput.addEventListener("input", () => {
     const q = sInput.value.trim().toLowerCase();
     sClear.classList.toggle("hidden", !sInput.value);
-    state.searchQuery = sInput.value;
-    state.currentPage = 1;
-    renderHomeGrid();
 
-    if (!q) { sSugg.classList.add("hidden"); return; }
+    if (!q) {
+      sSugg.classList.add("hidden");
+      if (state.searchQuery) {
+        state.searchQuery = "";
+        state.currentPage = 1;
+        renderHomeGrid();
+      }
+      return;
+    }
+    
     const matches = [...new Set(state.pngs.map((p) => p.title).filter((t) => (t || "").toLowerCase().includes(q)))].slice(0, 4);
     if (!matches.length) { sSugg.classList.add("hidden"); return; }
     sSugg.innerHTML = matches.map((m) => `<li class="suggestion-item"><i class="fa-solid fa-magnifying-glass"></i> ${escapeHtml(m)}</li>`).join("");
