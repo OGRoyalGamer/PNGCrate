@@ -122,7 +122,6 @@ function tryHideSkeleton() {
 let barTimer = null;
 function runTopBlueLoader(callback) {
   const bar = $("topProgressBar");
-  // Page turant switch karo taaki blue line ke baad wait na ho
   callback?.();
   if (!bar) return;
   if (barTimer) clearTimeout(barTimer);
@@ -181,7 +180,7 @@ function toggleDarkModeSwitch() {
   showToast(next === "dark" ? "Dark Mode On" : "Light Mode On");
 }
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-  if (state.user && (localStorage.getItem(`pngcrate-theme-${state.user.uid}`) || "light") === "system") applyTheme("system");
+  if (state.user && (localStorage.getItem(`pngcrate-theme-${state.user.uid}`) || "dark") === "system") applyTheme("system");
 });
 
 async function isUsernameTaken(username, excludeUid = null) {
@@ -257,7 +256,6 @@ function showView(viewName, hashOverride = null, push = true) {
     closeMobileDrawer();
     trackEvent("page_view", { page_title: viewName, page_location: window.location.href });
   };
-  // Instant switch on refresh (push === false), fast blue bar on clicks
   if (!push) {
     apply();
   } else {
@@ -336,7 +334,9 @@ function createPngCard(png) {
   return card;
 }
 
-function renderHomeGrid() {
+let searchSkelTimer = null;
+
+function renderHomeGrid(showSearchSkeleton = false) {
   const q = state.searchQuery.trim().toLowerCase();
   const list = state.pngs.filter((p) => !q || (p.title || "").toLowerCase().includes(q) || (p.category || "").toLowerCase().includes(q) || (p.tags || []).some((t) => t.toLowerCase().includes(q)));
 
@@ -348,11 +348,42 @@ function renderHomeGrid() {
   if (state.currentPage > totalPages) state.currentPage = totalPages;
   const items = list.slice((state.currentPage - 1) * perPage, state.currentPage * perPage);
 
-  $("pngGrid").innerHTML = "";
-  $("homeEmptyState").classList.toggle("hidden", items.length > 0);
-  items.forEach((p) => $("pngGrid").appendChild(createPngCard(p)));
-
+  const grid = $("pngGrid");
+  const empty = $("homeEmptyState");
   const bar = $("paginationBar");
+
+  // Clear previous pending search timer
+  if (searchSkelTimer) {
+    clearTimeout(searchSkelTimer);
+    searchSkelTimer = null;
+  }
+
+  // Show 2-second grey skeleton cards covering full card before revealing results
+  if (showSearchSkeleton && q) {
+    const skelCount = items.length > 0 ? items.length : (isMobile ? 6 : 8);
+    empty.classList.add("hidden");
+    if (bar) bar.innerHTML = "";
+    grid.innerHTML = Array.from({ length: skelCount }, () => `
+      <article class="png-card is-skel-card" aria-hidden="true">
+        <div class="skel-box skel-card-stage"></div>
+        <div class="png-card-body">
+          <div class="skel-box skel-card-title"></div>
+        </div>
+      </article>
+    `).join("");
+
+    searchSkelTimer = setTimeout(() => {
+      searchSkelTimer = null;
+      renderHomeGrid(false);
+    }, 2000);
+    return;
+  }
+
+  grid.innerHTML = "";
+  empty.classList.toggle("hidden", items.length > 0);
+  items.forEach((p) => grid.appendChild(createPngCard(p)));
+
+  if (!bar) return;
   if (totalPages <= 1) return (bar.innerHTML = "");
 
   const cur = state.currentPage;
@@ -551,7 +582,6 @@ async function openUploaderPage(uid, fb = null, push = true) {
   if ($("pubProfSearchInput")) $("pubProfSearchInput").value = "";
   $("pubProfSearchClear")?.classList.add("hidden");
 
-  // 1. Pehle logged-in user check karo (agar khud ka link open kiya ho), warna Firestore se fetch karo
   let userData = (state.user && state.user.uid === uid && state.userDoc) ? state.userDoc : null;
   if (!userData && uid && uid !== "admin") {
     try {
@@ -566,7 +596,6 @@ async function openUploaderPage(uid, fb = null, push = true) {
     }
   }
 
-  // 2. Real PNGs filter karo (check both uploaderId & exact uid string)
   const items = state.pngs.filter((p) => String(p.uploaderId || "admin") === String(uid));
   console.log("Uploader page UID:", uid, "Matched PNGs:", items.length, "UserData:", userData);
   const totalDl = items.reduce((s, p) => s + (Number(p.downloads) || 0), 0);
@@ -602,8 +631,8 @@ async function openUploaderPage(uid, fb = null, push = true) {
   };
   showView("uploader", `#uploader/${uid}`, push);
 }
-let activeProfileInfo = null;
 
+let activeProfileInfo = null;
 let activePubUid = null;
 let myProfSearchQuery = "";
 let pubProfSearchQuery = "";
@@ -733,7 +762,7 @@ function populateSettings() {
   const usedBytes = myPngs.reduce((s, p) => s + (Number(p.fileSize) || 0), 0);
   $("userStorageUsed").textContent = formatBytes(usedBytes);
   $("userStorageFill").style.width = `${Math.max(Math.min(100, Math.round((usedBytes / USER_STORAGE_LIMIT) * 100)), usedBytes > 0 ? 2 : 0)}%`;
-  applyTheme(localStorage.getItem(`pngcrate-theme-${state.user.uid}`) || "light");
+  applyTheme(localStorage.getItem(`pngcrate-theme-${state.user.uid}`) || "dark");
 }
 
 onAuthStateChanged(auth, async (user) => {
@@ -805,19 +834,18 @@ function initEvents() {
 
   document.querySelectorAll("[data-legal]").forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); openLegalPage(el.dataset.legal); }));
   $("detailBackBtn").addEventListener("click", () => window.history.back());
-  // Unsaved Changes: watch all settings inputs (name, username, email, password)
+
+  // Unsaved Changes: watch all settings inputs
   const settingsView = $("view-settings");
   if (settingsView) {
     settingsView.querySelectorAll('input[type="text"], input[type="email"], input[type="password"], textarea').forEach((inp) => {
       inp.addEventListener("input", markSettingsDirty);
     });
-    // Reset dirty flag whenever user clicks any Save / Update button inside settings
     settingsView.querySelectorAll('button[type="submit"], [id*="save" i], [id*="update" i]').forEach((btn) => {
       btn.addEventListener("click", () => {
         clearSettingsDirty();
       });
     });
-    // Guard switching between settings tabs (Profile <-> Account & security <-> Appearance <-> Storage)
     settingsView.querySelectorAll(".settings-tab").forEach((tab) => {
       tab.addEventListener("click", (e) => {
         if (!isSettingsDirty || tab.classList.contains("active")) return;
@@ -844,7 +872,6 @@ function initEvents() {
   });
   $("unsavedUpdateBtn")?.addEventListener("click", () => {
     $("unsavedChangesModal")?.classList.add("hidden");
-    // Trigger the active panel's Update / Save button
     const activePanel = document.querySelector("#view-settings .settings-panel.active, #view-settings .settings-panel:not(.hidden)");
     const saveBtn = activePanel?.querySelector('button[type="submit"], .btn-primary');
     clearSettingsDirty();
@@ -861,6 +888,7 @@ function initEvents() {
       $("unsavedChangesModal")?.classList.add("hidden");
     }
   });
+
   // Profile Info Modal ("i" button next to name)
   $("myInfoBtn")?.addEventListener("click", () => {
     if (!state.user || !state.userDoc) return;
@@ -877,6 +905,7 @@ function initEvents() {
   });
   $("pubInfoBtn")?.addEventListener("click", () => openProfileInfoModal(activeProfileInfo));
   $("profInfoCloseBtn")?.addEventListener("click", () => $("profileInfoModal")?.classList.add("hidden"));
+
   // My Profile: Edit Button -> Settings > Profile
   $("myEditProfileBtn")?.addEventListener("click", () => {
     populateSettings();
@@ -901,10 +930,20 @@ function initEvents() {
     navigator.clipboard.writeText(url);
     showToast("Account link copied!");
   });
+
+  const handleLogoutConfirm = async () => {
+    if (await customConfirm("Logout", "Are you sure you want to logout?", "Logout")) {
+      await signOut(auth);
+      showToast("Logged out.");
+      showView("home", "#home", true);
+    }
+  };
   $("myProfLogoutBtn")?.addEventListener("click", () => {
     $("myProfDotsMenu")?.classList.add("hidden");
     handleLogoutConfirm();
   });
+  $("navLogoutBtn")?.addEventListener("click", handleLogoutConfirm);
+  $("settingsLogoutBtn")?.addEventListener("click", handleLogoutConfirm);
 
   // My Profile Tabs (Uploads / Saved)
   document.querySelectorAll("[data-my-ptab]").forEach((tab) => {
@@ -936,6 +975,7 @@ function initEvents() {
     () => (activePubUid ? state.pngs.filter((p) => (p.uploaderId || "admin") === activePubUid) : []),
     (q) => { pubProfSearchQuery = q; renderPubUploadsGrid(); }
   );
+
   $("profileInfoModal")?.addEventListener("click", (e) => {
     if (e.target === $("profileInfoModal")) $("profileInfoModal")?.classList.add("hidden");
   });
@@ -955,7 +995,7 @@ function initEvents() {
     b.innerHTML = h ? `<i class="fa-regular fa-eye-slash"></i>` : `<i class="fa-regular fa-eye"></i>`;
   }));
 
-  // Settings Tabs (PC only — Mobile shows all sections vertically)
+  // Settings Tabs
   document.querySelectorAll(".settings-tab").forEach((tab) => tab.addEventListener("click", () => {
     document.querySelectorAll(".settings-tab").forEach((t) => t.classList.remove("active"));
     document.querySelectorAll(".settings-panel").forEach((p) => p.classList.add("hidden"));
@@ -1018,17 +1058,6 @@ function initEvents() {
     try { await updatePassword(state.user, pw); $("setNewPassword").value = ""; showToast("Password updated!"); } catch (e) { showToast(e.message, "error"); }
   });
 
-  // Logout helper (used by Dropdown & Settings > Account and security)
-  const handleLogoutConfirm = async () => {
-    if (await customConfirm("Logout", "Are you sure you want to logout?", "Logout")) {
-      await signOut(auth);
-      showToast("Logged out.");
-      showView("home", "#home", true);
-    }
-  };
-  $("navLogoutBtn")?.addEventListener("click", handleLogoutConfirm);
-  $("settingsLogoutBtn")?.addEventListener("click", handleLogoutConfirm);
-
   // 2-Step Delete Account & ZIP Download
   $("startDeleteAccountBtn")?.addEventListener("click", async () => {
     if (!(await customConfirm("Delete Account", "Are you sure you want to delete your account?", "Delete"))) return;
@@ -1058,7 +1087,7 @@ function initEvents() {
     showToast("ZIP downloaded!");
   });
 
-  // Profile Dropdown (with 1-2s Top Blue Loading Bar for Profile + Hover Card toggle safety)
+  // Profile Dropdown
   $("profileMenuBtn").addEventListener("click", (e) => {
     e.stopPropagation();
     const isHidden = $("profileDropdown").classList.toggle("hidden");
@@ -1084,7 +1113,7 @@ function initEvents() {
     showView(target, `#${target}`, true);
   }));
 
-  // Search Bar + 4 Suggestions Dropdown (PC + Mobile)
+  // Search Bar + 4 Suggestions Dropdown + 2s Grey Skeleton on Search Submit
   const sInput = $("globalSearchInput");
   const sClear = $("globalSearchClear");
   const sSugg = $("globalSearchSuggestions");
@@ -1111,13 +1140,14 @@ function initEvents() {
       el.addEventListener("click", () => {
         sInput.value = matches[i];
         state.searchQuery = matches[i];
+        state.currentPage = 1;
         sSugg.classList.add("hidden");
-        renderHomeGrid();
+        renderHomeGrid(true);
       });
     });
   });
-  $("globalSearchBtn").addEventListener("click", () => { state.searchQuery = sInput.value; state.currentPage = 1; sSugg.classList.add("hidden"); renderHomeGrid(); });
-  sInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { state.searchQuery = sInput.value; state.currentPage = 1; sSugg.classList.add("hidden"); renderHomeGrid(); } });
+  $("globalSearchBtn").addEventListener("click", () => { state.searchQuery = sInput.value; state.currentPage = 1; sSugg.classList.add("hidden"); renderHomeGrid(true); });
+  sInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { state.searchQuery = sInput.value; state.currentPage = 1; sSugg.classList.add("hidden"); renderHomeGrid(true); } });
   sClear.addEventListener("click", () => { sInput.value = ""; state.searchQuery = ""; sClear.classList.add("hidden"); sSugg.classList.add("hidden"); renderHomeGrid(); });
   $("resetFiltersBtn")?.addEventListener("click", () => { sInput.value = ""; state.searchQuery = ""; sClear.classList.add("hidden"); sSugg.classList.add("hidden"); renderHomeGrid(); });
 
@@ -1132,7 +1162,7 @@ function initEvents() {
     $("detailPreviewBg").className = `detail-preview-stage ${btn.dataset.bg}`;
   }));
 
-  // Auth (with Analytics login events)
+  // Auth
   $("switchToRegisterBtn").addEventListener("click", () => { $("loginForm").classList.add("hidden"); $("registerForm").classList.remove("hidden"); $("welcomeToLogin").classList.add("hidden"); $("welcomeToRegister").classList.remove("hidden"); });
   $("switchToLoginBtn").addEventListener("click", () => { $("loginForm").classList.remove("hidden"); $("registerForm").classList.add("hidden"); $("welcomeToLogin").classList.remove("hidden"); $("welcomeToRegister").classList.add("hidden"); });
   $("loginForm").addEventListener("submit", async (e) => {
