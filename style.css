@@ -1611,3 +1611,69 @@ input[type="search"]::-webkit-search-results-decoration {
   border-radius: 5px;
   margin: 2px 0;
 }
+
+/* ===== PNG RIGHT-CLICK / LONG-PRESS MINI CARD (MODRINTH STYLE) ===== */
+.png-card {
+  -webkit-touch-callout: none;
+  user-select: none;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease;
+}
+.png-card:active {
+  transform: scale(0.96);
+}
+
+.png-ctx-menu {
+  position: fixed;
+  z-index: 6500;
+  width: 176px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transform-origin: top left;
+  animation: ctxPopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes ctxPopIn {
+  from { opacity: 0; transform: scale(0.88) translateY(4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.ctx-btn {
+  width: 100%;
+  height: 38px;
+  border-radius: 10px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+.ctx-btn:active {
+  transform: scale(0.94);
+}
+
+/* Copy PNG: Blue bg + White text */
+.ctx-btn.ctx-copy {
+  background: #2563eb;
+  color: #ffffff;
+}
+.ctx-btn.ctx-copy:hover {
+  background: #1d4ed8;
+}
+
+/* Download: Modrinth Green bg + Black text */
+.ctx-btn.ctx-download {
+  background: #2ecc71;
+  color: #000000;
+}
+.ctx-btn.ctx-download:hover {
+  background: #27ae60;
+}
