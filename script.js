@@ -274,11 +274,28 @@ function closeMobileDrawer() {
   setTimeout(() => $("mobileDrawerBackdrop")?.classList.add("hidden"), 280);
 }
 
+function updateNavHighlighter() {
+  if (window.innerWidth <= 720) return;
+  const nav = document.querySelector(".nav-links");
+  const active = nav?.querySelector(".nav-link.active");
+  if (!nav) return;
+  if (!active) {
+    nav.style.setProperty("--nav-hl-opacity", "0");
+    return;
+  }
+  nav.style.setProperty("--nav-hl-left", `${active.offsetLeft}px`);
+  nav.style.setProperty("--nav-hl-width", `${active.offsetWidth}px`);
+  nav.style.setProperty("--nav-hl-opacity", "1");
+}
+
 function updateActiveNav(viewName) {
   document.querySelectorAll(".nav-link, .drawer-link").forEach((el) => {
     el.classList.toggle("active", el.dataset.nav === viewName);
   });
+  requestAnimationFrame(updateNavHighlighter);
 }
+
+window.addEventListener("resize", updateNavHighlighter);
 
 // ===== UNSAVED SETTINGS CHANGES GUARD =====
 let isSettingsDirty = false;
@@ -1252,16 +1269,31 @@ function initEvents() {
   $("navLogoutBtn")?.addEventListener("click", handleLogoutConfirm);
   $("settingsLogoutBtn")?.addEventListener("click", handleLogoutConfirm);
 
+  const updateMyTabIndicator = (activeTab) => {
+    const group = activeTab?.closest(".prof-tab-group");
+    if (!group || !activeTab) return;
+    group.style.setProperty("--tab-ind-left", `${activeTab.offsetLeft}px`);
+    group.style.setProperty("--tab-ind-width", `${activeTab.offsetWidth}px`);
+  };
   document.querySelectorAll("[data-my-ptab]").forEach((tab) => {
     tab.addEventListener("click", () => {
       document.querySelectorAll("[data-my-ptab]").forEach((t) => t.classList.remove("active"));
       tab.classList.add("active");
+      updateMyTabIndicator(tab);
       const showUploads = tab.dataset.myPtab === "uploads";
       $("myUploadsGrid")?.classList.toggle("hidden", !showUploads);
       $("myUploadsEmptyState")?.classList.toggle("hidden", !showUploads || $("myUploadsGrid").children.length > 0);
       $("savedPngGrid")?.classList.toggle("hidden", showUploads);
       $("savedEmptyState")?.classList.toggle("hidden", showUploads || $("savedPngGrid").children.length > 0);
     });
+  });
+  window.addEventListener("resize", () => {
+    const active = document.querySelector("[data-my-ptab].active");
+    if (active) updateMyTabIndicator(active);
+  });
+  requestAnimationFrame(() => {
+    const active = document.querySelector("[data-my-ptab].active");
+    if (active) updateMyTabIndicator(active);
   });
 
   wireProfileMiniSearch(
