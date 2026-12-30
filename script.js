@@ -324,13 +324,126 @@ async function loadPngs() {
   tryHideSkeleton();
 }
 
+let ctxActivePng = null;
+let longPressTimer = null;
+let longPressTriggered = false;
+
+function openPngContextMenu(png, clientX, clientY) {
+  const menu = $("pngContextMenu");
+  if (!menu) return;
+  ctxActivePng = png;
+
+  // Reset animation for smooth replay
+  menu.classList.remove("hidden");
+  menu.style.animation = "none";
+  void menu.offsetWidth;
+  menu.style.animation = "";
+
+  // Clamp inside viewport so it never clips off right/bottom edges
+  const menuW = 184;
+  const menuH = 108;
+  const x = Math.min(Math.max(8, clientX), window.innerWidth - menuW);
+  const y = Math.min(Math.max(8, clientY), window.innerHeight - menuH);
+  menu.style.left = `${x}px`;
+  menu.style.top = `${y}px`;
+}
+
+function closePngContextMenu() {
+  $("pngContextMenu")?.classList.add("hidden");
+  ctxActivePng = null;
+}
+
+async function copyPngToClipboard(png) {
+  if (!png) return;
+  try {
+    const res = await fetch(png.imageUrl);
+    const blob = await res.blob();
+    const pngBlob = blob.type === "image/png" ? blob : await new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        c.getContext("2d").drawImage(img, 0, 0);
+        c.toBlob(resolve, "image/png");
+      };
+      img.src = URL.createObjectURL(blob);
+    });
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]);
+    showToast("PNG copied to clipboard!");
+  } catch (e) {
+    await navigator.clipboard.writeText(png.imageUrl).catch(() => {});
+    showToast("Image link copied!");
+  }
+}
+
+async function downloadSpecificPng(png) {
+  if (!png) return;
+  const filename = `${png.slug || "pngcrate-image"}.png`;
+  showToast("Downloading PNG...");
+  trackEvent("png_download", { png_title: png.title, category: png.category || "General" });
+  try {
+    const res = await fetch(png.imageUrl);
+    if (!res.ok) throw new Error("Fetch failed");
+    const blob = await res.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+  } catch (err) {
+    const fallbackUrl = png.imageUrl.includes("res.cloudinary.com") && png.imageUrl.includes("/upload/")
+      ? png.imageUrl.replace("/upload/", "/upload/fl_attachment/")
+      : png.imageUrl;
+    const a = document.createElement("a");
+    a.href = fallbackUrl;
+    a.setAttribute("download", filename);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  await updateDoc(doc(db, "pngs", png.id), { downloads: increment(1) }).catch(() => {});
+  png.downloads = (png.downloads || 0) + 1;
+  if (state.activePng?.id === png.id && $("detailDownloads")) $("detailDownloads").textContent = png.downloads;
+  showToast("Download started!");
+}
+
 function createPngCard(png) {
   const isSaved = (state.userDoc?.saved || []).includes(png.id);
   const card = document.createElement("article");
   card.className = "png-card";
   card.innerHTML = `<div class="png-card-stage"><img src="${escapeHtml(png.imageUrl)}" alt="${escapeHtml(png.title)}" decoding="async" /><button type="button" class="card-save-btn ${isSaved ? "saved" : ""}"><i class="fa-${isSaved ? "solid" : "regular"} fa-bookmark"></i></button></div><div class="png-card-body"><h3 class="png-card-title">${escapeHtml(png.title)}</h3></div>`;
   card.querySelector(".card-save-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleSavePng(png.id); });
-  card.addEventListener("click", () => openDetailPage(png, true));
+
+  // PC: Right-click anywhere on card (center, left corner, right bottom corner)
+  card.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openPngContextMenu(png, e.clientX, e.clientY);
+  });
+
+  // Mobile: Long-press (450ms) anywhere on card
+  card.addEventListener("touchstart", (e) => {
+    if (e.target.closest(".card-save-btn")) return;
+    longPressTriggered = false;
+    const t = e.touches[0];
+    longPressTimer = setTimeout(() => {
+      longPressTriggered = true;
+      openPngContextMenu(png, t.clientX, t.clientY);
+    }, 450);
+  }, { passive: true });
+  card.addEventListener("touchend", () => clearTimeout(longPressTimer));
+  card.addEventListener("touchmove", () => clearTimeout(longPressTimer));
+
+  card.addEventListener("click", () => {
+    if (longPressTriggered) { longPressTriggered = false; return; }
+    closePngContextMenu();
+    openDetailPage(png, true);
+  });
   return card;
 }
 
@@ -866,6 +979,24 @@ function initEvents() {
 
   document.querySelectorAll("[data-legal]").forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); openLegalPage(el.dataset.legal); }));
   $("detailBackBtn").addEventListener("click", () => window.history.back());
+  // PNG Context Menu buttons (Copy PNG + Download) & Auto-close
+  $("ctxCopyPngBtn")?.addEventListener("click", () => {
+    const p = ctxActivePng;
+    closePngContextMenu();
+    copyPngToClipboard(p);
+  });
+  $("ctxDownloadPngBtn")?.addEventListener("click", () => {
+    const p = ctxActivePng;
+    closePngContextMenu();
+    downloadSpecificPng(p);
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#pngContextMenu")) closePngContextMenu();
+  });
+  window.addEventListener("scroll", closePngContextMenu, { passive: true });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closePngContextMenu();
+  });
 
   // Unsaved Changes: watch all settings inputs
   const settingsView = $("view-settings");
