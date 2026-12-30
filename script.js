@@ -238,6 +238,10 @@ function applyTheme(pref = "dark") {
   document.querySelectorAll("[data-theme-choice]").forEach((b) => b.classList.toggle("active", b.dataset.themeChoice === pref));
   const isDark = resolved === "dark";
   document.querySelectorAll(".theme-switch").forEach((sw) => sw.setAttribute("aria-checked", String(isDark)));
+  const gText = $("guestThemeText");
+  const gIcon = $("guestThemeIcon");
+  if (gText) gText.textContent = isDark ? "Light Mode" : "Dark Mode";
+  if (gIcon) gIcon.className = isDark ? "fa-regular fa-sun" : "fa-regular fa-moon";
 }
 
 function toggleDarkModeSwitch() {
@@ -1089,6 +1093,8 @@ onAuthStateChanged(auth, async (user) => {
     applyTheme(localStorage.getItem(`pngcrate-theme-${user.uid}`) || "dark");
     $("loggedOutActions").classList.add("hidden");
     $("loggedInActions").classList.remove("hidden");
+    $("navThemeToggle")?.classList.remove("hidden");
+    document.querySelector(".drawer-theme-section")?.classList.remove("hidden");
     $("navUserAvatar").src = state.userDoc.avatar;
     $("myProfileAvatar").src = state.userDoc.avatar;
     $("myProfileName").textContent = state.userDoc.name;
@@ -1100,6 +1106,8 @@ onAuthStateChanged(auth, async (user) => {
     applyTheme(localStorage.getItem("pngcrate-theme-last") || "dark");
     $("loggedOutActions").classList.remove("hidden");
     $("loggedInActions").classList.add("hidden");
+    $("navThemeToggle")?.classList.add("hidden");
+    document.querySelector(".drawer-theme-section")?.classList.add("hidden");
   }
   renderHomeGrid();
   updateDetailButtons();
@@ -1312,7 +1320,17 @@ function initEvents() {
   $("settingsBackBtn").addEventListener("click", () => showView("home", "#home", true));
   $("legalBackBtn")?.addEventListener("click", () => showView("home", "#home", true));
   $("affiliateBackHomeBtn")?.addEventListener("click", () => showView("home", "#home", true));
-  $("navSignInBtn").addEventListener("click", () => showView("auth", "#auth", true));
+  $("guestMenuBtn")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    $("guestDropdown")?.classList.toggle("hidden");
+  });
+  $("guestThemeBtn")?.addEventListener("click", () => {
+    toggleDarkModeSwitch();
+  });
+  $("navSignInBtn").addEventListener("click", () => {
+    $("guestDropdown")?.classList.add("hidden");
+    showView("auth", "#auth", true);
+  });
 
   document.querySelectorAll(".toggle-password-btn").forEach((b) => b.addEventListener("click", () => {
     const inp = $(b.dataset.target); const h = inp.type === "password";
@@ -1415,7 +1433,8 @@ function initEvents() {
   });
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".profile-dropdown-wrap")) {
-      $("profileDropdown").classList.add("hidden");
+      $("profileDropdown")?.classList.add("hidden");
+      $("guestDropdown")?.classList.add("hidden");
       $("loggedInActions")?.classList.remove("dropdown-open");
     }
     if (!e.target.closest("#globalSearchWrapper")) $("globalSearchSuggestions").classList.add("hidden");
