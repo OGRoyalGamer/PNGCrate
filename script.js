@@ -335,6 +335,26 @@ function createPngCard(png) {
 }
 
 let searchSkelTimer = null;
+let homeRefreshSkelActive = true;
+const homeRefreshSkelStart = Date.now();
+
+function buildSkeletonCardsHtml(count) {
+  return Array.from({ length: count }, () => `
+    <article class="png-card is-skel-card" aria-hidden="true">
+      <div class="skel-box skel-card-stage"></div>
+      <div class="png-card-body">
+        <div class="skel-box skel-card-title"></div>
+      </div>
+    </article>
+  `).join("");
+}
+
+// Show instant grey skeleton cards immediately on Home refresh (PC & Mobile)
+if (!isNonHomeInitial && $("pngGrid")) {
+  const isMob = window.innerWidth <= 720;
+  $("homeEmptyState")?.classList.add("hidden");
+  $("pngGrid").innerHTML = buildSkeletonCardsHtml(isMob ? 15 : 16);
+}
 
 function renderHomeGrid(showSearchSkeleton = false) {
   const q = state.searchQuery.trim().toLowerCase();
@@ -358,19 +378,31 @@ function renderHomeGrid(showSearchSkeleton = false) {
     searchSkelTimer = null;
   }
 
-  // Show 2-second grey skeleton cards covering full card before revealing results
+  // Keep grey skeleton cards on Home page refresh for full 2 seconds (PC & Mobile)
+  if (homeRefreshSkelActive && !q) {
+    const elapsed = Date.now() - homeRefreshSkelStart;
+    const remaining = Math.max(0, 2000 - elapsed);
+    if (remaining > 0) {
+      const skelCount = state.dataReady && items.length > 0 ? items.length : (isMobile ? 15 : 16);
+      empty.classList.add("hidden");
+      if (bar) bar.innerHTML = "";
+      grid.innerHTML = buildSkeletonCardsHtml(skelCount);
+      searchSkelTimer = setTimeout(() => {
+        searchSkelTimer = null;
+        homeRefreshSkelActive = false;
+        renderHomeGrid(false);
+      }, remaining);
+      return;
+    }
+    homeRefreshSkelActive = false;
+  }
+
+  // Show 2-second grey skeleton cards covering full card on search
   if (showSearchSkeleton && q) {
     const skelCount = items.length > 0 ? items.length : (isMobile ? 6 : 8);
     empty.classList.add("hidden");
     if (bar) bar.innerHTML = "";
-    grid.innerHTML = Array.from({ length: skelCount }, () => `
-      <article class="png-card is-skel-card" aria-hidden="true">
-        <div class="skel-box skel-card-stage"></div>
-        <div class="png-card-body">
-          <div class="skel-box skel-card-title"></div>
-        </div>
-      </article>
-    `).join("");
+    grid.innerHTML = buildSkeletonCardsHtml(skelCount);
 
     searchSkelTimer = setTimeout(() => {
       searchSkelTimer = null;
