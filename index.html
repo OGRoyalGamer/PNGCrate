@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,11 +10,23 @@
   <script>
     (function () {
       try {
-        var pref = localStorage.getItem("pngcrate-theme-last") || "light";
+        var pref = localStorage.getItem("pngcrate-theme-last") || "dark";
         var resolved = pref === "system"
           ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
           : pref;
         document.documentElement.setAttribute("data-theme", resolved);
+        // Hide home page flash & show EXACT matching skeleton before JS loads
+        var h = (window.location.hash || "#home").toLowerCase();
+        if (h && h !== "#home" && h !== "#") {
+          document.documentElement.classList.add("is-loading-route");
+          if (h === "#my-profile" || h.indexOf("#uploader/") === 0) {
+            document.documentElement.classList.add("skel-route-profile");
+          } else if (h === "#settings") {
+            document.documentElement.classList.add("skel-route-settings");
+          } else {
+            document.documentElement.classList.add("skel-route-detail");
+          }
+        }
       } catch (e) {}
     })();
   </script>
@@ -27,7 +39,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261234" />
 </head>
 <body>
 
@@ -46,6 +58,34 @@
           <div class="skel-box skel-avatar-sm"></div>
         </div>
       </div>
+    </div>
+
+    <!-- Profile / Uploader Skeleton -->
+    <div id="skelProfileBody" class="container skel-profile-layout">
+      <div class="skel-prof-header">
+        <div class="skel-box skel-prof-avatar"></div>
+        <div class="skel-prof-lines">
+          <div class="skel-box skel-prof-name"></div>
+          <div class="skel-box skel-prof-handle"></div>
+        </div>
+      </div>
+      <div class="skel-box skel-prof-tab"></div>
+      <div class="skel-png-grid">
+        <div class="skel-box skel-png-card"></div>
+        <div class="skel-box skel-png-card"></div>
+        <div class="skel-box skel-png-card"></div>
+        <div class="skel-box skel-png-card"></div>
+        <div class="skel-box skel-png-card"></div>
+        <div class="skel-box skel-png-card"></div>
+        <div class="skel-box skel-png-card"></div>
+        <div class="skel-box skel-png-card"></div>
+      </div>
+    </div>
+
+    <!-- Settings Skeleton -->
+    <div id="skelSettingsBody" class="container skel-settings-layout">
+      <div class="skel-box skel-set-sidebar"></div>
+      <div class="skel-box skel-set-panel"></div>
     </div>
 
     <div id="skelDetailBody" class="container skel-detail-layout">
@@ -226,11 +266,19 @@
           <div class="hero-search-wrap" id="globalSearchWrapper">
             <div class="hero-search-box">
               <input
-                type="text"
+                type="search"
                 id="globalSearchInput"
+                name="pngcrate-query"
                 class="hero-search-input"
                 placeholder="Search PNGs"
                 autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                data-lpignore="true"
+                data-1p-ignore="true"
+                readonly
+                onfocus="this.removeAttribute('readonly');"
               />
               <button type="button" id="globalSearchClear" class="search-clear-btn hidden m-press-anim" aria-label="Clear search">
                 <i class="fa-solid fa-xmark"></i>
@@ -518,7 +566,8 @@
             <button type="button" class="settings-tab m-press-anim" data-stab="security">
               <i class="fa-solid fa-shield-halved"></i> Account and security
             </button>
-            <div class="sidebar-group-label">DISPLAY</div>
+
+            <div class="sidebar-group-label" style="margin-top:8px;">DISPLAY</div>
             <button type="button" class="settings-tab m-press-anim" data-stab="appearance">
               <i class="fa-solid fa-paintbrush"></i> Appearance
             </button>
@@ -847,6 +896,6 @@
   <!-- BOTTOM-CENTER SINGLE TOAST CONTAINER -->
   <div id="toastContainer" class="toast-container"></div>
 
-  <script type="module" src="script.js"></script>
+  <script type="module" src="script.js?v=20261230"></script>
 </body>
 </html>
