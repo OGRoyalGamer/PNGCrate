@@ -391,6 +391,13 @@ html.skel-route-settings .skel-settings-layout { display: grid; grid-template-co
   font-size: 1.48rem;
   line-height: 1;
   flex-shrink: 0;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
+}
+.brand-logo:active {
+  transform: scale(0.93);
+  opacity: 0.85;
 }
 .logo-img { width: 38px; height: 38px; border-radius: 8px; object-fit: contain; flex-shrink: 0; }
 .logo-text span { color: var(--primary); }
@@ -490,6 +497,68 @@ html.skel-route-settings .skel-settings-layout { display: grid; grid-template-co
 }
 .profile-avatar-btn:hover { border-color: var(--primary); }
 .profile-avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Instagram-style Default Guest Avatar Icon */
+.guest-avatar-btn {
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 1.05rem;
+}
+.guest-avatar-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Compact Guest Dropdown Card + Gap */
+#guestDropdown {
+  width: 152px;
+  padding: 6px;
+  gap: 8px;
+}
+
+/* Guest Dropdown: Compact Solid Red Dark/Light Mode Button */
+.dropdown-item.guest-theme-red {
+  justify-content: center;
+  padding: 7px 10px;
+  font-size: 0.86rem;
+  gap: 7px;
+  background: #ef4444;
+  color: #ffffff;
+}
+.dropdown-item.guest-theme-red i {
+  color: #ffffff;
+  font-size: 0.85rem;
+}
+.dropdown-item.guest-theme-red:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+.dropdown-item.guest-theme-red:hover i {
+  color: #ffffff;
+}
+
+/* Guest Dropdown: Compact Solid Modrinth Green Log In Button */
+.dropdown-item.guest-login-green {
+  justify-content: center;
+  padding: 7px 10px;
+  font-size: 0.86rem;
+  gap: 7px;
+  background: #2ecc71;
+  color: #ffffff;
+}
+.dropdown-item.guest-login-green i {
+  color: #ffffff;
+  font-size: 0.85rem;
+}
+.dropdown-item.guest-login-green:hover {
+  background: #27ae60;
+  color: #ffffff;
+}
+.dropdown-item.guest-login-green:hover i {
+  color: #ffffff;
+}
 
 /* ===== PC HOVER PROFILE MINI CARD (ONLY Profile + Followers + Uploads) ===== */
 .profile-hover-card {
