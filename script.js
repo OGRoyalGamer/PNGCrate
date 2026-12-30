@@ -213,7 +213,39 @@ function updateActiveNav(viewName) {
   });
 }
 
+// ===== UNSAVED SETTINGS CHANGES GUARD =====
+let isSettingsDirty = false;
+let pendingNavAction = null;
+
+function markSettingsDirty() {
+  if ($("view-settings")?.classList.contains("active")) {
+    isSettingsDirty = true;
+  }
+}
+function clearSettingsDirty() {
+  isSettingsDirty = false;
+}
+function openUnsavedModal(onProceed) {
+  pendingNavAction = onProceed;
+  $("unsavedChangesModal")?.classList.remove("hidden");
+}
+function guardUnsavedChanges(action) {
+  if (isSettingsDirty && $("view-settings")?.classList.contains("active")) {
+    openUnsavedModal(action);
+    return false;
+  }
+  action();
+  return true;
+}
+
 function showView(viewName, hashOverride = null, push = true) {
+  if (push && viewName !== "settings" && isSettingsDirty && $("view-settings")?.classList.contains("active")) {
+    openUnsavedModal(() => {
+      clearSettingsDirty();
+      showView(viewName, hashOverride, push);
+    });
+    return;
+  }
   const apply = () => {
     document.querySelectorAll(".page-view").forEach((v) => v.classList.remove("active"));
     $(`view-${viewName}`)?.classList.add("active");
@@ -773,6 +805,62 @@ function initEvents() {
 
   document.querySelectorAll("[data-legal]").forEach((el) => el.addEventListener("click", (e) => { e.preventDefault(); openLegalPage(el.dataset.legal); }));
   $("detailBackBtn").addEventListener("click", () => window.history.back());
+  // Unsaved Changes: watch all settings inputs (name, username, email, password)
+  const settingsView = $("view-settings");
+  if (settingsView) {
+    settingsView.querySelectorAll('input[type="text"], input[type="email"], input[type="password"], textarea').forEach((inp) => {
+      inp.addEventListener("input", markSettingsDirty);
+    });
+    // Reset dirty flag whenever user clicks any Save / Update button inside settings
+    settingsView.querySelectorAll('button[type="submit"], [id*="save" i], [id*="update" i]').forEach((btn) => {
+      btn.addEventListener("click", () => {
+        clearSettingsDirty();
+      });
+    });
+    // Guard switching between settings tabs (Profile <-> Account & security <-> Appearance <-> Storage)
+    settingsView.querySelectorAll(".settings-tab").forEach((tab) => {
+      tab.addEventListener("click", (e) => {
+        if (!isSettingsDirty || tab.classList.contains("active")) return;
+        e.stopImmediatePropagation();
+        openUnsavedModal(() => {
+          clearSettingsDirty();
+          tab.click();
+        });
+      }, true);
+    });
+  }
+
+  // Unsaved Changes Modal Buttons
+  $("unsavedCancelBtn")?.addEventListener("click", () => {
+    pendingNavAction = null;
+    $("unsavedChangesModal")?.classList.add("hidden");
+  });
+  $("unsavedDiscardBtn")?.addEventListener("click", () => {
+    $("unsavedChangesModal")?.classList.add("hidden");
+    const act = pendingNavAction;
+    pendingNavAction = null;
+    clearSettingsDirty();
+    if (act) act();
+  });
+  $("unsavedUpdateBtn")?.addEventListener("click", () => {
+    $("unsavedChangesModal")?.classList.add("hidden");
+    // Trigger the active panel's Update / Save button
+    const activePanel = document.querySelector("#view-settings .settings-panel.active, #view-settings .settings-panel:not(.hidden)");
+    const saveBtn = activePanel?.querySelector('button[type="submit"], .btn-primary');
+    clearSettingsDirty();
+    if (saveBtn) {
+      saveBtn.click();
+    } else {
+      showToast("Changes updated!");
+    }
+    pendingNavAction = null;
+  });
+  $("unsavedChangesModal")?.addEventListener("click", (e) => {
+    if (e.target === $("unsavedChangesModal")) {
+      pendingNavAction = null;
+      $("unsavedChangesModal")?.classList.add("hidden");
+    }
+  });
   // Profile Info Modal ("i" button next to name)
   $("myInfoBtn")?.addEventListener("click", () => {
     if (!state.user || !state.userDoc) return;
