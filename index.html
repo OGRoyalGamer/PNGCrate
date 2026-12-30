@@ -39,7 +39,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
-  <link rel="stylesheet" href="style.css?v=20261236" />
+  <link rel="stylesheet" href="style.css?v=20261240" />
 </head>
 <body>
 
@@ -997,6 +997,26 @@
             <span>Followers</span>
             <strong id="piFollowers">0</strong>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== UNSAVED CHANGES MODAL (Modrinth Slate Style) ===== -->
+  <div id="unsavedChangesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card unsaved-modal-card">
+      <div class="unsaved-head">
+        <div class="unsaved-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div>
+          <h3>Unsaved changes</h3>
+          <p>You have unsaved changes in your settings. Save them before leaving?</p>
+        </div>
+      </div>
+      <div class="unsaved-actions">
+        <button type="button" id="unsavedDiscardBtn" class="btn btn-ghost btn-sm m-press-anim">Discard</button>
+        <div class="unsaved-right-btns">
+          <button type="button" id="unsavedCancelBtn" class="btn btn-ghost btn-sm m-press-anim">Cancel</button>
+          <button type="button" id="unsavedUpdateBtn" class="btn btn-primary btn-sm m-press-anim">Update</button>
         </div>
       </div>
     </div>
