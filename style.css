@@ -2769,3 +2769,13 @@ html.skel-route-license .skel-license-layout { display: block; }
 .drawer-link:active i {
   transform: scale(0.84);
 }
+
+/* Hide Browser Autofill / Saved Password Icons in Search Bars (PC + Mobile) */
+input[type="search"]::-webkit-credentials-auto-fill-button,
+input[type="search"]::-webkit-contacts-auto-fill-button {
+  visibility: hidden !important;
+  display: none !important;
+  pointer-events: none !important;
+  position: absolute !important;
+  right: 0 !important;
+}
