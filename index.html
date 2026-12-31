@@ -339,17 +339,23 @@
               <input
                 type="search"
                 id="globalSearchInput"
-                name="pngcrate-query"
+                name="q_filter_home"
                 class="hero-search-input"
                 placeholder="Search PNGs"
-                autocomplete="off"
+                role="combobox"
+                aria-autocomplete="none"
+                autocomplete="new-password"
                 autocorrect="off"
                 autocapitalize="off"
                 spellcheck="false"
                 data-lpignore="true"
                 data-1p-ignore="true"
+                data-bwignore="true"
+                data-form-type="other"
                 readonly
+                onpointerdown="this.removeAttribute('readonly');"
                 onfocus="this.removeAttribute('readonly');"
+                onblur="this.setAttribute('readonly','readonly');"
               />
               <button type="button" id="globalSearchClear" class="search-clear-btn hidden m-press-anim" aria-label="Clear search">
                 <i class="fa-solid fa-xmark"></i>
@@ -600,7 +606,26 @@
 
           <div class="prof-mini-search-wrap" id="pubProfSearchWrap">
             <div class="prof-mini-search-box">
-              <input type="search" id="pubProfSearchInput" placeholder="Search uploaded PNGs..." autocomplete="off" />
+              <input
+                type="search"
+                id="pubProfSearchInput"
+                name="q_filter_pub"
+                placeholder="Search uploaded PNGs..."
+                role="combobox"
+                aria-autocomplete="none"
+                autocomplete="new-password"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                data-lpignore="true"
+                data-1p-ignore="true"
+                data-bwignore="true"
+                data-form-type="other"
+                readonly
+                onpointerdown="this.removeAttribute('readonly');"
+                onfocus="this.removeAttribute('readonly');"
+                onblur="this.setAttribute('readonly','readonly');"
+              />
               <button type="button" id="pubProfSearchClear" class="prof-search-clear hidden" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
               <button type="button" id="pubProfSearchBtn" class="prof-search-glass" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
             </div>
@@ -667,7 +692,26 @@
 
           <div class="prof-mini-search-wrap" id="myProfSearchWrap">
             <div class="prof-mini-search-box">
-              <input type="search" id="myProfSearchInput" placeholder="Search uploaded PNGs..." autocomplete="off" />
+              <input
+                type="search"
+                id="myProfSearchInput"
+                name="q_filter_me"
+                placeholder="Search uploaded PNGs..."
+                role="combobox"
+                aria-autocomplete="none"
+                autocomplete="new-password"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                data-lpignore="true"
+                data-1p-ignore="true"
+                data-bwignore="true"
+                data-form-type="other"
+                readonly
+                onpointerdown="this.removeAttribute('readonly');"
+                onfocus="this.removeAttribute('readonly');"
+                onblur="this.setAttribute('readonly','readonly');"
+              />
               <button type="button" id="myProfSearchClear" class="prof-search-clear hidden" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
               <button type="button" id="myProfSearchBtn" class="prof-search-glass" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
             </div>
