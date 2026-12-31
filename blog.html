@@ -78,6 +78,17 @@
         <!-- MORE ARTICLES (3-Column Grid like Screenshot) -->
         <h2 class="news-section-heading">More articles</h2>
         <div class="news-grid-3">
+          <article class="news-grid-card" data-open-article="art-search-autofill-fix" role="button" tabindex="0">
+            <div class="news-card-thumb thumb-blue">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <div class="news-card-body">
+              <h3>Search Bar Autofill Bug Fix</h3>
+              <p>Fixed browser saved-password popups appearing on Home, Public Profile, and My Profile search bars across PC and mobile.</p>
+              <time class="news-date">December 31, 2026</time>
+            </div>
+          </article>
+
           <article class="news-grid-card" data-open-article="art-mobile-drawer" role="button" tabindex="0">
             <div class="news-card-thumb thumb-green">
               <i class="fa-solid fa-bars-staggered"></i>
@@ -196,6 +207,19 @@
 
     // Article Data (Includes ChatGPT Article 1)
     const ARTICLES = {
+      "art-search-autofill-fix": {
+        label: "Bug Fix",
+        date: "December 31, 2026",
+        title: "Fixed Saved Password Autofill Popup on Search Bars",
+        html: `
+          <p>Some browsers (Chrome, Brave, Edge, and Safari) were incorrectly treating PNGCrate search inputs as login fields and displaying saved-password suggestions on click or tap.</p>
+          <ul>
+            <li><strong>All Search Bars Updated:</strong> Applied the fix to Home, Public Profile, and My Profile search inputs.</li>
+            <li><strong>PC &amp; Mobile Safe:</strong> Added <code>autocomplete="new-password"</code>, <code>data-form-type="other"</code>, and pointer/focus-guarded <code>readonly</code> attributes so password managers stay completely hidden.</li>
+            <li><strong>Clean UI:</strong> Hid WebKit autofill credential icons inside search boxes for a distraction-free experience across all browsers.</li>
+          </ul>
+        `
+      },
       "art-mobile-drawer": {
         label: "Update",
         date: "December 31, 2026",
