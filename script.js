@@ -1731,11 +1731,27 @@ function initEvents() {
   $("googleSignInBtn").addEventListener("click", () => signInWithPopup(auth, googleProvider).then(() => { trackEvent("login", { method: "google" }); showView("home", "#home", true); }).catch((e) => showToast(e.message, "error")));
   $("microsoftSignInBtn").addEventListener("click", () => signInWithPopup(auth, microsoftProvider).then(() => { trackEvent("login", { method: "microsoft" }); showView("home", "#home", true); }).catch((e) => showToast(e.message, "error")));
 
-  $("userUploadFile").addEventListener("change", (e) => { const f = e.target.files[0]; if (!f) return; state.uploadFile = f; $("userUploadPreview").src = URL.createObjectURL(f); $("userUploadPreview").classList.remove("hidden"); $("userDropPlaceholder").classList.add("hidden"); });
+  $("userUploadFile").addEventListener("change", (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    state.uploadFile = f;
+    $("userUploadPreview").src = URL.createObjectURL(f);
+    $("userUploadPreview").classList.remove("hidden");
+    $("userDropPlaceholder").classList.add("hidden");
+    if ($("userUploadFileName")) {
+      $("userUploadFileName").textContent = f.name;
+      $("userUploadFileName").classList.remove("hidden");
+    }
+  });
   $("userUploadForm").addEventListener("submit", async (e) => {
     e.preventDefault(); const ext = $("uExternalUrl").value.trim(); if (!state.uploadFile && !ext) return showToast("Select PNG or URL.", "error");
     const url = state.uploadFile ? await uploadToCloudinary(state.uploadFile) : ext;
     await addDoc(collection(db, "pngs"), { title: $("uTitle").value.trim(), slug: $("uTitle").value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4), category: $("uCategory").value, license: $("uLicense").value, description: $("uDescription").value.trim(), imageUrl: url, fileSize: state.uploadFile ? state.uploadFile.size : 0, status: "approved", downloads: 0, likes: 0, uploaderId: state.user.uid, uploaderName: state.userDoc.name, uploaderUsername: state.userDoc.username, uploaderAvatar: state.userDoc.avatar, createdAt: serverTimestamp() });
+    state.uploadFile = null;
+    $("userUploadForm").reset();
+    $("userUploadPreview")?.classList.add("hidden");
+    $("userDropPlaceholder")?.classList.remove("hidden");
+    $("userUploadFileName")?.classList.add("hidden");
     showToast("PNG published!"); await loadPngs(); showView("home", "#home", true);
   });
 }
