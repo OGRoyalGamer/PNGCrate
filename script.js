@@ -120,6 +120,9 @@ const LEGAL_CONTENT = {
 };
 
 async function uploadToCloudinary(file, onProgress) {
+  // Auto-trim, center & keep crisp before uploading
+  file = await autoTrimAndCenterPng(file, 512, 0.06);
+
   return new Promise((resolve, reject) => {
     const formData = new FormData();
     formData.append("file", file);
@@ -146,33 +149,38 @@ const state = {
   uploadSpecs: { width: 0, height: 0, sizeText: "", format: "PNG" }
 };
 let cropperInstance = null;
+const viewScrollMemory = { home: 0, "my-profile": 0, uploader: 0 };
+let detailPreviewBgMode = "checker"; // "checker" (transparent) | "dark" (black) | "light" (white)
 const $ = (id) => document.getElementById(id);
 const escapeHtml = (s = "") => String(s).replace(/[&<>"']/g, (m) => ({
-  "&": "&",
-  "<": "<",
-  ">": ">",
-  '"': "",
-  "": ""
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
 }[m]));
 const normalizeUsername = (r = "") => r.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
 const formatBytes = (b) => (!b ? "0 KB" : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(2)} MB`);
 
-// ===== FAST SKELETON SHIMMER (ALL NON-HOME REFRESHES) =====
+// ===== FULL-SITE SKELETON SHIMMER (1.5 SECONDS ON ENTER/REFRESH) =====
 const initialHash = (window.location.hash || "#home").toLowerCase();
 const isNonHomeInitial = initialHash && initialHash !== "#home" && initialHash !== "#";
-if (isNonHomeInitial) {
-  $("skeletonOverlay")?.classList.remove("hidden");
-}
+const pageSkeletonStart = Date.now();
+$("skeletonOverlay")?.classList.remove("hidden");
+
 function tryHideSkeleton() {
   if (!state.authReady || !state.dataReady) return;
+  const elapsed = Date.now() - pageSkeletonStart;
+  const wait = Math.max(0, 1500 - elapsed);
   const bar = $("topProgressBar");
   if (bar) {
-    bar.style.transition = "width 0.18s ease, opacity 0.18s ease";
+    bar.style.transition = `width ${Math.max(180, wait)}ms ease, opacity 0.18s ease`;
     bar.style.width = "100%";
   }
   setTimeout(() => {
     document.documentElement.classList.remove(
       "is-loading-route",
+      "skel-route-home",
       "skel-route-detail",
       "skel-route-profile",
       "skel-route-settings",
@@ -183,7 +191,7 @@ function tryHideSkeleton() {
       bar.classList.remove("active");
       bar.style.width = "0%";
     }
-  }, 120);
+  }, wait);
 }
 
 // ===== INSTANT TOP BLUE LOADING BAR (No Lag, Smooth Slide) =====
@@ -327,11 +335,27 @@ function showView(viewName, hashOverride = null, push = true) {
     return;
   }
   const apply = () => {
+    // 1. Current view chhodne se pehle uski scroll position save karo
+    const currentActive = document.querySelector(".page-view.active");
+    const currentName = currentActive?.id?.replace(/^view-/, "");
+    if (currentName && Object.prototype.hasOwnProperty.call(viewScrollMemory, currentName)) {
+      viewScrollMemory[currentName] = window.scrollY;
+    }
+
     document.querySelectorAll(".page-view").forEach((v) => v.classList.remove("active"));
     $(`view-${viewName}`)?.classList.add("active");
     updateActiveNav(viewName);
-    if (hashOverride && window.location.hash !== hashOverride) window.history[push ? "pushState" : "replaceState"](null, "", hashOverride);
-    window.scrollTo({ top: 0, behavior: "instant" });
+    if (hashOverride && window.location.hash !== hashOverride) {
+      window.history[push ? "pushState" : "replaceState"](null, "", hashOverride);
+    }
+
+    // 2. Agar Back (push === false) karke list page par wapas aaye ho to purani jagah restore karo
+    const shouldRestore = !push && Object.prototype.hasOwnProperty.call(viewScrollMemory, viewName);
+    const targetY = shouldRestore ? (viewScrollMemory[viewName] || 0) : 0;
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: targetY, behavior: "instant" });
+    });
+
     $("profileDropdown")?.classList.add("hidden");
     $("loggedInActions")?.classList.remove("dropdown-open");
     closeMobileDrawer();
@@ -856,10 +880,77 @@ async function toggleFollowCreator(uploaderId) {
   } catch (e) { showToast("Could not update follow status.", "error"); }
 }
 
+function getSelectedDetailBgMode() {
+  const stage = $("detailPreviewBg");
+  const activeBtn = document.querySelector(".bg-toggle.active");
+  const raw = (activeBtn?.dataset?.bg || detailPreviewBgMode || "").toLowerCase();
+  if (raw.includes("black") || raw.includes("dark") || stage?.classList.contains("black") || stage?.classList.contains("dark")) {
+    return "black";
+  }
+  if (raw.includes("white") || raw.includes("light") || stage?.classList.contains("white") || stage?.classList.contains("light")) {
+    return "white";
+  }
+  return "transparent";
+}
+
 async function downloadCurrentPng() {
   const png = state.activePng;
   if (!png) return;
-  await downloadSpecificPng(png);
+
+  const bgMode = getSelectedDetailBgMode();
+  if (bgMode === "transparent") {
+    return await downloadSpecificPng(png);
+  }
+
+  // Black ya White background selected hai to Canvas par render karke download karo
+  const filename = `${png.slug || "pngcrate-image"}-${bgMode}-bg.png`;
+  showToast(`Preparing ${bgMode} BG PNG...`);
+  trackEvent("png_download", { png_title: png.title, category: png.category || "General", bg_mode: bgMode });
+
+  try {
+    const res = await fetch(png.imageUrl);
+    if (!res.ok) throw new Error("Fetch failed");
+    const blob = await res.blob();
+    const objUrl = URL.createObjectURL(blob);
+
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = reject;
+      i.src = objUrl;
+    });
+
+    const canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth || 512;
+    canvas.height = img.naturalHeight || 512;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = bgMode === "black" ? "#000000" : "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(objUrl);
+
+    const finalBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!finalBlob) throw new Error("Canvas export failed");
+
+    const dlUrl = URL.createObjectURL(finalBlob);
+    const a = document.createElement("a");
+    a.href = dlUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
+
+    await updateDoc(doc(db, "pngs", png.id), { downloads: increment(1) }).catch(() => {});
+    png.downloads = (png.downloads || 0) + 1;
+    if (state.activePng?.id === png.id && $("detailDownloads")) $("detailDownloads").textContent = png.downloads;
+    showToast("Download started!");
+  } catch (err) {
+    // Fallback agar fetch/canvas fail ho jaye
+    await downloadSpecificPng(png);
+  }
 }
 
 async function toggleLikePng() {
@@ -953,21 +1044,66 @@ let activePubUid = null;
 let myProfSearchQuery = "";
 let pubProfSearchQuery = "";
 
-function renderProfilePngList(gridId, emptyId, items) {
+const profSkelTimers = {};
+
+function renderProfilePngList(gridId, emptyId, items, showSkeleton = false) {
   const grid = $(gridId);
+  const empty = $(emptyId);
   if (!grid) return;
+
+  if (profSkelTimers[gridId]) {
+    clearTimeout(profSkelTimers[gridId]);
+    profSkelTimers[gridId] = null;
+  }
+
+  // Exact jitne cards hain utne hi skeleton cards (10 cards = 10 skeletons)
+  if (showSkeleton && items.length > 0) {
+    empty?.classList.add("hidden");
+    grid.innerHTML = buildSkeletonCardsHtml(items.length);
+    profSkelTimers[gridId] = setTimeout(() => {
+      profSkelTimers[gridId] = null;
+      grid.innerHTML = "";
+      empty?.classList.toggle("hidden", items.length > 0);
+      items.forEach((p) => grid.appendChild(createPngCard(p)));
+    }, 1000);
+    return;
+  }
+
   grid.innerHTML = "";
-  $(emptyId)?.classList.toggle("hidden", items.length > 0);
+  empty?.classList.toggle("hidden", items.length > 0);
   items.forEach((p) => grid.appendChild(createPngCard(p)));
 }
 
-function renderMyUploadsGrid() {
-  if (!state.user) return;
+function getFilteredMyUploads() {
+  if (!state.user) return [];
   const allMine = state.pngs.filter((p) => p.uploaderId === state.user.uid);
   const q = myProfSearchQuery.trim().toLowerCase();
-  const filtered = q ? allMine.filter((p) => (p.title || "").toLowerCase().includes(q)) : allMine;
+  return q ? allMine.filter((p) => (p.title || "").toLowerCase().includes(q)) : allMine;
+}
+
+function getFilteredSavedPngs() {
+  const allSaved = state.pngs.filter((p) => (state.userDoc?.saved || []).includes(p.id));
+  const q = myProfSearchQuery.trim().toLowerCase();
+  return q ? allSaved.filter((p) => (p.title || "").toLowerCase().includes(q)) : allSaved;
+}
+
+function getFilteredLikedPngs() {
+  const allLiked = state.pngs.filter((p) => (state.userDoc?.likes || []).includes(p.id));
+  const q = myProfSearchQuery.trim().toLowerCase();
+  return q ? allLiked.filter((p) => (p.title || "").toLowerCase().includes(q)) : allLiked;
+}
+
+function renderMyUploadsGrid(showSkeleton = false) {
+  if (!state.user) return;
+  const allMine = state.pngs.filter((p) => p.uploaderId === state.user.uid);
   if ($("myUploadsTabCount")) $("myUploadsTabCount").textContent = allMine.length;
-  renderProfilePngList("myUploadsGrid", "myUploadsEmptyState", filtered);
+  renderProfilePngList("myUploadsGrid", "myUploadsEmptyState", getFilteredMyUploads(), showSkeleton);
+}
+
+function renderLikedGrid(showSkeleton = false) {
+  const allLiked = state.pngs.filter((p) => (state.userDoc?.likes || []).includes(p.id));
+  if ($("likedTabCount")) $("likedTabCount").textContent = allLiked.length;
+  renderProfilePngList("likedPngGrid", "likedEmptyState", getFilteredLikedPngs(), showSkeleton);
 }
 
 function renderPubUploadsGrid() {
@@ -1046,16 +1182,17 @@ function openProfileInfoModal(info) {
   $("profileInfoModal")?.classList.remove("hidden");
 }
 
-function renderSavedGrid() {
-  const items = state.pngs.filter((p) => (state.userDoc?.saved || []).includes(p.id));
+function renderSavedGrid(showSkeleton = false) {
+  const allSaved = state.pngs.filter((p) => (state.userDoc?.saved || []).includes(p.id));
   const myUploads = state.user ? state.pngs.filter((p) => p.uploaderId === state.user.uid) : [];
   const totalDl = myUploads.reduce((s, p) => s + (Number(p.downloads) || 0), 0);
   if ($("myStatUploads")) $("myStatUploads").textContent = myUploads.length;
   if ($("myStatDownloads")) $("myStatDownloads").textContent = totalDl;
 
-  $("savedTabCount").textContent = items.length;
-  renderProfilePngList("savedPngGrid", "savedEmptyState", items);
-  renderMyUploadsGrid();
+  if ($("savedTabCount")) $("savedTabCount").textContent = allSaved.length;
+  renderProfilePngList("savedPngGrid", "savedEmptyState", getFilteredSavedPngs(), showSkeleton);
+  renderMyUploadsGrid(showSkeleton);
+  renderLikedGrid(showSkeleton);
 }
 
 function updateProfileHoverCard() {
@@ -1104,6 +1241,7 @@ onAuthStateChanged(auth, async (user) => {
   } else {
     state.userDoc = null;
     applyTheme(localStorage.getItem("pngcrate-theme-last") || "dark");
+    $("loggedOutActions").classList.add("hidden"); // NOTE: kept original below
     $("loggedOutActions").classList.remove("hidden");
     $("loggedInActions").classList.add("hidden");
     $("navThemeToggle")?.classList.add("hidden");
@@ -1288,11 +1426,22 @@ function initEvents() {
       document.querySelectorAll("[data-my-ptab]").forEach((t) => t.classList.remove("active"));
       tab.classList.add("active");
       updateMyTabIndicator(tab);
-      const showUploads = tab.dataset.myPtab === "uploads";
-      $("myUploadsGrid")?.classList.toggle("hidden", !showUploads);
-      $("myUploadsEmptyState")?.classList.toggle("hidden", !showUploads || $("myUploadsGrid").children.length > 0);
-      $("savedPngGrid")?.classList.toggle("hidden", showUploads);
-      $("savedEmptyState")?.classList.toggle("hidden", showUploads || $("savedPngGrid").children.length > 0);
+
+      const activeTab = tab.dataset.myPtab; // "uploads" | "saved" | "liked"
+      $("myUploadsGrid")?.classList.toggle("hidden", activeTab !== "uploads");
+      $("myUploadsEmptyState")?.classList.add("hidden");
+      $("savedPngGrid")?.classList.toggle("hidden", activeTab !== "saved");
+      $("savedEmptyState")?.classList.add("hidden");
+      $("likedPngGrid")?.classList.toggle("hidden", activeTab !== "liked");
+      $("likedEmptyState")?.classList.add("hidden");
+
+      if (activeTab === "uploads") {
+        renderMyUploadsGrid(true);
+      } else if (activeTab === "saved") {
+        renderProfilePngList("savedPngGrid", "savedEmptyState", getFilteredSavedPngs(), true);
+      } else if (activeTab === "liked") {
+        renderLikedGrid(true);
+      }
     });
   });
   window.addEventListener("resize", () => {
@@ -1493,11 +1642,42 @@ function initEvents() {
   $("detailSaveBtn").addEventListener("click", () => state.activePng && toggleSavePng(state.activePng.id));
   $("detailCopyBtn").addEventListener("click", () => { if (state.activePng) { navigator.clipboard.writeText(`${location.origin}${location.pathname}#png/${state.activePng.slug || state.activePng.id}`); showToast("Link copied!"); } });
   $("detailDownloadBtn").addEventListener("click", downloadCurrentPng);
-  document.querySelectorAll(".bg-toggle").forEach((btn) => btn.addEventListener("click", () => {
-    document.querySelectorAll(".bg-toggle").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    $("detailPreviewBg").className = `detail-preview-stage ${btn.dataset.bg}`;
-  }));
+  const bgButtons = Array.from(document.querySelectorAll(".bg-toggle"));
+  const setDetailBgByIndex = (idx) => {
+    if (!bgButtons.length) return;
+    const safeIdx = ((idx % bgButtons.length) + bgButtons.length) % bgButtons.length;
+    const targetBtn = bgButtons[safeIdx];
+    bgButtons.forEach((b) => b.classList.remove("active"));
+    targetBtn.classList.add("active");
+    detailPreviewBgMode = targetBtn.dataset.bg || "checker";
+    $("detailPreviewBg").className = `detail-preview-stage ${detailPreviewBgMode}`;
+  };
+
+  bgButtons.forEach((btn, idx) => {
+    btn.addEventListener("click", () => setDetailBgByIndex(idx));
+  });
+
+  // Mobile gallery-style left/right swipe on detail preview stage
+  const previewStage = $("detailPreviewBg");
+  if (previewStage) {
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    previewStage.addEventListener("touchstart", (e) => {
+      if (!e.touches.length) return;
+      swipeStartX = e.touches[0].clientX;
+      swipeStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    previewStage.addEventListener("touchend", (e) => {
+      if (!e.changedTouches.length || !bgButtons.length) return;
+      const dx = e.changedTouches[0].clientX - swipeStartX;
+      const dy = e.changedTouches[0].clientY - swipeStartY;
+      // Sirf horizontal swipe (min 40px) par hi switch ho, vertical scroll kharab na ho
+      if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
+      const curIdx = Math.max(0, bgButtons.findIndex((b) => b.classList.contains("active")));
+      setDetailBgByIndex(dx < 0 ? curIdx + 1 : curIdx - 1);
+    }, { passive: true });
+  }
 
   $("switchToRegisterBtn").addEventListener("click", () => { $("loginForm").classList.add("hidden"); $("registerForm").classList.remove("hidden"); $("welcomeToLogin").classList.add("hidden"); $("welcomeToRegister").classList.remove("hidden"); });
   $("switchToLoginBtn").addEventListener("click", () => { $("loginForm").classList.remove("hidden"); $("registerForm").classList.add("hidden"); $("welcomeToLogin").classList.remove("hidden"); $("welcomeToRegister").classList.add("hidden"); });
@@ -1536,3 +1716,90 @@ initEvents();
 loadSiteConfig();
 loadCategories();
 loadPngs();
+
+/**
+ * Auto-Trim, Center & Keep Sharp Pixel-Art for Minecraft PNGs
+ * @param {File} file - Raw PNG file selected by user
+ * @param {number} targetSize - Final square canvas size (default 512x512)
+ * @param {number} paddingRatio - Breathing space around trimmed item (0.06 = 6%)
+ * @returns {Promise<File>} - Clean, centered, crisp PNG File ready for Cloudinary
+ */
+function autoTrimAndCenterPng(file, targetSize = 512, paddingRatio = 0.06) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith("image/")) return resolve(file);
+
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+
+      const tempCanvas = document.createElement("canvas");
+      tempCanvas.width = img.naturalWidth;
+      tempCanvas.height = img.naturalHeight;
+      const tCtx = tempCanvas.getContext("2d", { willReadFrequently: true });
+      tCtx.drawImage(img, 0, 0);
+
+      const { data, width, height } = tCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+
+      let minX = width, minY = height, maxX = 0, maxY = 0;
+      let hasPixels = false;
+
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const alpha = data[(y * width + x) * 4 + 3];
+          if (alpha > 10) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+            hasPixels = true;
+          }
+        }
+      }
+
+      if (!hasPixels) return resolve(file);
+
+      const cropW = maxX - minX + 1;
+      const cropH = maxY - minY + 1;
+
+      const finalCanvas = document.createElement("canvas");
+      finalCanvas.width = targetSize;
+      finalCanvas.height = targetSize;
+      const fCtx = finalCanvas.getContext("2d");
+
+      fCtx.imageSmoothingEnabled = false;
+      fCtx.clearRect(0, 0, targetSize, targetSize);
+
+      const usableSize = targetSize * (1 - paddingRatio * 2);
+      const scale = Math.min(usableSize / cropW, usableSize / cropH);
+      const drawW = Math.round(cropW * scale);
+      const drawH = Math.round(cropH * scale);
+      const offsetX = Math.round((targetSize - drawW) / 2);
+      const offsetY = Math.round((targetSize - drawH) / 2);
+
+      fCtx.drawImage(
+        tempCanvas,
+        minX, minY, cropW, cropH,
+        offsetX, offsetY, drawW, drawH
+      );
+
+      finalCanvas.toBlob((blob) => {
+        if (!blob) return resolve(file);
+        const cleanFileName = file.name.replace(/\.[^.]+$/, "") + ".png";
+        const cleanedFile = new File([blob], cleanFileName, {
+          type: "image/png",
+          lastModified: Date.now()
+        });
+        resolve(cleanedFile);
+      }, "image/png");
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
+  });
+}
