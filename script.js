@@ -120,8 +120,8 @@ const LEGAL_CONTENT = {
 };
 
 async function uploadToCloudinary(file, onProgress) {
-  // Auto-trim, center & keep crisp before uploading
-  file = await autoTrimAndCenterPng(file, 512, 0.06);
+  // Auto-trim, true-center & keep crisp before uploading
+  file = await autoTrimAndCenterPng(file, 512, 0.08);
 
   return new Promise((resolve, reject) => {
     const formData = new FormData();
@@ -1724,8 +1724,8 @@ loadPngs();
  * @param {number} paddingRatio - Breathing space around trimmed item (0.06 = 6%)
  * @returns {Promise<File>} - Clean, centered, crisp PNG File ready for Cloudinary
  */
-function autoTrimAndCenterPng(file, targetSize = 512, paddingRatio = 0.06) {
-  return new Promise((resolve, reject) => {
+function autoTrimAndCenterPng(file, targetSize = 512, paddingRatio = 0.08) {
+  return new Promise((resolve) => {
     if (!file || !file.type.startsWith("image/")) return resolve(file);
 
     const img = new Image();
@@ -1742,56 +1742,62 @@ function autoTrimAndCenterPng(file, targetSize = 512, paddingRatio = 0.06) {
 
       const { data, width, height } = tCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
 
-      let minX = width, minY = height, maxX = 0, maxY = 0;
-      let hasPixels = false;
+      let minX = width, minY = height, maxX = -1, maxY = -1;
 
+      // Strict alpha > 20 taaki koi invisible ghost pixel box ko kharab na kare
       for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
           const alpha = data[(y * width + x) * 4 + 3];
-          if (alpha > 10) {
+          if (alpha > 20) {
             if (x < minX) minX = x;
             if (x > maxX) maxX = x;
             if (y < minY) minY = y;
             if (y > maxY) maxY = y;
-            hasPixels = true;
           }
         }
       }
 
-      if (!hasPixels) return resolve(file);
+      if (maxX === -1 || maxY === -1) return resolve(file);
 
       const cropW = maxX - minX + 1;
       const cropH = maxY - minY + 1;
 
+      // 1. Pehle tightly cropped image alag canvas par nikaalo
+      const croppedCanvas = document.createElement("canvas");
+      croppedCanvas.width = cropW;
+      croppedCanvas.height = cropH;
+      const cCtx = croppedCanvas.getContext("2d");
+      cCtx.drawImage(tempCanvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+
+      // 2. Final square canvas (512x512) par EXACT center me place karo
       const finalCanvas = document.createElement("canvas");
       finalCanvas.width = targetSize;
       finalCanvas.height = targetSize;
       const fCtx = finalCanvas.getContext("2d");
 
-      fCtx.imageSmoothingEnabled = false;
+      fCtx.imageSmoothingEnabled = false; // Crisp pixel-art (no blur)
       fCtx.clearRect(0, 0, targetSize, targetSize);
 
-      const usableSize = targetSize * (1 - paddingRatio * 2);
+      // Chaaron taraf barabar padding (8% default = equal breathing space)
+      const usableSize = Math.floor(targetSize * (1 - paddingRatio * 2));
       const scale = Math.min(usableSize / cropW, usableSize / cropH);
-      const drawW = Math.round(cropW * scale);
-      const drawH = Math.round(cropH * scale);
-      const offsetX = Math.round((targetSize - drawW) / 2);
-      const offsetY = Math.round((targetSize - drawH) / 2);
 
-      fCtx.drawImage(
-        tempCanvas,
-        minX, minY, cropW, cropH,
-        offsetX, offsetY, drawW, drawH
-      );
+      const drawW = Math.max(1, Math.round(cropW * scale));
+      const drawH = Math.max(1, Math.round(cropH * scale));
+
+      // Exact center: Left == Right aur Top == Bottom
+      const offsetX = Math.floor((targetSize - drawW) / 2);
+      const offsetY = Math.floor((targetSize - drawH) / 2);
+
+      fCtx.drawImage(croppedCanvas, 0, 0, cropW, cropH, offsetX, offsetY, drawW, drawH);
 
       finalCanvas.toBlob((blob) => {
         if (!blob) return resolve(file);
         const cleanFileName = file.name.replace(/\.[^.]+$/, "") + ".png";
-        const cleanedFile = new File([blob], cleanFileName, {
+        resolve(new File([blob], cleanFileName, {
           type: "image/png",
           lastModified: Date.now()
-        });
-        resolve(cleanedFile);
+        }));
       }, "image/png");
     };
 
