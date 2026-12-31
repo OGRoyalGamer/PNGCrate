@@ -120,8 +120,8 @@ const LEGAL_CONTENT = {
 };
 
 async function uploadToCloudinary(file, onProgress) {
-  // Auto-trim, true-center & keep crisp before uploading
-  file = await autoTrimAndCenterPng(file, 512, 0.08);
+  // Auto-trim, true-center & 1024x1024 razor-sharp pixel-art
+  file = await autoTrimAndCenterPng(file, 1024, 0.05);
 
   return new Promise((resolve, reject) => {
     const formData = new FormData();
@@ -1724,7 +1724,7 @@ loadPngs();
  * @param {number} paddingRatio - Breathing space around trimmed item (0.06 = 6%)
  * @returns {Promise<File>} - Clean, centered, crisp PNG File ready for Cloudinary
  */
-function autoTrimAndCenterPng(file, targetSize = 512, paddingRatio = 0.08) {
+function autoTrimAndCenterPng(file, targetSize = 1024, paddingRatio = 0.05) {
   return new Promise((resolve) => {
     if (!file || !file.type.startsWith("image/")) return resolve(file);
 
@@ -1738,17 +1738,15 @@ function autoTrimAndCenterPng(file, targetSize = 512, paddingRatio = 0.08) {
       tempCanvas.width = img.naturalWidth;
       tempCanvas.height = img.naturalHeight;
       const tCtx = tempCanvas.getContext("2d", { willReadFrequently: true });
+      tCtx.imageSmoothingEnabled = false;
       tCtx.drawImage(img, 0, 0);
 
       const { data, width, height } = tCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
 
       let minX = width, minY = height, maxX = -1, maxY = -1;
-
-      // Strict alpha > 20 taaki koi invisible ghost pixel box ko kharab na kare
       for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
-          const alpha = data[(y * width + x) * 4 + 3];
-          if (alpha > 20) {
+          if (data[(y * width + x) * 4 + 3] > 20) {
             if (x < minX) minX = x;
             if (x > maxX) maxX = x;
             if (y < minY) minY = y;
@@ -1762,30 +1760,29 @@ function autoTrimAndCenterPng(file, targetSize = 512, paddingRatio = 0.08) {
       const cropW = maxX - minX + 1;
       const cropH = maxY - minY + 1;
 
-      // 1. Pehle tightly cropped image alag canvas par nikaalo
       const croppedCanvas = document.createElement("canvas");
       croppedCanvas.width = cropW;
       croppedCanvas.height = cropH;
       const cCtx = croppedCanvas.getContext("2d");
+      cCtx.imageSmoothingEnabled = false;
       cCtx.drawImage(tempCanvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
 
-      // 2. Final square canvas (512x512) par EXACT center me place karo
       const finalCanvas = document.createElement("canvas");
       finalCanvas.width = targetSize;
       finalCanvas.height = targetSize;
       const fCtx = finalCanvas.getContext("2d");
 
-      fCtx.imageSmoothingEnabled = false; // Crisp pixel-art (no blur)
+      // Sharp Nearest-Neighbor Pixel-Art Rendering (Zero Blur)
+      fCtx.imageSmoothingEnabled = false;
+      fCtx.mozImageSmoothingEnabled = false;
+      fCtx.webkitImageSmoothingEnabled = false;
+      fCtx.msImageSmoothingEnabled = false;
       fCtx.clearRect(0, 0, targetSize, targetSize);
 
-      // Chaaron taraf barabar padding (8% default = equal breathing space)
       const usableSize = Math.floor(targetSize * (1 - paddingRatio * 2));
       const scale = Math.min(usableSize / cropW, usableSize / cropH);
-
       const drawW = Math.max(1, Math.round(cropW * scale));
       const drawH = Math.max(1, Math.round(cropH * scale));
-
-      // Exact center: Left == Right aur Top == Bottom
       const offsetX = Math.floor((targetSize - drawW) / 2);
       const offsetY = Math.floor((targetSize - drawH) / 2);
 
