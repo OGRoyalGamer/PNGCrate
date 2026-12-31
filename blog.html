@@ -3,196 +3,270 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PNGCrate: Explore and Download Free Transparent PNGs for Creators</title>
-  <meta name="description" content="Discover PNGCrate, a platform for browsing and downloading transparent PNG resources. Find useful graphics for gaming content, thumbnails, designs, and creative projects." />
-  <link rel="icon" href="PNGCrate.jpg" />
+  <title>PNGCrate News & Blog — Updates, Guides & Changelog</title>
+  <meta name="description" content="Discover PNGCrate news, updates, changelogs, and guides for browsing and downloading transparent PNG resources for creators." />
+  <link rel="icon" type="image/jpeg" href="PNGCrate.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="./style.css?v=20261248" />
 </head>
 <body class="blog-page">
-  <!-- TOP BLUE LOADER LINE (Same as Main Website) -->
+  <!-- TOP BLUE LOADER LINE -->
   <div id="blogTopProgressBar" class="top-progress-bar active"></div>
 
-  <!-- SIMPLE NAVBAR -->
+  <!-- NAVBAR -->
   <header class="blog-topbar">
     <div class="container blog-topbar-inner">
       <a href="index.html" class="brand-logo">
         <img src="PNGCrate.jpg" alt="PNGCrate Logo" class="logo-img" />
         <span class="logo-text">PNG<span>Crate</span></span>
       </a>
-      <a href="index.html" class="blog-back-btn">
+      <a href="index.html" class="blog-back-btn m-press-anim">
         <i class="fa-solid fa-arrow-left"></i> Back to Home
       </a>
     </div>
   </header>
 
   <main class="container blog-main">
-    <!-- GREY SKELETON SHIMMER (Same Structure as Real Content) -->
-    <div id="blogSkeletonWrap" class="blog-skeleton-wrap" aria-hidden="true">
-      <div class="skel-box blog-skel-hero-title"></div>
-      <div class="skel-box blog-skel-hero-sub"></div>
-      <div class="blog-skel-pills">
-        <div class="skel-box blog-skel-pill"></div>
-        <div class="skel-box blog-skel-pill"></div>
-        <div class="skel-box blog-skel-pill"></div>
-        <div class="skel-box blog-skel-pill"></div>
-      </div>
-
-      <div class="blog-wiki-layout">
-        <aside class="blog-toc">
-          <div class="skel-box" style="height:18px;width:90px;margin-bottom:14px;"></div>
-          <div class="skel-box" style="height:14px;width:100%;margin-bottom:10px;"></div>
-          <div class="skel-box" style="height:14px;width:85%;margin-bottom:10px;"></div>
-          <div class="skel-box" style="height:14px;width:92%;margin-bottom:10px;"></div>
-          <div class="skel-box" style="height:14px;width:78%;"></div>
-        </aside>
-        <div class="blog-feed">
-          <div class="blog-post-card">
-            <div class="skel-box" style="height:22px;width:110px;margin-bottom:12px;"></div>
-            <div class="skel-box" style="height:26px;width:70%;margin-bottom:10px;"></div>
-            <div class="skel-box" style="height:15px;width:100%;margin-bottom:8px;"></div>
-            <div class="skel-box" style="height:15px;width:88%;"></div>
-          </div>
-          <div class="blog-post-card">
-            <div class="skel-box" style="height:22px;width:110px;margin-bottom:12px;"></div>
-            <div class="skel-box" style="height:26px;width:62%;margin-bottom:10px;"></div>
-            <div class="skel-box" style="height:15px;width:95%;margin-bottom:8px;"></div>
-            <div class="skel-box" style="height:15px;width:80%;"></div>
-          </div>
+    <!-- GREY SKELETON SHIMMER (Matches Featured + 3-Col Grid) -->
+    <div id="blogSkeletonWrap" aria-hidden="true">
+      <div class="skel-box" style="height:36px;width:140px;border-radius:8px;margin-bottom:22px;"></div>
+      <div class="news-featured-skel">
+        <div class="skel-box" style="aspect-ratio:16/9;border-radius:16px;"></div>
+        <div style="display:flex;flex-direction:column;gap:12px;justify-content:center;">
+          <div class="skel-box" style="height:16px;width:120px;border-radius:6px;"></div>
+          <div class="skel-box" style="height:36px;width:88%;border-radius:8px;"></div>
+          <div class="skel-box" style="height:18px;width:96%;border-radius:6px;"></div>
+          <div class="skel-box" style="height:18px;width:72%;border-radius:6px;"></div>
+          <div class="skel-box" style="height:16px;width:130px;border-radius:6px;margin-top:8px;"></div>
         </div>
+      </div>
+      <div class="skel-box" style="height:24px;width:160px;border-radius:6px;margin:40px 0 18px;"></div>
+      <div class="news-grid-3">
+        <div class="skel-box" style="height:280px;border-radius:14px;"></div>
+        <div class="skel-box" style="height:280px;border-radius:14px;"></div>
+        <div class="skel-box" style="height:280px;border-radius:14px;"></div>
       </div>
     </div>
 
-    <!-- REAL CONTENT (Modrinth + Wikipedia Style) -->
+    <!-- REAL CONTENT: MODRINTH-STYLE NEWS HUB -->
     <div id="blogRealContent" class="hidden">
-      <section class="blog-hero">
-        <h1>Updates & <span>Changelog</span></h1>
-        <p>Latest PNGCrate features, Minecraft PNG quality upgrades, and what's coming next.</p>
-        <div class="blog-filter-pills" role="tablist">
-          <button type="button" class="blog-pill active" data-filter="all">All</button>
-          <button type="button" class="blog-pill" data-filter="article">Articles</button>
-          <button type="button" class="blog-pill" data-filter="update">Updates</button>
-          <button type="button" class="blog-pill" data-filter="pngs">New PNGs</button>
-          <button type="button" class="blog-pill" data-filter="roadmap">Roadmap</button>
+      <!-- LIST VIEW -->
+      <div id="newsListView">
+        <div class="news-header-row">
+          <h1 class="news-page-title">News</h1>
+          <div class="news-header-icons">
+            <span class="news-pill-tag"><i class="fa-solid fa-rss"></i> PNGCrate Blog</span>
+          </div>
         </div>
-      </section>
 
-      <div class="blog-wiki-layout">
-        <!-- LEFT SIDEBAR: WIKIPEDIA-STYLE TABLE OF CONTENTS -->
-        <aside class="blog-toc">
-          <h4><i class="fa-solid fa-list-ul"></i> Contents</h4>
-          <a href="#article-explore-pngcrate">1. Explore Transparent PNGs</a>
-          <a href="#post-hd-trim">2. 1024×1024 HD Auto-Trim</a>
-          <a href="#post-admin-v2">3. Admin Panel v2 Upgrade</a>
-          <a href="#post-minecraft-pngs">4. New Minecraft Items</a>
-          <a href="#post-roadmap">5. Upcoming Roadmap</a>
-        </aside>
-
-        <!-- RIGHT FEED: MODRINTH-STYLE CHANGELOG & ARTICLE CARDS -->
-        <div class="blog-feed" id="blogFeed">
-          <!-- ARTICLE 1 (In new "Articles" Tab) -->
-          <article id="article-explore-pngcrate" class="blog-post-card" data-cat="article">
-            <div class="blog-post-meta">
-              <span class="blog-badge article">Article</span>
-              <span>December 31, 2026</span>
-            </div>
+        <!-- FEATURED ARTICLE (Modrinth 2-Column Hero) -->
+        <article class="news-featured-card" data-open-article="art-explore" role="button" tabindex="0">
+          <div class="news-featured-thumb thumb-green">
+            <i class="fa-solid fa-layer-group"></i>
+          </div>
+          <div class="news-featured-body">
+            <span class="news-eyebrow">Featured article</span>
             <h2>Explore and Download Transparent PNGs with PNGCrate</h2>
+            <p>Discover PNGCrate, a platform for browsing and downloading free transparent PNG resources for gaming content, thumbnails, designs, and creative projects.</p>
+            <time class="news-date">December 31, 2026</time>
+          </div>
+        </article>
 
-            <p>Finding the right transparent PNG can make a big difference when creating digital content. Whether you are designing a YouTube thumbnail, editing a gaming video, preparing a social media post, or working on a creative project, having useful PNG resources in one place can make the process easier.</p>
-            <p>PNGCrate is designed as a resource platform for creators, designers, editors, and gaming enthusiasts. Its purpose is to bring transparent PNG resources and creator-focused tools together in one place, making it easier to explore graphics and use them in different creative projects.</p>
-
-            <div class="blog-img-placeholder">
-              <i class="fa-regular fa-image"></i>
-              <span>Image: PNGCrate homepage showing the transparent PNG library</span>
+        <!-- MORE ARTICLES (3-Column Grid like Screenshot) -->
+        <h2 class="news-section-heading">More articles</h2>
+        <div class="news-grid-3">
+          <article class="news-grid-card" data-open-article="art-mobile-drawer" role="button" tabindex="0">
+            <div class="news-card-thumb thumb-green">
+              <i class="fa-solid fa-bars-staggered"></i>
             </div>
-
-            <h3>Browse PNG Resources in One Place</h3>
-            <p>PNGCrate provides a dedicated space for exploring transparent PNG resources. Instead of keeping different graphics scattered across folders and websites, users can visit one platform to discover available resources.</p>
-            <p>Transparent PNG files are especially useful because they can be placed over different backgrounds without displaying an unwanted solid background around the graphic. This makes them suitable for thumbnails, banners, video overlays, presentations, and other types of digital designs.</p>
-
-            <h3>Download PNGs for Creative Projects</h3>
-            <p>A transparent PNG can be useful in many different types of content. For example, gaming creators can use item graphics in thumbnails, editors can add visual elements to video projects, and designers can include transparent graphics in posters or social media layouts.</p>
-            <p>PNGCrate also includes download-related information and download tracking in its website implementation, helping connect the resource library with its download functionality.</p>
-
-            <div class="blog-img-placeholder">
-              <i class="fa-regular fa-image"></i>
-              <span>Image: PNG detail page showing a transparent PNG preview and download option</span>
+            <div class="news-card-body">
+              <h3>Mobile Swipe Menu &amp; Modrinth Navigation</h3>
+              <p>Swipe left-to-right anywhere on mobile to open the menu with active tab highlights and springy click animations.</p>
+              <time class="news-date">December 31, 2026</time>
             </div>
-
-            <h3>Useful for Gaming Creators and Designers</h3>
-            <p>Gaming content often requires visual elements that help viewers understand the topic quickly. Minecraft item graphics, game-related objects, and other transparent resources can be used to create more informative thumbnails and visual layouts.</p>
-            <p>Creators can also combine PNG resources with tools such as Photoshop, Canva, or CapCut to prepare their content. A PNG can be resized, positioned, layered, or combined with text and other graphics depending on the project.</p>
-
-            <h3>Conclusion</h3>
-            <p>PNGCrate aims to make transparent PNG resources easier to explore and use. By bringing creator-focused graphics into one platform, it provides a convenient starting point for gaming creators, designers, and editors working on their next project.</p>
           </article>
-          <article id="post-hd-trim" class="blog-post-card" data-cat="update">
-            <div class="blog-post-meta">
-              <span class="blog-badge update">Update</span>
-              <span>December 31, 2026</span>
+          <article class="news-grid-card" data-open-article="art-hd-trim" role="button" tabindex="0">
+            <div class="news-card-thumb thumb-amber">
+              <i class="fa-solid fa-expand"></i>
             </div>
-            <h2>1024×1024 HD Auto-Trim & Crisp Pixel-Art</h2>
-            <p>Every newly uploaded Minecraft PNG is now automatically trimmed, truly centered with equal padding on all 4 sides, and rendered at 1024×1024 HD with nearest-neighbor scaling so textures stay razor-sharp even when zoomed in.</p>
-            <ul>
-              <li>Strict transparency cropping (alpha &gt; 20) removes invisible ghost pixels.</li>
-              <li>Uniform 86% card sizing across both main website and admin panel.</li>
-            </ul>
+            <div class="news-card-body">
+              <h3>1024×1024 HD Auto-Trim &amp; Crisp Pixel-Art</h3>
+              <p>Every newly uploaded Minecraft PNG is now auto-trimmed, centered equally on all four sides, and rendered razor-sharp with zero blur.</p>
+              <time class="news-date">December 31, 2026</time>
+            </div>
           </article>
 
-          <article id="post-admin-v2" class="blog-post-card" data-cat="update">
-            <div class="blog-post-meta">
-              <span class="blog-badge update">Update</span>
-              <span>December 30, 2026</span>
+          <article class="news-grid-card" data-open-article="art-admin-v2" role="button" tabindex="0">
+            <div class="news-card-thumb thumb-purple">
+              <i class="fa-solid fa-sliders"></i>
             </div>
-            <h2>Admin Panel v2: Context Menus & Storage Bar</h2>
-            <p>Replaced the old 3-dots dropdowns with fast right-click (PC) and long-press (mobile) action menus featuring Modrinth-style Edit and Delete buttons. Added an 8-per-row compact grid and a 4-color segmented 1 GB storage monitor with 80% / 95% warning alerts.</p>
+            <div class="news-card-body">
+              <h3>Admin Panel v2: Fast Context Menus</h3>
+              <p>New right-click and long-press action menus with Modrinth Edit/Delete buttons, 8-per-row cards, and 4-color 1 GB storage tracking.</p>
+              <time class="news-date">December 30, 2026</time>
+            </div>
           </article>
 
-          <article id="post-minecraft-pngs" class="blog-post-card" data-cat="pngs">
-            <div class="blog-post-meta">
-              <span class="blog-badge pngs">New PNGs</span>
-              <span>December 28, 2026</span>
+          <article class="news-grid-card" data-open-article="art-roadmap" role="button" tabindex="0">
+            <div class="news-card-thumb thumb-blue">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
             </div>
-            <h2>Fresh Minecraft Item PNGs Added</h2>
-            <p>New clean, transparent Minecraft assets are continuously added for YouTube thumbnails, banners, and editing projects. All PNGs are free for creators to download with transparent, black, or white background export.</p>
-          </article>
-
-          <article id="post-roadmap" class="blog-post-card" data-cat="roadmap">
-            <div class="blog-post-meta">
-              <span class="blog-badge roadmap">Roadmap</span>
-              <span>Coming Soon</span>
+            <div class="news-card-body">
+              <h3>Roadmap: Item Biographies &amp; SEO Upgrades</h3>
+              <p>Upcoming Wikipedia-style About This Item cards on detail pages plus dedicated About, Privacy, Terms, and Contact pages.</p>
+              <time class="news-date">Coming Soon</time>
             </div>
-            <h2>Upcoming Features</h2>
-            <p>Here is what we are building next for PNGCrate:</p>
-            <ul>
-              <li>Wikipedia-style <strong>About This Item</strong> biography cards on detail pages.</li>
-              <li>Dedicated About, Privacy, Terms, and Contact pages for better SEO.</li>
-              <li>Faster category filtering and bulk tools inside the Admin Panel.</li>
-            </ul>
           </article>
         </div>
+      </div>
+
+      <!-- FULL ARTICLE READER VIEW -->
+      <div id="newsArticleView" class="hidden">
+        <button type="button" id="newsBackToListBtn" class="blog-back-btn m-press-anim" style="margin-bottom:22px;">
+          <i class="fa-solid fa-arrow-left"></i> Back to News
+        </button>
+        <article id="newsArticleContainer" class="news-reader-card"></article>
       </div>
     </div>
   </main>
 
-  <footer class="blog-footer">
-    <div class="container">
-      <p>© 2026 PNGCrate – All Rights Reserved. Hosted directly on GitHub Pages.</p>
+  <!-- ORGANIZED MODRINTH-STYLE FOOTER -->
+  <footer class="m-footer">
+    <div class="container m-footer-grid">
+      <div class="m-footer-brand-col">
+        <a href="index.html" class="brand-logo" style="margin-bottom:14px;">
+          <img src="PNGCrate.jpg" alt="PNGCrate Logo" class="logo-img" />
+          <span class="logo-text">PNG<span>Crate</span></span>
+        </a>
+        <div class="m-footer-socials">
+          <a href="https://youtube.com/@RoyalGamerRG06" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+          <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
+        </div>
+        <p class="m-footer-copy">
+          PNGCrate is built for <span>creators</span>.<br />
+          © 2026 PNGCrate. All Rights Reserved.
+        </p>
+      </div>
+
+      <div class="m-footer-col">
+        <h4>About</h4>
+        <a href="blog.html">News &amp; Blog</a>
+        <a href="blog.html">Changelog</a>
+        <a href="index.html#affiliate">Affiliate Program</a>
+      </div>
+
+      <div class="m-footer-col">
+        <h4>Resources</h4>
+        <a href="index.html#home">PNG Library</a>
+        <a href="index.html#upload">Upload PNG</a>
+        <a href="index.html#my-profile">Saved Collections</a>
+      </div>
+
+      <div class="m-footer-col">
+        <h4>Help</h4>
+        <a href="index.html#contact">Contact Us</a>
+        <a href="mailto:info@pngcrate.com">info@pngcrate.com</a>
+      </div>
+
+      <div class="m-footer-col">
+        <h4>Legal</h4>
+        <a href="index.html#terms">Terms of Use</a>
+        <a href="index.html#privacy">Privacy Policy</a>
+        <a href="index.html#license">License &amp; DMCA</a>
+      </div>
+    </div>
+
+    <div class="container m-footer-bottom">
+      <p>NOT AN OFFICIAL MINECRAFT SERVICE. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
     </div>
   </footer>
 
   <script>
-    // Saved theme apply karo (Dark default)
+    // Apply saved theme
     const savedTheme = localStorage.getItem("pngcrate-theme-last") || "dark";
     const resolvedTheme = savedTheme === "system"
       ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
       : savedTheme;
     document.documentElement.setAttribute("data-theme", resolvedTheme);
 
-    // Top Blue Loader Line + 1.5s Grey Skeleton Reveal
+    // Article Data (Includes ChatGPT Article 1)
+    const ARTICLES = {
+      "art-mobile-drawer": {
+        label: "Update",
+        date: "December 31, 2026",
+        title: "Mobile Swipe Menu & Modrinth Navigation",
+        html: `
+          <p>We upgraded the mobile menu drawer to match Modrinth's clean settings tab layout with active tab highlighting and a responsive left indicator.</p>
+          <ul>
+            <li><strong>Swipe Gesture:</strong> Swipe left-to-right from the middle of any page to smoothly open the menu, and swipe right-to-left to close it.</li>
+            <li><strong>Springy Click Animation:</strong> Every drawer tab now responds with a tactile press-and-bounce animation on tap.</li>
+            <li><strong>No Conflicts:</strong> Works safely across browsers without affecting the detail page background swipe.</li>
+          </ul>
+        `
+      },
+      "art-explore": {
+        label: "Featured article",
+        date: "December 31, 2026",
+        title: "Explore and Download Transparent PNGs with PNGCrate",
+        html: `
+          <p>Finding the right transparent PNG can make a big difference when creating digital content. Whether you are designing a YouTube thumbnail, editing a gaming video, preparing a social media post, or working on a creative project, having useful PNG resources in one place can make the process easier.</p>
+          <p>PNGCrate is designed as a resource platform for creators, designers, editors, and gaming enthusiasts. Its purpose is to bring transparent PNG resources and creator-focused tools together in one place, making it easier to explore graphics and use them in different creative projects.</p>
+          <div class="blog-img-placeholder"><i class="fa-regular fa-image"></i><span>Image: PNGCrate homepage showing the transparent PNG library</span></div>
+          <h3>Browse PNG Resources in One Place</h3>
+          <p>PNGCrate provides a dedicated space for exploring transparent PNG resources. Instead of keeping different graphics scattered across folders and websites, users can visit one platform to discover available resources.</p>
+          <p>Transparent PNG files are especially useful because they can be placed over different backgrounds without displaying an unwanted solid background around the graphic. This makes them suitable for thumbnails, banners, video overlays, presentations, and other types of digital designs.</p>
+          <h3>Download PNGs for Creative Projects</h3>
+          <p>A transparent PNG can be useful in many different types of content. For example, gaming creators can use item graphics in thumbnails, editors can add visual elements to video projects, and designers can include transparent graphics in posters or social media layouts.</p>
+          <p>PNGCrate also includes download-related information and download tracking in its website implementation, helping connect the resource library with its download functionality.</p>
+          <div class="blog-img-placeholder"><i class="fa-regular fa-image"></i><span>Image: PNG detail page showing a transparent PNG preview and download option</span></div>
+          <h3>Useful for Gaming Creators and Designers</h3>
+          <p>Gaming content often requires visual elements that help viewers understand the topic quickly. Minecraft item graphics, game-related objects, and other transparent resources can be used to create more informative thumbnails and visual layouts.</p>
+          <p>Creators can also combine PNG resources with tools such as Photoshop, Canva, or CapCut to prepare their content. A PNG can be resized, positioned, layered, or combined with text and other graphics depending on the project.</p>
+          <h3>Conclusion</h3>
+          <p>PNGCrate aims to make transparent PNG resources easier to explore and use. By bringing creator-focused graphics into one platform, it provides a convenient starting point for gaming creators, designers, and editors working on their next project.</p>
+        `
+      },
+      "art-hd-trim": {
+        label: "Update",
+        date: "December 31, 2026",
+        title: "1024×1024 HD Auto-Trim & Crisp Pixel-Art",
+        html: `
+          <p>Every newly uploaded Minecraft PNG is now automatically trimmed, truly centered with equal padding on all 4 sides, and rendered at 1024×1024 HD with nearest-neighbor scaling so textures stay razor-sharp even when zoomed in.</p>
+          <ul>
+            <li>Strict transparency cropping (alpha &gt; 20) removes invisible ghost pixels.</li>
+            <li>Uniform 86% card sizing across both the main website and admin panel.</li>
+          </ul>
+        `
+      },
+      "art-admin-v2": {
+        label: "Update",
+        date: "December 30, 2026",
+        title: "Admin Panel v2: Fast Context Menus & Storage Bar",
+        html: `
+          <p>Replaced the old 3-dots dropdowns with fast right-click (PC) and long-press (mobile) action menus featuring Modrinth-style Edit and Delete buttons. Added an 8-per-row compact grid and a 4-color segmented 1 GB storage monitor with 80% / 95% warning alerts.</p>
+        `
+      },
+      "art-roadmap": {
+        label: "Roadmap",
+        date: "Coming Soon",
+        title: "Upcoming Features for PNGCrate",
+        html: `
+          <p>Here is what we are building next for PNGCrate:</p>
+          <ul>
+            <li>Wikipedia-style <strong>About This Item</strong> biography cards on detail pages.</li>
+            <li>Dedicated About, Privacy, Terms, and Contact pages for better SEO.</li>
+            <li>Faster category filtering and bulk tools inside the Admin Panel.</li>
+          </ul>
+        `
+      }
+    };
+
+    // Blue Top Loader + 1.5s Grey Skeleton Reveal
     const bar = document.getElementById("blogTopProgressBar");
     requestAnimationFrame(() => {
       if (bar) {
@@ -200,7 +274,6 @@
         bar.style.width = "92%";
       }
     });
-
     setTimeout(() => {
       if (bar) bar.style.width = "100%";
       document.getElementById("blogSkeletonWrap")?.classList.add("hidden");
@@ -213,16 +286,31 @@
       }, 220);
     }, 1500);
 
-    // Category Filter Pills
-    document.querySelectorAll(".blog-pill").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".blog-pill").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const filter = btn.dataset.filter;
-        document.querySelectorAll(".blog-post-card[data-cat]").forEach((card) => {
-          card.classList.toggle("hidden", filter !== "all" && card.dataset.cat !== filter);
-        });
+    // Open Article Reader
+    const listView = document.getElementById("newsListView");
+    const articleView = document.getElementById("newsArticleView");
+    const container = document.getElementById("newsArticleContainer");
+
+    document.querySelectorAll("[data-open-article]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const art = ARTICLES[el.dataset.openArticle];
+        if (!art) return;
+        container.innerHTML = `
+          <span class="news-eyebrow">${art.label}</span>
+          <h1>${art.title}</h1>
+          <time class="news-date" style="display:block;margin-bottom:20px;">${art.date}</time>
+          ${art.html}
+        `;
+        listView.classList.add("hidden");
+        articleView.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
+    });
+
+    document.getElementById("newsBackToListBtn")?.addEventListener("click", () => {
+      articleView.classList.add("hidden");
+      listView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
   </script>
 </body>
