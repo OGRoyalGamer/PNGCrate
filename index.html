@@ -15,19 +15,19 @@
           ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
           : pref;
         document.documentElement.setAttribute("data-theme", resolved);
-        // Hide home page flash & show EXACT matching skeleton before JS loads
+        // Show exact matching skeleton immediately on load/refresh (including Home)
         var h = (window.location.hash || "#home").toLowerCase();
-        if (h && h !== "#home" && h !== "#") {
-          document.documentElement.classList.add("is-loading-route");
-          if (h === "#my-profile" || h.indexOf("#uploader/") === 0) {
-            document.documentElement.classList.add("skel-route-profile");
-          } else if (h === "#settings") {
-            document.documentElement.classList.add("skel-route-settings");
-          } else if (h === "#license") {
-            document.documentElement.classList.add("skel-route-license");
-          } else {
-            document.documentElement.classList.add("skel-route-detail");
-          }
+        document.documentElement.classList.add("is-loading-route");
+        if (!h || h === "#home" || h === "#") {
+          document.documentElement.classList.add("skel-route-home");
+        } else if (h === "#my-profile" || h.indexOf("#uploader/") === 0) {
+          document.documentElement.classList.add("skel-route-profile");
+        } else if (h === "#settings") {
+          document.documentElement.classList.add("skel-route-settings");
+        } else if (h === "#license") {
+          document.documentElement.classList.add("skel-route-license");
+        } else {
+          document.documentElement.classList.add("skel-route-detail");
         }
       } catch (e) {}
     })();
@@ -58,6 +58,37 @@
           <div class="skel-box skel-nav-link"></div>
           <div class="skel-box skel-nav-link"></div>
           <div class="skel-box skel-avatar-sm"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Home Skeleton (Hero Text + Search Bar + PNG Grid) -->
+    <div id="skelHomeBody" class="skel-home-layout">
+      <div class="skel-home-hero">
+        <div class="container skel-home-hero-inner">
+          <div class="skel-box skel-hero-title"></div>
+          <div class="skel-box skel-hero-sub"></div>
+          <div class="skel-box skel-hero-search"></div>
+        </div>
+      </div>
+      <div class="container skel-home-grid-wrap">
+        <div class="skel-png-grid">
+          <div class="skel-box skel-png-card"></div>
+          <div class="skel-box skel-png-card"></div>
+          <div class="skel-box skel-png-card"></div>
+          <div class="skel-box skel-png-card"></div>
+          <div class="skel-box skel-png-card"></div>
+          <div class="skel-box skel-png-card"></div>
+          <div class="skel-box skel-png-card"></div>
+          <div class="skel-box skel-png-card"></div>
+          <div class="skel-box skel-png-card"></div>
+          <div class="skel-box skel-png-card"></div>
+          <div class="skel-box skel-png-card"></div>
+          <div class="skel-box skel-png-card"></div>
+          <div class="skel-box skel-png-card"></div>
+          <div class="skel-box skel-png-card"></div>
+          <div class="skel-box skel-png-card"></div>
+          <div class="skel-box skel-png-card"></div>
         </div>
       </div>
     </div>
@@ -404,10 +435,10 @@
                 <div class="flat-info-item"><span>Category</span><strong id="detailCategory">—</strong></div>
                 <div class="flat-info-item"><span>Downloads</span><strong id="detailDownloads">0</strong></div>
                 <div class="flat-info-item"><span>License</span><strong id="detailLicense">Free for Creators</strong></div>
-<p class="detail-fan-note">
-  Fan-made showcase. Not affiliated with Mojang.
-  <a href="#license" data-legal="license">View License Terms</a>
-</p>
+                <p class="detail-fan-note">
+                  Fan-made showcase. Not affiliated with Mojang.
+                  <a href="#license" data-legal="license">View License Terms</a>
+                </p>
               </div>
             </div>
 
@@ -577,7 +608,7 @@
       </div>
     </section>
 
-    <!-- ===== VIEW 7: MY PROFILE & SAVED ===== -->
+    <!-- ===== VIEW 7: MY PROFILE, SAVED & LIKED ===== -->
     <section id="view-my-profile" class="page-view">
       <div class="container">
         <button type="button" class="back-btn m-press-anim" id="profileBackBtn">
@@ -627,6 +658,7 @@
           <div class="prof-tab-group">
             <button type="button" class="pub-single-tab active" data-my-ptab="uploads">Uploads (<span id="myUploadsTabCount">0</span>)</button>
             <button type="button" class="pub-single-tab" data-my-ptab="saved">Saved (<span id="savedTabCount">0</span>)</button>
+            <button type="button" class="pub-single-tab" data-my-ptab="liked">Liked (<span id="likedTabCount">0</span>)</button>
           </div>
 
           <div class="prof-mini-search-wrap" id="myProfSearchWrap">
@@ -651,6 +683,13 @@
           <i class="fa-regular fa-bookmark"></i>
           <h3>No saved PNGs yet</h3>
           <p>Click the bookmark icon on any PNG card to save it here.</p>
+        </div>
+
+        <div id="likedPngGrid" class="png-grid hidden"></div>
+        <div id="likedEmptyState" class="empty-state hidden">
+          <i class="fa-regular fa-heart"></i>
+          <h3>No liked PNGs yet</h3>
+          <p>Like PNGs you enjoy and they will appear here.</p>
         </div>
       </div>
     </section>
@@ -945,8 +984,8 @@
     <div class="container footer-bottom">
       <p id="footerCopyright">© 2026 PNGCrate – All Rights Reserved. Contact Email: info@pngcrate.com</p>
       <p class="footer-mojang-note">
-          Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
-        </p>
+        Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
+      </p>
     </div>
   </footer>
 
