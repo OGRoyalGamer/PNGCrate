@@ -1276,6 +1276,34 @@ function initEvents() {
   $("closeDrawerBtn")?.addEventListener("click", closeMobileDrawer);
   $("mobileDrawerBackdrop")?.addEventListener("click", closeMobileDrawer);
 
+  // Mobile Swipe Left-to-Right to Open Menu Drawer (from anywhere on page)
+  let drawerSwipeStartX = 0;
+  let drawerSwipeStartY = 0;
+  let drawerSwipeBlocked = false;
+
+  document.addEventListener("touchstart", (e) => {
+    if (window.innerWidth > 780 || e.touches.length !== 1) return;
+    // Detail preview stage par left/right swipe PNG bg toggle ke liye reserved hai
+    drawerSwipeBlocked = Boolean(e.target.closest("#detailPreviewBg, .modal-backdrop, input, textarea, select"));
+    drawerSwipeStartX = e.touches[0].clientX;
+    drawerSwipeStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener("touchend", (e) => {
+    if (window.innerWidth > 780 || drawerSwipeBlocked || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - drawerSwipeStartX;
+    const dy = e.changedTouches[0].clientY - drawerSwipeStartY;
+    // Horizontal swipe at least 65px aur vertical scroll se zyada ho
+    if (Math.abs(dx) < 65 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+
+    const isOpen = $("mobileDrawer")?.classList.contains("open");
+    if (dx > 0 && !isOpen) {
+      openMobileDrawer();
+    } else if (dx < 0 && isOpen) {
+      closeMobileDrawer();
+    }
+  }, { passive: true });
+
   $("navThemeToggle")?.addEventListener("click", toggleDarkModeSwitch);
   $("mobileThemeToggle")?.addEventListener("click", toggleDarkModeSwitch);
 
