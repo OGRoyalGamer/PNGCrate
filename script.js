@@ -26,6 +26,17 @@ const CLOUDINARY_UPLOAD_PRESET = "PNGCrate";
 const ADMIN_EMAIL = "mirzarehanbaig18122006@gmail.com";
 const USER_STORAGE_LIMIT = 100 * 1024 * 1024; // 100 MB
 
+const EXCLUDED_ANALYTICS_EMAILS = [
+  "rehan18122006@gmail.com",
+  "mirzarehanbaig18122006@gmail.com",
+  "rehanbaig18122006@gmail.com"
+];
+
+function isExcludedFromAnalytics() {
+  const email = (auth?.currentUser?.email || localStorage.getItem("pngcrate-last-email") || "").toLowerCase();
+  return EXCLUDED_ANALYTICS_EMAILS.includes(email);
+}
+
 const app = initializeApp(firebaseConfig);
 const analytics = getAnalytics(app);
 const auth = getAuth(app);
@@ -33,7 +44,10 @@ const db = getFirestore(app);
 const googleProvider = new GoogleAuthProvider();
 const microsoftProvider = new OAuthProvider("microsoft.com");
 
+window[`ga-disable-${firebaseConfig.measurementId}`] = isExcludedFromAnalytics();
+
 function trackEvent(eventName, params = {}) {
+  if (isExcludedFromAnalytics()) return;
   try { logEvent(analytics, eventName, params); } catch (e) {}
 }
 
@@ -617,8 +631,10 @@ async function downloadSpecificPng(png) {
     a.click();
     a.remove();
   }
-  await updateDoc(doc(db, "pngs", png.id), { downloads: increment(1) }).catch(() => {});
-  png.downloads = (png.downloads || 0) + 1;
+  if (!isExcludedFromAnalytics()) {
+    await updateDoc(doc(db, "pngs", png.id), { downloads: increment(1) }).catch(() => {});
+    png.downloads = (png.downloads || 0) + 1;
+  }
   if (state.activePng?.id === png.id && $("detailDownloads")) $("detailDownloads").textContent = png.downloads;
   showToast("Download started!");
 }
@@ -962,10 +978,12 @@ async function toggleLikePng() {
     return showToast("You already liked this PNG.");
   }
   try {
-    await updateDoc(doc(db, "users", state.user.uid), { likes: arrayUnion(png.id) });
-    await updateDoc(doc(db, "pngs", png.id), { likes: increment(1) });
-    state.userDoc.likes = [...likes, png.id];
-    png.likes = (png.likes || 0) + 1;
+    if (!isExcludedFromAnalytics()) {
+      await updateDoc(doc(db, "users", state.user.uid), { likes: arrayUnion(png.id) });
+      await updateDoc(doc(db, "pngs", png.id), { likes: increment(1) });
+      state.userDoc.likes = [...likes, png.id];
+      png.likes = (png.likes || 0) + 1;
+    }
     updateDetailButtons();
     showToast("Liked!");
   } catch (err) {
@@ -1222,6 +1240,8 @@ onAuthStateChanged(auth, async (user) => {
   state.authReady = true;
   state.user = user;
   if (user) {
+    if (user.email) localStorage.setItem("pngcrate-last-email", user.email.toLowerCase());
+    window[`ga-disable-${firebaseConfig.measurementId}`] = isExcludedFromAnalytics();
     const snap = await getDoc(doc(db, "users", user.uid));
     state.userDoc = snap.exists()
       ? { saved: [], likes: [], following: [], ...snap.data() }
@@ -1667,7 +1687,12 @@ function initEvents() {
 
   $("detailLikeBtn").addEventListener("click", toggleLikePng);
   $("detailSaveBtn").addEventListener("click", () => state.activePng && toggleSavePng(state.activePng.id));
-  $("detailCopyBtn").addEventListener("click", () => { if (state.activePng) { navigator.clipboard.writeText(`${location.origin}${location.pathname}#png/${state.activePng.slug || state.activePng.id}`); showToast("Link copied!"); } });
+  $("detailCopyBtn").addEventListener("click", () => {
+    if (!state.activePng) return;
+    navigator.clipboard.writeText(`${location.origin}${location.pathname}#png/${state.activePng.slug || state.activePng.id}`);
+    trackEvent("share", { method: "copy_link", item_id: state.activePng.id });
+    showToast("Link copied!");
+  });
   $("detailDownloadBtn").addEventListener("click", downloadCurrentPng);
   const bgButtons = Array.from(document.querySelectorAll(".bg-toggle"));
   const setDetailBgByIndex = (idx) => {
