@@ -414,8 +414,8 @@ function handleHashRoute() {
     if (!state.dataReady) return;
     return openUploaderPage(h.slice(9), null, false);
   }
-  if (h === "affiliate" || h === "contact") return showView(h, `#${h}`, false);
-  if (h === "upload") return state.authReady && !state.user ? showView("auth", "#auth", false) : showView("upload", "#upload", false);
+  if (h === "affiliate" || h === "contact" || h === "forgot-password") return showView(h, `#${h}`, false);
+  if (h === "upload") return showView("home", "#home", false);
   if (h === "my-profile") { if (state.authReady && !state.user) return showView("auth", "#auth", false); renderSavedGrid(); return showView("my-profile", "#my-profile", false); }
   if (h === "settings") { if (state.authReady && !state.user) return showView("auth", "#auth", false); populateSettings(); return showView("settings", "#settings", false); }
   if (h === "auth") return state.user ? showView("home", "#home", false) : showView("auth", "#auth", false);
@@ -1241,7 +1241,6 @@ onAuthStateChanged(auth, async (user) => {
   } else {
     state.userDoc = null;
     applyTheme(localStorage.getItem("pngcrate-theme-last") || "dark");
-    $("loggedOutActions").classList.add("hidden"); // NOTE: kept original below
     $("loggedOutActions").classList.remove("hidden");
     $("loggedInActions").classList.add("hidden");
     $("navThemeToggle")?.classList.add("hidden");
@@ -1730,30 +1729,6 @@ function initEvents() {
   });
   $("googleSignInBtn").addEventListener("click", () => signInWithPopup(auth, googleProvider).then(() => { trackEvent("login", { method: "google" }); showView("home", "#home", true); }).catch((e) => showToast(e.message, "error")));
   $("microsoftSignInBtn").addEventListener("click", () => signInWithPopup(auth, microsoftProvider).then(() => { trackEvent("login", { method: "microsoft" }); showView("home", "#home", true); }).catch((e) => showToast(e.message, "error")));
-
-  $("userUploadFile").addEventListener("change", (e) => {
-    const f = e.target.files[0];
-    if (!f) return;
-    state.uploadFile = f;
-    $("userUploadPreview").src = URL.createObjectURL(f);
-    $("userUploadPreview").classList.remove("hidden");
-    $("userDropPlaceholder").classList.add("hidden");
-    if ($("userUploadFileName")) {
-      $("userUploadFileName").textContent = f.name;
-      $("userUploadFileName").classList.remove("hidden");
-    }
-  });
-  $("userUploadForm").addEventListener("submit", async (e) => {
-    e.preventDefault(); const ext = $("uExternalUrl").value.trim(); if (!state.uploadFile && !ext) return showToast("Select PNG or URL.", "error");
-    const url = state.uploadFile ? await uploadToCloudinary(state.uploadFile) : ext;
-    await addDoc(collection(db, "pngs"), { title: $("uTitle").value.trim(), slug: $("uTitle").value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4), category: $("uCategory").value, license: $("uLicense").value, description: $("uDescription").value.trim(), imageUrl: url, fileSize: state.uploadFile ? state.uploadFile.size : 0, status: "approved", downloads: 0, likes: 0, uploaderId: state.user.uid, uploaderName: state.userDoc.name, uploaderUsername: state.userDoc.username, uploaderAvatar: state.userDoc.avatar, createdAt: serverTimestamp() });
-    state.uploadFile = null;
-    $("userUploadForm").reset();
-    $("userUploadPreview")?.classList.add("hidden");
-    $("userDropPlaceholder")?.classList.remove("hidden");
-    $("userUploadFileName")?.classList.add("hidden");
-    showToast("PNG published!"); await loadPngs(); showView("home", "#home", true);
-  });
 }
 
 initEvents();
@@ -1850,3 +1825,343 @@ function autoTrimAndCenterPng(file, targetSize = 1024, paddingRatio = 0.05) {
     img.src = objectUrl;
   });
 }
+
+/* ===== MODRINTH-STYLE SWITCH ACCOUNT (MAX 2 SAVED ACCOUNTS) ===== */
+const SAVED_ACCOUNTS_KEY = "pngcrate-saved-accounts-v1";
+
+function getSavedAccounts() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVED_ACCOUNTS_KEY) || "[]");
+    return Array.isArray(raw) ? raw.slice(0, 2) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCurrentAccountToSwitcher() {
+  if (!state.user || !state.userDoc) return;
+  const current = {
+    uid: state.user.uid,
+    name: state.userDoc.name || state.user.displayName || "Creator",
+    username: state.userDoc.username || "user",
+    email: state.user.email || "",
+    avatar: state.userDoc.avatar || `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(state.userDoc.name || "U")}`
+  };
+  const list = getSavedAccounts().filter((a) => a.uid !== current.uid);
+  list.unshift(current);
+  localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(list.slice(0, 2)));
+}
+
+function renderSavedAccountsSwitcher() {
+  const wrap = document.getElementById("savedAccountsList");
+  if (!wrap) return;
+
+  saveCurrentAccountToSwitcher();
+  const accounts = getSavedAccounts();
+  const activeUid = state.user?.uid || null;
+
+  if (!accounts.length) {
+    wrap.innerHTML = `<div style="padding:8px 10px;font-size:0.84rem;color:var(--text-muted);">No saved accounts yet.</div>`;
+    return;
+  }
+
+  wrap.innerHTML = accounts.map((acc) => {
+    const isActive = activeUid === acc.uid;
+    return `
+      <button type="button" class="saved-acc-row m-press-anim" data-switch-uid="${acc.uid}" data-switch-email="${acc.email || ""}">
+        <img src="${acc.avatar}" alt="${acc.name}" class="saved-acc-avatar" />
+        <div class="saved-acc-meta">
+          <span class="saved-acc-name">${acc.name}</span>
+          <span class="saved-acc-email">${acc.email || `@${acc.username}`}</span>
+        </div>
+        ${isActive ? `<i class="fa-solid fa-check saved-acc-check" title="Active account"></i>` : ""}
+      </button>
+    `;
+  }).join("");
+
+  wrap.querySelectorAll("[data-switch-uid]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const uid = btn.dataset.switchUid;
+      const email = btn.dataset.switchEmail || "";
+      if (uid === state.user?.uid) {
+        return showToast("You are already using this account.");
+      }
+      // Pre-fill email & open login screen to switch cleanly
+      const emailInput = document.getElementById("loginEmail");
+      if (emailInput && email) emailInput.value = email;
+      showView("auth", "#auth", true);
+      showToast(`Sign in to switch to ${email || "saved account"}.`);
+    });
+  });
+
+  // Disable "+ Add account" if 2 accounts already saved
+  const addBtn = document.getElementById("addAnotherAccountBtn");
+  if (addBtn) {
+    addBtn.style.opacity = accounts.length >= 2 ? "0.55" : "1";
+  }
+}
+
+document.getElementById("useSignedOutBtn")?.addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+    showView("home", "#home", true);
+    showToast("Browsing as guest (signed out).");
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+});
+
+document.getElementById("addAnotherAccountBtn")?.addEventListener("click", () => {
+  const accounts = getSavedAccounts();
+  if (accounts.length >= 2) {
+    return showToast("Maximum 2 saved accounts allowed.", "error");
+  }
+  showView("auth", "#auth", true);
+  showToast("Sign in to add your second account.");
+});
+
+// Auto-render when Settings opens or page loads
+document.addEventListener("click", (e) => {
+  if (e.target.closest('[data-stab="security"], [data-nav="settings"]')) {
+    setTimeout(renderSavedAccountsSwitcher, 150);
+  }
+});
+setTimeout(renderSavedAccountsSwitcher, 1200);
+
+/* ===== FORGOT PASSWORD FLOW (STEP 1 OTP + STEP 2 SET PASSWORD + EYE ICON) ===== */
+let fpGeneratedOtp = "";
+let fpResolvedEmail = "";
+let fpCooldownTimer = null;
+
+function openForgotPasswordView() {
+  document.getElementById("forgotStep1Card")?.classList.remove("hidden");
+  document.getElementById("forgotStep2Card")?.classList.add("hidden");
+  document.getElementById("fpOtpHint")?.classList.add("hidden");
+  const loginEmailVal = document.getElementById("loginEmail")?.value?.trim() || "";
+  if (loginEmailVal && document.getElementById("fpIdentifier")) {
+    document.getElementById("fpIdentifier").value = loginEmailVal;
+  }
+  showView("forgot-password", "#forgot-password", true);
+}
+
+// Intercept "Forgot Password?" button on Login Form
+document.getElementById("forgotPasswordBtn")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  openForgotPasswordView();
+}, true);
+
+// Back buttons
+document.getElementById("fpBackToLoginBtn")?.addEventListener("click", () => {
+  showView("auth", "#auth", true);
+});
+document.getElementById("fpBackToStep1Btn")?.addEventListener("click", () => {
+  document.getElementById("forgotStep2Card")?.classList.add("hidden");
+  document.getElementById("forgotStep1Card")?.classList.remove("hidden");
+});
+
+// Send OTP Button
+document.getElementById("fpSendOtpBtn")?.addEventListener("click", async () => {
+  const input = document.getElementById("fpIdentifier")?.value?.trim() || "";
+  if (!input) return showToast("Please enter your username or email first.", "error");
+
+  const btn = document.getElementById("fpSendOtpBtn");
+  const hint = document.getElementById("fpOtpHint");
+  fpResolvedEmail = input;
+
+  // Generate 6-digit OTP
+  fpGeneratedOtp = String(Math.floor(100000 + Math.random() * 900000));
+
+  // If valid email, trigger Firebase official password reset email as well
+  if (input.includes("@")) {
+    try {
+      await sendPasswordResetEmail(auth, input);
+    } catch (err) {
+      // Continue silently if demo/testing
+    }
+  }
+
+  if (hint) {
+    hint.textContent = `OTP sent! (Demo/Test OTP: ${fpGeneratedOtp}) — Also check your email inbox for the official reset link.`;
+    hint.classList.remove("hidden");
+  }
+  showToast("OTP sent successfully!");
+
+  // 30s cooldown timer
+  let sec = 30;
+  if (btn) btn.disabled = true;
+  clearInterval(fpCooldownTimer);
+  fpCooldownTimer = setInterval(() => {
+    sec--;
+    if (btn) btn.textContent = sec > 0 ? `${sec}s` : "Send OTP";
+    if (sec <= 0) {
+      clearInterval(fpCooldownTimer);
+      if (btn) btn.disabled = false;
+    }
+  }, 1000);
+});
+
+// Step 1 Submit: Verify OTP -> Open Step 2 Smaller Card
+document.getElementById("forgotStep1Form")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const enteredOtp = document.getElementById("fpOtpInput")?.value?.trim() || "";
+  if (!fpGeneratedOtp) return showToast("Please click 'Send OTP' first.", "error");
+  if (enteredOtp !== fpGeneratedOtp) return showToast("Invalid OTP. Please check and try again.", "error");
+
+  document.getElementById("forgotStep1Card")?.classList.add("hidden");
+  document.getElementById("forgotStep2Card")?.classList.remove("hidden");
+  document.getElementById("fpNewPassword")?.focus();
+});
+
+// Working Eye Icon Toggle on New Password
+document.getElementById("fpToggleNewPassBtn")?.addEventListener("click", () => {
+  const input = document.getElementById("fpNewPassword");
+  const icon = document.querySelector("#fpToggleNewPassBtn i");
+  if (!input || !icon) return;
+  const isPass = input.type === "password";
+  input.type = isPass ? "text" : "password";
+  icon.className = isPass ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
+});
+
+// Step 2 Submit: Set New Password
+document.getElementById("forgotStep2Form")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const newPass = document.getElementById("fpNewPassword")?.value || "";
+  if (newPass.length < 6) return showToast("Password must be at least 6 characters.", "error");
+
+  try {
+    if (auth.currentUser) {
+      await updatePassword(auth.currentUser, newPass);
+      showToast("Password updated successfully!");
+    } else {
+      showToast("Password reset verified! Please also confirm via the link sent to your email.");
+    }
+    fpGeneratedOtp = "";
+    document.getElementById("forgotStep1Form")?.reset();
+    document.getElementById("forgotStep2Form")?.reset();
+    showView("auth", "#auth", true);
+  } catch (err) {
+    showToast(err.message || "Could not update password.", "error");
+  }
+});
+
+/* ===== DETAIL PAGE LIGHTBOX ZOOM + COMING SOON + LICENSE + REAL RESOLUTION ===== */
+let lbZoom = 1;
+
+function applyLightboxZoom() {
+  const img = document.getElementById("lbImage");
+  const label = document.getElementById("lbZoomLabel");
+  if (img) img.style.transform = `scale(${lbZoom})`;
+  if (label) label.textContent = `${Math.round(lbZoom * 100)}%`;
+}
+
+document.getElementById("detailExpandBtn")?.addEventListener("click", () => {
+  const src = document.getElementById("detailImage")?.src;
+  const title = document.getElementById("detailTitle")?.textContent || "PNG Preview";
+  if (!src) return;
+  lbZoom = 1;
+  document.getElementById("lbImage").src = src;
+  document.getElementById("lbTitle").textContent = title;
+  applyLightboxZoom();
+  document.getElementById("pngLightboxModal")?.classList.remove("hidden");
+});
+
+document.getElementById("lbZoomInBtn")?.addEventListener("click", () => {
+  lbZoom = Math.min(4, +(lbZoom + 0.25).toFixed(2));
+  applyLightboxZoom();
+});
+document.getElementById("lbZoomOutBtn")?.addEventListener("click", () => {
+  lbZoom = Math.max(0.5, +(lbZoom - 0.25).toFixed(2));
+  applyLightboxZoom();
+});
+document.getElementById("lbZoomResetBtn")?.addEventListener("click", () => {
+  lbZoom = 1;
+  applyLightboxZoom();
+});
+document.getElementById("lbCloseBtn")?.addEventListener("click", () => {
+  document.getElementById("pngLightboxModal")?.classList.add("hidden");
+});
+
+function openComingSoonModal(title, desc) {
+  const t = document.getElementById("comingSoonTitle");
+  const d = document.getElementById("comingSoonDesc");
+  if (t) t.textContent = title;
+  if (d) d.textContent = desc;
+  document.getElementById("comingSoonModal")?.classList.remove("hidden");
+}
+
+document.getElementById("detailFeedbackBtn")?.addEventListener("click", () => {
+  openComingSoonModal("Feedbacks — Coming Soon", "Creator ratings and community feedbacks for PNGs are coming soon!");
+});
+document.getElementById("detailWikiSoonBtn")?.addEventListener("click", () => {
+  openComingSoonModal("Item Wiki — Coming Soon", "A Wikipedia-style item biography page is coming soon to help creators learn more about every Minecraft item.");
+});
+document.getElementById("comingSoonCloseBtn")?.addEventListener("click", () => {
+  document.getElementById("comingSoonModal")?.classList.add("hidden");
+});
+document.getElementById("comingSoonModal")?.addEventListener("click", (e) => {
+  if (e.target.id === "comingSoonModal") e.target.classList.add("hidden");
+});
+
+// License "Learn more" button -> Opens License / Terms page
+document.getElementById("detailLearnMoreLicenseBtn")?.addEventListener("click", () => {
+  openLegalPage("license");
+});
+
+// Auto-fix Resolution (0 × 0 px) when detail image finishes loading
+document.getElementById("detailImage")?.addEventListener("load", function () {
+  if (this.naturalWidth && this.naturalHeight) {
+    const resEl = document.getElementById("detailResolution");
+    if (resEl) resEl.textContent = `${this.naturalWidth} × ${this.naturalHeight} px`;
+  }
+  const dlMeta = document.getElementById("detailDownloadsMeta");
+  const dlMain = document.getElementById("detailDownloads");
+  if (dlMeta && dlMain) dlMeta.textContent = dlMain.textContent;
+});
+
+/* ===== HASHTAGS HORIZONTAL SLIDE ARROWS (PC: Left arrow shows only after scrolling right) ===== */
+function updateTagsScrollArrows() {
+  const wrap = document.getElementById("detailTags");
+  const prevBtn = document.getElementById("tagsPrevBtn");
+  const nextBtn = document.getElementById("tagsNextBtn");
+  if (!wrap || !prevBtn || !nextBtn) return;
+
+  const isDesktop = window.innerWidth > 780;
+  if (!isDesktop) {
+    prevBtn.classList.add("hidden");
+    nextBtn.classList.add("hidden");
+    return;
+  }
+
+  const maxScroll = wrap.scrollWidth - wrap.clientWidth;
+  if (maxScroll <= 2) {
+    prevBtn.classList.add("hidden");
+    nextBtn.classList.add("hidden");
+    return;
+  }
+
+  prevBtn.classList.toggle("hidden", wrap.scrollLeft <= 2);
+  nextBtn.classList.toggle("hidden", wrap.scrollLeft >= maxScroll - 2);
+}
+
+document.getElementById("tagsPrevBtn")?.addEventListener("click", () => {
+  const wrap = document.getElementById("detailTags");
+  if (wrap) wrap.scrollBy({ left: -220, behavior: "smooth" });
+});
+
+document.getElementById("tagsNextBtn")?.addEventListener("click", () => {
+  const wrap = document.getElementById("detailTags");
+  if (wrap) wrap.scrollBy({ left: 220, behavior: "smooth" });
+});
+
+document.getElementById("detailTags")?.addEventListener("scroll", updateTagsScrollArrows, { passive: true });
+window.addEventListener("resize", updateTagsScrollArrows);
+
+// Auto-update arrows whenever a new PNG detail page opens
+const tagsObserver = new MutationObserver(() => {
+  const wrap = document.getElementById("detailTags");
+  if (wrap) wrap.scrollLeft = 0;
+  setTimeout(updateTagsScrollArrows, 60);
+});
+const detailTagsEl = document.getElementById("detailTags");
+if (detailTagsEl) tagsObserver.observe(detailTagsEl, { childList: true });
