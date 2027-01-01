@@ -209,7 +209,6 @@
           <a href="blog.html" class="nav-link">Blog</a>
           <a href="#contact" class="nav-link" data-nav="contact">Contact</a>
           <a href="#affiliate" class="nav-link" data-nav="affiliate">Affiliate Program</a>
-          <a href="#upload" class="nav-link" data-nav="upload">Upload</a>
         </nav>
 
         <!-- Dark Mode Toggle (PC: Between Upload & Login/Profile) -->
@@ -305,9 +304,7 @@
       <button type="button" class="drawer-link m-press-anim" data-nav="affiliate">
         <i class="fa-solid fa-rocket"></i> Affiliate Program
       </button>
-      <button type="button" class="drawer-link m-press-anim" data-nav="upload">
-        <i class="fa-solid fa-cloud-arrow-up"></i> Upload
-      </button>
+
     </nav>
 
     <div class="drawer-theme-section">
@@ -398,7 +395,7 @@
       </div>
     </section>
 
-    <!-- ===== VIEW 3: DETAIL PAGE ===== -->
+    <!-- ===== VIEW 3: DETAIL PAGE (MODRINTH-STYLE UPGRADE) ===== -->
     <section id="view-detail" class="page-view">
       <div class="container">
         <button type="button" class="back-btn m-press-anim" id="detailBackBtn">
@@ -409,6 +406,9 @@
           <div class="detail-left">
             <div id="detailPreviewBg" class="detail-preview-stage bg-checker">
               <img id="detailImage" src="" alt="PNG preview" />
+              <button type="button" id="detailExpandBtn" class="detail-expand-btn m-press-anim" title="Open fullscreen viewer" aria-label="Fullscreen preview">
+                <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+              </button>
             </div>
             <div class="bg-toggle-row">
               <button type="button" class="bg-toggle active m-press-anim" data-bg="bg-checker" title="Transparent"><span class="swatch swatch-checker"></span></button>
@@ -420,13 +420,24 @@
           <div class="detail-right">
             <h1 id="detailTitle" class="detail-title">PNG Title</h1>
             <p id="detailDescription" class="detail-description"></p>
+            <!-- Single-Line Horizontal Hashtags Bar (PC Arrows + Mobile Swipe) -->
+            <div class="detail-tags-carousel" id="detailTagsCarousel">
+              <button type="button" id="tagsPrevBtn" class="tags-arrow-btn tags-prev hidden m-press-anim" aria-label="Scroll tags left">
+                <i class="fa-solid fa-chevron-left"></i>
+              </button>
+              <div id="detailTags" class="detail-tags detail-tags-line"></div>
+              <button type="button" id="tagsNextBtn" class="tags-arrow-btn tags-next hidden m-press-anim" aria-label="Scroll tags right">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
 
             <button type="button" id="detailDownloadBtn" class="btn-download-green m-press-anim">
               <i class="fa-solid fa-download"></i> Free Download PNG
             </button>
 
+            <!-- Action Row: Like | Save | Copy Link | Item Wiki -->
             <div class="detail-action-row">
-              <button type="button" id="detailLikeBtn" class="flat-action-btn m-press-anim">
+              <button type="button" id="detailLikeBtn" class="flat-action-btn m-press-anim" title="Like this PNG">
                 <i class="fa-regular fa-heart"></i> <span id="detailLikeCount">0</span>
               </button>
               <button type="button" id="detailSaveBtn" class="flat-action-btn m-press-anim">
@@ -435,24 +446,36 @@
               <button type="button" id="detailCopyBtn" class="flat-action-btn m-press-anim">
                 <i class="fa-regular fa-copy"></i> Copy Link
               </button>
+              <button type="button" id="detailWikiSoonBtn" class="flat-action-btn wiki-action-pill m-press-anim">
+                <i class="fa-solid fa-book-open"></i> Wiki
+              </button>
             </div>
 
-            <div class="flat-info-section">
-              <div class="flat-info-grid">
+            <!-- Compact Details Card -->
+            <div class="detail-info-card detail-info-compact">
+              <div class="flat-info-grid compact-grid">
                 <div class="flat-info-item"><span>Resolution</span><strong id="detailResolution">—</strong></div>
                 <div class="flat-info-item"><span>File Size</span><strong id="detailSize">—</strong></div>
                 <div class="flat-info-item"><span>Format</span><strong id="detailFormat">PNG</strong></div>
                 <div class="flat-info-item"><span>Category</span><strong id="detailCategory">—</strong></div>
                 <div class="flat-info-item"><span>Downloads</span><strong id="detailDownloads">0</strong></div>
                 <div class="flat-info-item"><span>License</span><strong id="detailLicense">Free for Creators</strong></div>
-                <p class="detail-fan-note">
-                  Fan-made showcase. Not affiliated with Mojang.
-                  <a href="#license" data-legal="license">View License Terms</a>
-                </p>
               </div>
             </div>
 
-            <div id="detailTags" class="detail-tags"></div>
+            <!-- License Card (Links to License / Terms page) -->
+            <div class="detail-license-card">
+              <div class="d-lic-left">
+                <div class="d-lic-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <div>
+                  <strong>License</strong>
+                  <p>Fan-made showcase. Free for creators and personal projects. Not affiliated with Mojang.</p>
+                </div>
+              </div>
+              <button type="button" id="detailLearnMoreLicenseBtn" class="d-lic-btn m-press-anim">
+                Learn more <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
 
             <div class="flat-creator-row">
               <div id="detailUploaderLink" class="creator-click-area" role="button" tabindex="0">
@@ -476,6 +499,33 @@
         </div>
       </div>
     </section>
+
+    <!-- FULLSCREEN GALLERY LIGHTBOX (CRISP ZOOM IN / OUT) -->
+    <div id="pngLightboxModal" class="png-lightbox hidden" role="dialog" aria-modal="true">
+      <div class="lb-topbar">
+        <span id="lbTitle" class="lb-title">PNG Preview</span>
+        <div class="lb-controls">
+          <button type="button" id="lbZoomOutBtn" class="lb-btn m-press-anim" title="Zoom out"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+          <span id="lbZoomLabel" class="lb-zoom-label">100%</span>
+          <button type="button" id="lbZoomInBtn" class="lb-btn m-press-anim" title="Zoom in"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+          <button type="button" id="lbZoomResetBtn" class="lb-btn m-press-anim" title="Reset zoom"><i class="fa-solid fa-rotate-left"></i></button>
+          <button type="button" id="lbCloseBtn" class="lb-btn lb-close m-press-anim" title="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div id="lbStage" class="lb-stage bg-checker">
+        <img id="lbImage" src="" alt="Fullscreen PNG" />
+      </div>
+    </div>
+
+    <!-- MODRINTH-STYLE "COMING SOON" MODAL (Feedbacks & Item Wiki) -->
+    <div id="comingSoonModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card coming-soon-card">
+        <div class="cs-icon"><i class="fa-solid fa-rocket"></i></div>
+        <h3 id="comingSoonTitle">Coming Soon</h3>
+        <p id="comingSoonDesc">This feature is currently in development and will be available soon on PNGCrate.</p>
+        <button type="button" id="comingSoonCloseBtn" class="btn btn-primary m-press-anim" style="width:100%;">Got it</button>
+      </div>
+    </div>
 
     <!-- ===== VIEW 4: CONTACT PAGE ===== -->
     <section id="view-contact" class="page-view">
@@ -686,8 +736,7 @@
 
         <div class="pub-tabs-bar prof-tabs-with-search">
           <div class="prof-tab-group">
-            <button type="button" class="pub-single-tab active" data-my-ptab="uploads">Uploads (<span id="myUploadsTabCount">0</span>)</button>
-            <button type="button" class="pub-single-tab" data-my-ptab="saved">Saved (<span id="savedTabCount">0</span>)</button>
+            <button type="button" class="pub-single-tab active" data-my-ptab="saved">Saved (<span id="savedTabCount">0</span>)</button>
             <button type="button" class="pub-single-tab" data-my-ptab="liked">Liked (<span id="likedTabCount">0</span>)</button>
           </div>
 
@@ -720,14 +769,7 @@
           </div>
         </div>
 
-        <div id="myUploadsGrid" class="png-grid"></div>
-        <div id="myUploadsEmptyState" class="empty-state hidden">
-          <i class="fa-regular fa-image"></i>
-          <h3>No uploaded PNGs yet</h3>
-          <p>PNGs you upload will appear here.</p>
-        </div>
-
-        <div id="savedPngGrid" class="png-grid hidden"></div>
+        <div id="savedPngGrid" class="png-grid"></div>
         <div id="savedEmptyState" class="empty-state hidden">
           <i class="fa-regular fa-bookmark"></i>
           <h3>No saved PNGs yet</h3>
@@ -829,7 +871,7 @@
                 </div>
               </div>
 
-              <div class="modrinth-sec-row" style="border-bottom:none; padding-bottom:4px;">
+              <div class="modrinth-sec-row">
                 <div class="modrinth-sec-info">
                   <strong>Log out</strong>
                   <p class="sec-sub">Sign out of your PNGCrate account on this device.</p>
@@ -837,6 +879,29 @@
                 <button type="button" id="settingsLogoutBtn" class="btn btn-danger btn-sm m-press-anim">
                   <i class="fa-solid fa-right-from-bracket"></i> Log out
                 </button>
+              </div>
+
+              <!-- Modrinth-Style Switch Account (Up to 2 Saved Accounts) -->
+              <div class="modrinth-sec-row switch-acc-sec-row" style="border-bottom:none; padding-bottom:4px; align-items:flex-start;">
+                <div class="modrinth-sec-info" style="width:100%;">
+                  <strong>Switch account</strong>
+                  <p class="sec-sub">Keep up to 2 accounts saved on this device and switch anytime.</p>
+
+                  <div class="switch-account-card" id="switchAccountCard">
+                    <div id="savedAccountsList" class="saved-accounts-list"></div>
+
+                    <div class="switch-acc-divider"></div>
+
+                    <button type="button" id="useSignedOutBtn" class="switch-acc-action m-press-anim">
+                      <i class="fa-solid fa-user-xmark"></i>
+                      <span>Use signed out</span>
+                    </button>
+                    <button type="button" id="addAnotherAccountBtn" class="switch-acc-action add-acc m-press-anim">
+                      <i class="fa-solid fa-plus"></i>
+                      <span>Add account</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -981,6 +1046,82 @@
       </div>
     </section>
 
+    <!-- ===== VIEW 9B: FORGOT PASSWORD (ORIGINAL PNGCRATE CARD) ===== -->
+    <section id="view-forgot-password" class="page-view forgot-page-view">
+      <div class="forgot-wrap">
+        <!-- Step 1: Enter Username/Email + OTP -->
+        <div id="forgotStep1Card" class="forgot-card">
+          <div class="forgot-head">
+            <div class="forgot-icon-badge"><i class="fa-solid fa-key"></i></div>
+            <h1>Reset your account password</h1>
+            <p class="forgot-sub">Enter your username or email address to receive a verification code and recover your PNGCrate account.</p>
+          </div>
+
+          <form id="forgotStep1Form" class="forgot-form">
+            <div class="forgot-field">
+              <label for="fpIdentifier">Username or Email</label>
+              <div class="forgot-input-wrap">
+                <i class="fa-regular fa-envelope field-icon-left"></i>
+                <input type="text" id="fpIdentifier" required placeholder="e.g., player123 or you@email.com" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="forgot-field">
+              <label for="fpOtpInput">Verification OTP</label>
+              <div class="forgot-otp-row">
+                <div class="forgot-input-wrap" style="flex:1;">
+                  <i class="fa-solid fa-shield-halved field-icon-left"></i>
+                  <input type="text" id="fpOtpInput" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" autocomplete="one-time-code" />
+                </div>
+                <button type="button" id="fpSendOtpBtn" class="fp-send-otp-btn m-press-anim">
+                  Send OTP
+                </button>
+              </div>
+              <small id="fpOtpHint" class="forgot-hint hidden"></small>
+            </div>
+
+            <button type="submit" id="fpVerifyBtn" class="fp-submit-btn m-press-anim">
+              <i class="fa-solid fa-arrow-right"></i> Reset Password
+            </button>
+          </form>
+
+          <button type="button" id="fpBackToLoginBtn" class="fp-back-link m-press-anim">
+            <i class="fa-solid fa-arrow-left"></i> Back to Log In
+          </button>
+        </div>
+
+        <!-- Step 2: Smaller Card — Set Your Password (With Working Eye Icon) -->
+        <div id="forgotStep2Card" class="forgot-card forgot-card-sm hidden">
+          <div class="forgot-head">
+            <div class="forgot-icon-badge green"><i class="fa-solid fa-lock-open"></i></div>
+            <h1>Set your password</h1>
+            <p class="forgot-sub">Create a strong new password (minimum 6 characters).</p>
+          </div>
+
+          <form id="forgotStep2Form" class="forgot-form">
+            <div class="forgot-field">
+              <label for="fpNewPassword">New Password</label>
+              <div class="forgot-input-wrap">
+                <i class="fa-solid fa-lock field-icon-left"></i>
+                <input type="password" id="fpNewPassword" required minlength="6" placeholder="Enter new password" autocomplete="new-password" />
+                <button type="button" id="fpToggleNewPassBtn" class="fp-eye-btn m-press-anim" aria-label="Show or hide password">
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" id="fpFinalResetBtn" class="fp-submit-btn m-press-anim">
+              <i class="fa-solid fa-check"></i> Reset Password
+            </button>
+          </form>
+
+          <button type="button" id="fpBackToStep1Btn" class="fp-back-link m-press-anim">
+            <i class="fa-solid fa-arrow-left"></i> Back
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== VIEW 10: LEGAL PAGES ===== -->
     <section id="view-legal" class="page-view">
       <div class="container settings-wrap">
@@ -1013,7 +1154,6 @@
         <h4>PNGCRATE</h4>
         <a href="#home" data-nav="home">Home</a>
         <a href="blog.html">Updates / Changelog</a>
-        <a href="#upload" data-nav="upload">Upload PNG</a>
         <a href="#my-profile" data-nav="my-profile">Saved Collections</a>
       </div>
 
