@@ -78,6 +78,39 @@
         <!-- MORE ARTICLES (3-Column Grid like Screenshot) -->
         <h2 class="news-section-heading">More articles</h2>
         <div class="news-grid-3">
+          <article class="news-grid-card" data-open-article="art-detail-upgrade" role="button" tabindex="0">
+            <div class="news-card-thumb thumb-green">
+              <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+            </div>
+            <div class="news-card-body">
+              <h3>Upgraded PNG Detail Page &amp; Fullscreen Viewer</h3>
+              <p>Added a crisp zoomable fullscreen preview, live Likes/Downloads/Feedbacks strip, License card, and Item Wiki preview.</p>
+              <time class="news-date">January 1, 2027</time>
+            </div>
+          </article>
+
+          <article class="news-grid-card" data-open-article="art-curated-library" role="button" tabindex="0">
+            <div class="news-card-thumb thumb-amber">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <div class="news-card-body">
+              <h3>Streamlined for Curated Downloads</h3>
+              <p>Removed user upload forms and profile upload tabs from the main website to focus on fast, high-quality curated PNG downloads.</p>
+              <time class="news-date">January 1, 2027</time>
+            </div>
+          </article>
+
+          <article class="news-grid-card" data-open-article="art-switch-account" role="button" tabindex="0">
+            <div class="news-card-thumb thumb-purple">
+              <i class="fa-solid fa-right-left"></i>
+            </div>
+            <div class="news-card-body">
+              <h3>Switch Account Feature (Up to 2 Accounts)</h3>
+              <p>Keep up to 2 accounts saved in Settings → Account and security, switch quickly, or browse signed out.</p>
+              <time class="news-date">December 31, 2026</time>
+            </div>
+          </article>
+
           <article class="news-grid-card" data-open-article="art-search-autofill-fix" role="button" tabindex="0">
             <div class="news-card-thumb thumb-blue">
               <i class="fa-solid fa-magnifying-glass"></i>
@@ -174,7 +207,6 @@
       <div class="m-footer-col">
         <h4>Resources</h4>
         <a href="index.html#home">PNG Library</a>
-        <a href="index.html#upload">Upload PNG</a>
         <a href="index.html#my-profile">Saved Collections</a>
       </div>
 
@@ -207,6 +239,45 @@
 
     // Article Data (Includes ChatGPT Article 1)
     const ARTICLES = {
+      "art-detail-upgrade": {
+        label: "Update",
+        date: "January 1, 2027",
+        title: "Upgraded PNG Detail Page & Fullscreen Viewer",
+        html: `
+          <p>We redesigned the PNG detail page in PNGCrate's signature dark slate and emerald green style for both PC and mobile.</p>
+          <ul>
+            <li><strong>Fullscreen Zoom Viewer:</strong> Click the expand button on any PNG preview to inspect it in crisp pixel-art quality with zoom in, zoom out, and reset controls.</li>
+            <li><strong>Live Stats Strip:</strong> Quick access to Likes, Downloads, and upcoming Feedbacks right below the action buttons.</li>
+            <li><strong>Details &amp; License Cards:</strong> Auto-detected image resolution, a dedicated License card linking to terms, and an Item Wiki preview.</li>
+          </ul>
+        `
+      },
+      "art-curated-library": {
+        label: "Update",
+        date: "January 1, 2027",
+        title: "Streamlined Main Site for Curated Downloads",
+        html: `
+          <p>To keep the PNGCrate library clean, consistent, and razor-sharp for every creator, we have streamlined the main website to focus purely on browsing and downloading curated transparent PNGs.</p>
+          <ul>
+            <li><strong>Cleaner Navigation:</strong> Removed the Upload button and form links from the navbar, mobile menu drawer, and footer.</li>
+            <li><strong>Focused Profile View:</strong> Removed the Uploads tab from user profiles so <em>Saved</em> and <em>Liked</em> collections open right away.</li>
+            <li><strong>Quality First:</strong> All new transparent Minecraft PNGs continue to be curated and published directly by the PNGCrate team at 1024×1024 HD.</li>
+          </ul>
+        `
+      },
+      "art-switch-account": {
+        label: "New Feature",
+        date: "December 31, 2026",
+        title: "Modrinth-Style Switch Account (Up to 2 Accounts)",
+        html: `
+          <p>We added a new <strong>Switch account</strong> card inside <em>Settings → Account and security</em> right below Log out.</p>
+          <ul>
+            <li><strong>Save up to 2 accounts:</strong> See your active account with a green checkmark and switch smoothly between saved profiles.</li>
+            <li><strong>Use signed out:</strong> One-click switch to guest browsing mode without losing your saved account list.</li>
+            <li><strong>Add account:</strong> Quickly open the login screen to link a second creator account on both PC and mobile.</li>
+          </ul>
+        `
+      },
       "art-search-autofill-fix": {
         label: "Bug Fix",
         date: "December 31, 2026",
