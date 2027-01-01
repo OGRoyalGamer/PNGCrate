@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ogroyalgamer.github.io/PNGCrate/sitemap.xml
