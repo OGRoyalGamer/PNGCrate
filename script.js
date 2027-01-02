@@ -8,7 +8,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc,
-  query, where, increment, arrayUnion, arrayRemove, serverTimestamp
+  query, where, increment, arrayUnion, arrayRemove, serverTimestamp, onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -457,18 +457,21 @@ async function loadCategories() {
   $("uCategory").innerHTML = state.categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
 }
 
-async function loadPngs() {
-  try {
-    const snap = await getDocs(collection(db, "pngs"));
+function loadPngs() {
+  onSnapshot(collection(db, "pngs"), (snap) => {
     state.pngs = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
       .filter((p) => p.status !== "pending" && p.status !== "rejected")
       .sort((a, b) => ((b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)));
-  } catch (e) { showToast("Could not load PNGs.", "error"); }
-  state.dataReady = true;
-  renderHomeGrid();
-  updateProfileHoverCard();
-  handleHashRoute();
-  tryHideSkeleton();
+    state.dataReady = true;
+    renderHomeGrid();
+    updateProfileHoverCard();
+    handleHashRoute();
+    tryHideSkeleton();
+  }, () => {
+    showToast("Could not load PNGs.", "error");
+    state.dataReady = true;
+    tryHideSkeleton();
+  });
 }
 
 // ===== PC 3-SECOND HOVER MINI PREVIEW CARD (SELF-CONTAINED) =====
@@ -596,6 +599,7 @@ async function copyPngToClipboard(png) {
       img.src = URL.createObjectURL(blob);
     });
     await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]);
+    window.trackPngCopy?.(png);
     showToast("PNG copied to clipboard!");
   } catch (e) {
     await navigator.clipboard.writeText(png.imageUrl).catch(() => {});
@@ -632,7 +636,7 @@ async function downloadSpecificPng(png) {
     a.remove();
   }
   if (!isExcludedFromAnalytics()) {
-    await updateDoc(doc(db, "pngs", png.id), { downloads: increment(1) }).catch(() => {});
+    window.trackPngDownload?.(png);
     png.downloads = (png.downloads || 0) + 1;
   }
   if (state.activePng?.id === png.id && $("detailDownloads")) $("detailDownloads").textContent = png.downloads;
@@ -811,6 +815,7 @@ function renderHomeGrid(showSearchSkeleton = false) {
 
 function openDetailPage(png, push = true) {
   state.activePng = png;
+  window.trackPngView?.(png);
   $("detailImage").src = png.imageUrl;
   $("detailTitle").textContent = png.title;
   $("detailDescription").textContent = png.description || `Download ${png.title} transparent PNG for free.`;
@@ -959,8 +964,10 @@ async function downloadCurrentPng() {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
 
-    await updateDoc(doc(db, "pngs", png.id), { downloads: increment(1) }).catch(() => {});
-    png.downloads = (png.downloads || 0) + 1;
+    if (!isExcludedFromAnalytics()) {
+      window.trackPngDownload?.(png);
+      png.downloads = (png.downloads || 0) + 1;
+    }
     if (state.activePng?.id === png.id && $("detailDownloads")) $("detailDownloads").textContent = png.downloads;
     showToast("Download started!");
   } catch (err) {
@@ -2190,3 +2197,203 @@ const tagsObserver = new MutationObserver(() => {
 });
 const detailTagsEl = document.getElementById("detailTags");
 if (detailTagsEl) tagsObserver.observe(detailTagsEl, { childList: true });
+
+/* ===== PNGCRATE REAL-TIME ANALYTICS ENGINE (MAIN SITE) ===== */
+const ANALYTICS_EXEMPT_EMAILS = [
+  "mirzarehanbaig18122006@gmail.com",
+  "rehan18122006@gmail.com",
+  "rehanbaig18122006@gmail.com"
+];
+
+function isExemptAdmin(user = auth.currentUser) {
+  const email = (user?.email || "").toLowerCase();
+  return ANALYTICS_EXEMPT_EMAILS.includes(email);
+}
+
+function getDeviceType() {
+  return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? "Mobile" : "PC";
+}
+
+function getVisitorSessionId() {
+  let vid = sessionStorage.getItem("pngcrate_vid");
+  if (!vid) {
+    vid = "v_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    sessionStorage.setItem("pngcrate_vid", vid);
+  }
+  return vid;
+}
+
+let cachedGeo = { country: "Unknown", state: "Unknown" };
+
+async function fetchVisitorGeo() {
+  const saved = sessionStorage.getItem("pngcrate_geo");
+  if (saved) {
+    try { cachedGeo = JSON.parse(saved); return cachedGeo; } catch {}
+  }
+  try {
+    const res = await fetch("https://ipwho.is/");
+    const data = await res.json();
+    if (data && data.success !== false) {
+      cachedGeo = {
+        country: (data.country || "Unknown").replace(/[.#$/[\]]/g, ""),
+        state: (data.region || data.city || "Unknown").replace(/[.#$/[\]]/g, "")
+      };
+      sessionStorage.setItem("pngcrate_geo", JSON.stringify(cachedGeo));
+    }
+  } catch {}
+  return cachedGeo;
+}
+
+// 1. Track Site View + Country/State/Device (once per session, safe increment)
+async function initSiteAnalytics() {
+  const user = auth.currentUser;
+  if (isExemptAdmin(user)) return;
+
+  const geo = await fetchVisitorGeo();
+  const device = getDeviceType();
+
+  if (!sessionStorage.getItem("pngcrate_view_counted")) {
+    sessionStorage.setItem("pngcrate_view_counted", "1");
+
+    await setDoc(doc(db, "analytics", "summary"), {
+      totalSiteViews: increment(1),
+      lastUpdated: serverTimestamp()
+    }, { merge: true }).catch(() => {});
+
+    await setDoc(doc(db, "analytics", "geo"), {
+      countries: { [geo.country]: increment(1) },
+      states: { [geo.state]: increment(1) },
+      devices: { [device]: increment(1) },
+      lastUpdated: serverTimestamp()
+    }, { merge: true }).catch(() => {});
+  }
+}
+
+// 2. Live Active User Presence Heartbeat (PC + Mobile)
+let presenceTimer = null;
+async function updatePresence() {
+  const user = auth.currentUser;
+  if (isExemptAdmin(user)) return;
+
+  const vid = user?.uid || getVisitorSessionId();
+  const geo = await fetchVisitorGeo();
+  const device = getDeviceType();
+
+  await setDoc(doc(db, "presence", vid), {
+    visitorId: vid,
+    isLoggedIn: !!user,
+    name: user?.displayName || "Guest",
+    username: user?.email ? user.email.split("@")[0] : "guest",
+    country: geo.country,
+    state: geo.state,
+    device,
+    currentPage: location.hash || "home",
+    lastSeen: serverTimestamp()
+  }, { merge: true }).catch(() => {});
+}
+
+function startPresenceHeartbeat() {
+  if (presenceTimer) clearInterval(presenceTimer);
+  updatePresence();
+  presenceTimer = setInterval(updatePresence, 45000);
+}
+
+window.addEventListener("beforeunload", () => {
+  const user = auth.currentUser;
+  if (isExemptAdmin(user)) return;
+  const vid = user?.uid || sessionStorage.getItem("pngcrate_vid");
+  if (vid) deleteDoc(doc(db, "presence", vid)).catch(() => {});
+});
+
+// 3. Log User Login (fires once per session after login)
+async function trackUserLogin(user) {
+  if (!user || isExemptAdmin(user)) return;
+  const flagKey = `pngcrate_login_logged_${user.uid}`;
+  if (sessionStorage.getItem(flagKey)) return;
+  sessionStorage.setItem(flagKey, "1");
+
+  const geo = await fetchVisitorGeo();
+  const device = getDeviceType();
+  const uname = user.email ? user.email.split("@")[0] : "user";
+
+  await setDoc(doc(db, "users", user.uid), {
+    lastLoginAt: serverTimestamp(),
+    loginCount: increment(1),
+    lastCountry: geo.country,
+    lastState: geo.state,
+    lastDevice: device
+  }, { merge: true }).catch(() => {});
+
+  await addDoc(collection(db, "login_logs"), {
+    uid: user.uid,
+    name: user.displayName || uname,
+    username: uname,
+    email: user.email || "",
+    country: geo.country,
+    state: geo.state,
+    device,
+    loggedInAt: serverTimestamp()
+  }).catch(() => {});
+
+  await setDoc(doc(db, "analytics", "summary"), {
+    todayLogins: increment(1),
+    lastUpdated: serverTimestamp()
+  }, { merge: true }).catch(() => {});
+}
+
+// 4. Track PNG View (call when user opens a PNG card/modal)
+window.trackPngView = async function (png) {
+  if (!png?.id || isExemptAdmin()) return;
+  await setDoc(doc(db, "pngs", png.id), {
+    views: increment(1)
+  }, { merge: true }).catch(() => {});
+
+  await setDoc(doc(db, "analytics", "summary"), {
+    totalPngViews: increment(1),
+    lastUpdated: serverTimestamp()
+  }, { merge: true }).catch(() => {});
+};
+
+// 5. Track PNG Download or Copy (call on Download & Copy buttons)
+async function logPngAction(png, action) {
+  if (!png?.id || isExemptAdmin()) return;
+  const user = auth.currentUser;
+  const geo = await fetchVisitorGeo();
+  const device = getDeviceType();
+
+  const isCopy = action === "copy";
+
+  await setDoc(doc(db, "pngs", png.id), {
+    [isCopy ? "copies" : "downloads"]: increment(1)
+  }, { merge: true }).catch(() => {});
+
+  await setDoc(doc(db, "analytics", "summary"), {
+    [isCopy ? "totalCopies" : "totalDownloads"]: increment(1),
+    lastUpdated: serverTimestamp()
+  }, { merge: true }).catch(() => {});
+
+  await addDoc(collection(db, "download_logs"), {
+    pngId: png.id,
+    pngTitle: png.title || "Untitled",
+    pngImageUrl: png.imageUrl || "",
+    action,
+    uid: user?.uid || "guest",
+    userName: user?.displayName || "Guest",
+    userEmail: user?.email || "",
+    country: geo.country,
+    state: geo.state,
+    device,
+    createdAt: serverTimestamp()
+  }).catch(() => {});
+}
+
+window.trackPngDownload = (png) => logPngAction(png, "download");
+window.trackPngCopy = (png) => logPngAction(png, "copy");
+
+// Auto-start on Auth State ready
+onAuthStateChanged(auth, (user) => {
+  if (isExemptAdmin(user)) return;
+  initSiteAnalytics();
+  startPresenceHeartbeat();
+  if (user) trackUserLogin(user);
+});
